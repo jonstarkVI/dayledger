@@ -25,4 +25,4 @@ No APK rebuild is needed.
 
 ## Your data
 Stored on the phone only. Use Save backup (bottom of the app) now and then.
-Uninstalling the app or clearing its data erases it.
+Uninstalling the app or clearing its data erases it..
