@@ -111,6 +111,17 @@ h1{font-family:var(--font);font-weight:800;font-size:28px;letter-spacing:-.03em}
 .dot{width:6px;border-radius:4px}
 .strip{height:26px;border-radius:10px}
 [data-x="phone"]{display:none}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px}
+.tbl table{border-collapse:separate;border-spacing:0;width:100%;min-width:max-content;font-size:13.5px}
+.tbl th,.tbl td{padding:11px 12px;text-align:center;white-space:nowrap;border-bottom:1px solid var(--line)}
+.tbl th{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.tbl th i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.tbl .sticky{position:sticky;left:0;z-index:1;text-align:left;font-weight:700;background:var(--solid)}
+.tbl tbody tr{cursor:pointer}.tbl tbody tr:hover td:not(.sticky){filter:brightness(1.1)}
+.tbl tr.today .sticky{color:var(--acc)}
+.tbl .z{color:var(--mut);opacity:.5}
+.tbl tfoot td{border-bottom:0;border-top:2px solid var(--line)}
+:root[data-pal="cotton"]{--solid:#f7e9fb}:root[data-pal="aurora"]{--solid:#1b2150}:root[data-pal="desert"]{--solid:#f4e5ca}
 </style>
 </head>
 <body>
@@ -220,18 +231,28 @@ function dayView(k){
   return form(k)+`<div class="card"><h2>Timeline</h2><div class="strip">${strip}</div><div class="scale"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span></div><div style="margin-top:10px">${rows}</div></div>
   <div class="card"><h2>Today’s split</h2>${stats([k],t)}${donut(t)}<div class="msg">Unlogged: ${dur(1440-sum(t))||'0m'}</div></div>`;
 }
+function tableCard(ks,t){
+  const cs=CN.filter(c=>t[c]);if(!cs.length)return'';
+  const tk=key(new Date()),dts=ks.map(k=>totals([k])),mx={};
+  cs.forEach(c=>mx[c]=Math.max(...dts.map(x=>x[c])));
+  const head=`<tr><th class="sticky">Day</th>${cs.map(c=>`<th><i style="background:${CATS[c]}"></i>${c}</th>`).join('')}<th>Total</th></tr>`;
+  const body=ks.map((k,i)=>{const dt=dts[i],d=pk(k);
+    return`<tr data-go="${k}"${k===tk?' class="today"':''}><td class="sticky">${fmt(d,{weekday:'short'})} ${d.getDate()}</td>${cs.map(c=>dt[c]?`<td style="background:color-mix(in srgb,${CATS[c]} ${Math.round(18+47*dt[c]/mx[c])}%,transparent)">${dur(dt[c])}</td>`:'<td class="z">–</td>').join('')}<td><b>${sum(dt)?dur(sum(dt)):'–'}</b></td></tr>`}).join('');
+  const foot=`<tr><td class="sticky">Total</td>${cs.map(c=>`<td><b>${dur(t[c])}</b></td>`).join('')}<td><b>${dur(sum(t))}</b></td></tr>`;
+  return`<div class="card"><h2>Day-by-day table</h2><div class="tbl"><table><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div><div class="msg">Tap a row to open that day. Shading marks your busiest day for each category.</div></div>`;
+}
 function weekView(ks){
   const t=totals(ks),tk=key(new Date());
   const mx=Math.max(480,...ks.map(k=>sum(totals([k])))),H=140;
   const cols=ks.map(k=>{const dt=totals([k]),segs=CN.filter(c=>dt[c]).map(c=>`<div style="height:${dt[c]/mx*H}px;background:${CATS[c]}" title="${c} ${dur(dt[c])}"></div>`).join('');
     return`<div class="col${k===tk?' t':''}" data-go="${k}"><small>${sum(dt)?hrs(sum(dt)).replace(/\.00$/,'')+'h':''}</small><div class="stack" style="min-height:2px">${segs}</div><small>${fmt(pk(k),{weekday:'short'})}</small><small>${pk(k).getDate()}</small></div>`}).join('');
-  return`<div class="card"><h2>Hours per day</h2><div class="bars">${cols}</div><div class="msg">Tap a day to open it.</div></div><div class="card"><h2>Week summary</h2>${stats(ks,t)}${donut(t)}</div>`;
+  return`<div class="card"><h2>Hours per day</h2><div class="bars">${cols}</div><div class="msg">Tap a day to open it.</div></div><div class="card"><h2>Week summary</h2>${stats(ks,t)}${donut(t)}</div>${tableCard(ks,t)}`;
 }
 function monthView(ks){
   const t=totals(ks),first=pk(ks[0]),off=(first.getDay()+6)%7,mx=Math.max(60,...ks.map(k=>sum(totals([k]))));
   let cells='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:11px;color:var(--mut)">'+['M','T','W','T','F','S','S'].map(x=>`<div>${x}</div>`).join('')+'</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:4px">'+'<div></div>'.repeat(off);
   ks.forEach(k=>{const m=sum(totals([k])),a=m?.2+.8*m/mx:0;cells+=`<div data-go="${k}" style="aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;border:1px solid var(--line);background:${m?`color-mix(in srgb,var(--acc) ${Math.round(a*100)}%,transparent)`:'transparent'}" title="${dur(m)}">${pk(k).getDate()}</div>`});
-  return`<div class="card"><h2>Activity calendar</h2>${cells}</div></div><div class="card"><h2>Month summary</h2>${stats(ks,t)}${donut(t)}</div>`;
+  return`<div class="card"><h2>Activity calendar</h2>${cells}</div></div><div class="card"><h2>Month summary</h2>${stats(ks,t)}${donut(t)}</div>${tableCard(ks,t)}`;
 }
 function exportCard(){
   return`<div class="card"><h2>Export this ${view} for analysis</h2><div class="exp"><button class="btn" data-x="entries">⬇ Entries (CSV)</button><button class="btn" data-x="summary">⬇ Summary by category (CSV)</button><button class="btn" data-x="phone">⬇ Phone usage (CSV)</button></div><div class="msg" id="xmsg"></div></div>`;
