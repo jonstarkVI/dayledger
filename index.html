@@ -122,22 +122,58 @@ h1{font-family:var(--font);font-weight:800;font-size:28px;letter-spacing:-.03em}
 .tbl .z{color:var(--mut);opacity:.5}
 .tbl tfoot td{border-bottom:0;border-top:2px solid var(--line)}
 :root[data-pal="cotton"]{--solid:#f7e9fb}:root[data-pal="aurora"]{--solid:#1b2150}:root[data-pal="desert"]{--solid:#f4e5ca}
+
+/* ---- v3: layout fix + refined look ---- */
+html,body{overflow-x:hidden;-webkit-text-size-adjust:100%}
+.shell{display:block;max-width:820px;margin:0 auto;padding:12px 12px 36px}
+.wrap{width:100%;max-width:100%;min-width:0;overflow:hidden;padding:20px 18px 22px;border-radius:34px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 24px 60px rgba(0,0,0,.2)}
+.top{align-items:center;gap:12px;flex-wrap:nowrap}
+h1{font-size:34px;font-weight:800;letter-spacing:-.04em;line-height:1.05}
+.sync{display:block;margin-top:3px;font-size:12px;font-weight:500}
+.pal{display:flex;flex-direction:row;gap:10px;padding:0;border:0;align-items:center}
+.pal button{width:26px;height:26px;border:2px solid var(--ln);box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.pal button.on{outline:2px solid var(--ink);outline-offset:2px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);position:relative;padding:3px;margin:18px 0 14px;border-radius:17px;background:var(--field);border:1px solid var(--ln)}
+.seg .thumb{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:14px;background:var(--thumb);box-shadow:0 3px 10px rgba(0,0,0,.18),inset 0 .5px 0 rgba(255,255,255,.5);transform:translateX(calc(var(--i,0)*100%));transition:transform .45s cubic-bezier(.3,1.25,.4,1)}
+.seg button{position:relative;z-index:1;border:0;background:none;padding:11px 0;font-size:14.5px;font-weight:600;color:var(--mut);cursor:pointer;transition:color .25s}
+.seg button.on{color:var(--ink)}
+:root[data-pal="cotton"]{--thumb:rgba(255,255,255,.95)}:root[data-pal="aurora"]{--thumb:rgba(255,255,255,.2)}:root[data-pal="desert"]{--thumb:rgba(255,255,255,.88)}
+.nav{gap:10px;margin-bottom:14px}
+.nav b{font-size:15.5px;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+#prev,#next{width:42px;height:42px;padding:0;border-radius:50%;font-size:20px;line-height:1}
+#today{border-radius:999px;font-weight:700;color:var(--acc)}
+.card{padding:18px;border-radius:24px;margin-bottom:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.card h2{font-size:12px;font-weight:600;letter-spacing:.09em;margin-bottom:12px}
+.btn,.chip,.seg button,.tbl tbody tr{-webkit-tap-highlight-color:transparent}
+.btn:active,.chip:active{transform:scale(.96)}
+.btn{min-height:44px;border-radius:15px}
+#save{flex:1;min-height:50px;font-size:16px;border-radius:16px}
+.row:active{background:var(--field)}
+.tbl{max-width:100%}
+.tbl table{font-size:14px}
+.tbl th,.tbl td{padding:6px 5px;border-bottom:1px solid color-mix(in srgb,var(--ln) 55%,transparent)}
+.tbl th{padding:10px 8px;font-weight:600}
+.tbl .sticky{padding-left:10px;padding-right:12px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.pill{display:inline-block;min-width:54px;padding:8px 10px;border-radius:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.tbl tbody tr:active td:not(.sticky){opacity:.7}
+.tbl tfoot td{padding:12px 6px}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+#app.enter>*{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+#app.enter>*:nth-child(2){animation-delay:.06s}#app.enter>*:nth-child(3){animation-delay:.12s}#app.enter>*:nth-child(4){animation-delay:.18s}#app.enter>*:nth-child(5){animation-delay:.24s}#app.enter>*:nth-child(n+6){animation-delay:.3s}
+@media(max-width:680px){.shell{padding:8px 8px 32px}.wrap{padding:18px 14px 20px;border-radius:30px}.card{padding:16px 14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="shell">
-<nav class="rail">
-  <div class="tabs" id="tabs">
-    <button data-v="day" class="on">☀<small>Day</small></button><button data-v="week">▦<small>Week</small></button><button data-v="month">▣<small>Month</small></button>
-  </div>
-  <div class="pal" id="pal">
-    <button data-p="cotton" title="Cotton Candy" aria-label="Cotton Candy" style="background:linear-gradient(135deg,#FFB3DE,#A9C8FF)"></button>
-    <button data-p="aurora" title="Aurora Night" aria-label="Aurora Night" style="background:linear-gradient(135deg,#3B1E8A,#4FF0B4)"></button>
-    <button data-p="desert" title="Desert Sand" aria-label="Desert Sand" style="background:linear-gradient(135deg,#F4D6A0,#B5674D)"></button>
-  </div>
-</nav>
 <main class="wrap">
-  <div class="top"><h1>Day Ledger</h1><span class="sync" id="sync">Loading…</span></div>
+  <div class="top"><div><h1>Day Ledger</h1><span class="sync" id="sync">Loading…</span></div>
+    <div class="pal" id="pal">
+      <button data-p="cotton" title="Cotton Candy" aria-label="Cotton Candy" style="background:linear-gradient(135deg,#FFB3DE,#A9C8FF)"></button>
+      <button data-p="aurora" title="Aurora Night" aria-label="Aurora Night" style="background:linear-gradient(135deg,#3B1E8A,#4FF0B4)"></button>
+      <button data-p="desert" title="Desert Sand" aria-label="Desert Sand" style="background:linear-gradient(135deg,#F4D6A0,#B5674D)"></button>
+    </div></div>
+  <div class="seg" id="tabs"><i class="thumb"></i><button data-v="day" class="on">Day</button><button data-v="week">Week</button><button data-v="month">Month</button></div>
   <div class="nav">
     <button class="btn" id="prev" aria-label="Previous">‹</button>
     <b id="label"></b>
@@ -237,7 +273,7 @@ function tableCard(ks,t){
   cs.forEach(c=>mx[c]=Math.max(...dts.map(x=>x[c])));
   const head=`<tr><th class="sticky">Day</th>${cs.map(c=>`<th><i style="background:${CATS[c]}"></i>${c}</th>`).join('')}<th>Total</th></tr>`;
   const body=ks.map((k,i)=>{const dt=dts[i],d=pk(k);
-    return`<tr data-go="${k}"${k===tk?' class="today"':''}><td class="sticky">${fmt(d,{weekday:'short'})} ${d.getDate()}</td>${cs.map(c=>dt[c]?`<td style="background:color-mix(in srgb,${CATS[c]} ${Math.round(18+47*dt[c]/mx[c])}%,transparent)">${dur(dt[c])}</td>`:'<td class="z">–</td>').join('')}<td><b>${sum(dt)?dur(sum(dt)):'–'}</b></td></tr>`}).join('');
+    return`<tr data-go="${k}"${k===tk?' class="today"':''}><td class="sticky">${fmt(d,{weekday:'short'})} ${d.getDate()}</td>${cs.map(c=>dt[c]?`<td><span class="pill" style="background:color-mix(in srgb,${CATS[c]} ${Math.round(22+50*dt[c]/mx[c])}%,transparent)">${dur(dt[c])}</span></td>`:'<td class="z">–</td>').join('')}<td><b>${sum(dt)?dur(sum(dt)):'–'}</b></td></tr>`}).join('');
   const foot=`<tr><td class="sticky">Total</td>${cs.map(c=>`<td><b>${dur(t[c])}</b></td>`).join('')}<td><b>${dur(sum(t))}</b></td></tr>`;
   return`<div class="card"><h2>Day-by-day table</h2><div class="tbl"><table><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div><div class="msg">Tap a row to open that day. Shading marks your busiest day for each category.</div></div>`;
 }
@@ -246,7 +282,7 @@ function weekView(ks){
   const mx=Math.max(480,...ks.map(k=>sum(totals([k])))),H=140;
   const cols=ks.map(k=>{const dt=totals([k]),segs=CN.filter(c=>dt[c]).map(c=>`<div style="height:${dt[c]/mx*H}px;background:${CATS[c]}" title="${c} ${dur(dt[c])}"></div>`).join('');
     return`<div class="col${k===tk?' t':''}" data-go="${k}"><small>${sum(dt)?hrs(sum(dt)).replace(/\.00$/,'')+'h':''}</small><div class="stack" style="min-height:2px">${segs}</div><small>${fmt(pk(k),{weekday:'short'})}</small><small>${pk(k).getDate()}</small></div>`}).join('');
-  return`<div class="card"><h2>Hours per day</h2><div class="bars">${cols}</div><div class="msg">Tap a day to open it.</div></div><div class="card"><h2>Week summary</h2>${stats(ks,t)}${donut(t)}</div>${tableCard(ks,t)}`;
+  return`<div class="card"><h2>Week summary</h2>${stats(ks,t)}${donut(t)}</div>${tableCard(ks,t)}`;
 }
 function monthView(ks){
   const t=totals(ks),first=pk(ks[0]),off=(first.getDay()+6)%7,mx=Math.max(60,...ks.map(k=>sum(totals([k]))));
@@ -262,7 +298,10 @@ function render(){
   const ks=days(),a=pk(ks[0]),b=pk(ks[ks.length-1]);
   $('label').textContent=view==='day'?fmt(a,{weekday:'long',day:'numeric',month:'long'}):view==='week'?fmt(a,{day:'numeric',month:'short'})+' – '+fmt(b,{day:'numeric',month:'short'}):fmt(a,{month:'long',year:'numeric'});
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===view));
-  $('app').innerHTML=(view==='day'?dayView(ks[0]):view==='week'?weekView(ks):monthView(ks))+exportCard()+backupCard();
+  $('tabs').style.setProperty('--i',['day','week','month'].indexOf(view));
+  const host=$('app'),sig=view+'|'+ks[0];
+  host.innerHTML=(view==='day'?dayView(ks[0]):view==='week'?weekView(ks):monthView(ks))+exportCard()+backupCard();
+  if(sig!==window._sig){window._sig=sig;host.classList.remove('enter');void host.offsetWidth;host.classList.add('enter')}
 }
 
 function csv(rows){return'\ufeff'+rows.map(r=>r.map(v=>{v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
