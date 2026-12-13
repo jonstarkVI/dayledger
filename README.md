@@ -2,7 +2,7 @@
 
 ## 1. Put it on GitHub
 1. Create a free account at github.com, then click New repository. Name it `dayledger`, leave it Public, and click Create.
-2. Click "uploading an existing file", drag in EVERYTHING from this folder (index.html, sw.js, manifest.webmanifest, the fonts and icons folders), and click Commit changes.
+2. Click "uploading an existing file", drag in EVERYTHING from this folder (index.html, sw.js, manifest.webmanifest, and the css, js, fonts and icons folders), and click Commit changes.
 
 ## 2. Link Netlify to GitHub (auto-updates)
 1. Sign up at netlify.com with your GitHub account.
@@ -20,9 +20,16 @@
 ## 4. Updating later
 Edit/replace the changed files on GitHub (Add file > Upload files, or open a file and click the pencil), then Commit.
 Netlify redeploys in about a minute. Open the app with internet, then reopen it once, and you have the new version.
-If an update seems stuck, change `dl-v1` to `dl-v2` in sw.js.
+If an update seems stuck, raise the number in `const V='dl-v9'` at the top of sw.js (e.g. to `dl-v10`).
+When you add a new file to the app, also add it to the `FILES` list in sw.js, or it will not work offline.
 No APK rebuild is needed.
 
 ## Your data
 Stored on the phone only. Use Save backup (bottom of the app) now and then.
-Uninstalling the app or clearing its data erases it..
+Uninstalling the app or clearing its data erases it.
+
+## Files
+- `index.html`: page markup only
+- `css/styles.css`: all styling; each theme only changes colours
+- `js/app.js`: all app logic
+- `sw.js`: offline cache (bump the version on every release)
