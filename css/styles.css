@@ -208,6 +208,80 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.04em;line-height:1.05}
 /* ---- Shared by every theme ---- */
 .qchip{padding:9px 16px;border-radius:999px;border:1.5px solid var(--ln);background:var(--field);color:var(--ink);font:600 13px var(--font);cursor:pointer;touch-action:manipulation;transition:transform .1s}
 .qchip:active{transform:scale(.96)}
-.tllist{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .pill{background:color-mix(in srgb,var(--cc) calc((var(--pmin) + var(--prng)*var(--r))*1%),transparent)}
- 
+
+/* ============ Day screen ============ */
+/* "Today" is only useful when you are somewhere else */
+#today.ontoday{display:none}
+
+/* Quick lengths (10 min, 15 min …) are a Beta-only extra */
+.qlen{display:none}
+:root[data-pal="beta"] .qlen{display:block;margin:-4px 0 14px}
+
+/* Start / End / Duration group with expanding wheels */
+.tgrp{background:var(--field);border:1px solid var(--ln);border-radius:18px;overflow:hidden;margin:4px 0 14px}
+.trow{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:54px;padding:0 12px 0 16px;border:0;border-top:1px solid var(--ln);background:none;text-align:left;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tgrp>.trow:first-child{border-top:0}
+.trow.static{cursor:default}
+.tl{font-size:16px;font-weight:500}
+.tv{padding:7px 13px;border-radius:11px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em;background:color-mix(in srgb,var(--ink) 8%,transparent);transition:color .25s,background-color .25s,transform .3s cubic-bezier(.3,1.5,.5,1)}
+.trow:active:not(.static) .tv{transform:scale(.95)}
+#tg[data-open="s"] [data-tr="s"] .tv,#tg[data-open="e"] [data-tr="e"] .tv{color:var(--acc);background:color-mix(in srgb,var(--acc) 17%,transparent)}
+.trow.static .tv{background:none;color:var(--mut);font-weight:600;padding-right:4px}
+.trow.static .tv.bad{color:#FF453A}
+.tv.bump{animation:bump .42s cubic-bezier(.3,1.5,.5,1)}
+@keyframes bump{40%{transform:scale(1.12)}}
+.wrapx{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.2,.9,.3,1)}
+.wrapin{min-height:0;overflow:hidden;visibility:hidden;transition:visibility 0s .4s}
+#tg[data-open="s"] .wrapx:nth-of-type(1),#tg[data-open="e"] .wrapx:nth-of-type(2){grid-template-rows:1fr}
+#tg[data-open="s"] .wrapx:nth-of-type(1) .wrapin,#tg[data-open="e"] .wrapx:nth-of-type(2) .wrapin{visibility:visible;transition-delay:0s}
+.wheel{position:relative;display:flex;justify-content:center;gap:6px;height:180px;padding:0 12px;-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent)}
+.wsel{position:absolute;left:14px;right:14px;top:72px;height:36px;border-radius:10px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.wcol{position:relative;z-index:1;flex:0 0 68px;height:180px;overflow-y:auto;padding:72px 0;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.wcol::-webkit-scrollbar{display:none}
+.wi{height:36px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;opacity:.14;transform:scale(.82);transition:opacity .18s,transform .18s;cursor:pointer;user-select:none;-webkit-user-select:none}
+.wi[data-d="0"]{opacity:1;transform:none}
+.wi[data-d="1"]{opacity:.55;transform:scale(.93)}
+.wi[data-d="2"]{opacity:.28;transform:scale(.86)}
+
+/* Form fields */
+.fld{display:flex;flex-direction:column;gap:9px;margin-bottom:16px}
+.fin{width:100%;height:48px;padding:0 15px;font-size:16px;font-weight:500;border:1.5px solid var(--ln);background:var(--field);color:var(--ink);border-radius:14px;transition:.15s}
+.fin:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent)}
+.fin::placeholder{color:var(--mut);opacity:.7;font-weight:400}
+.frow{display:flex;gap:8px}
+
+/* Ring + legend + tiles */
+.donut{flex-direction:column;flex-wrap:nowrap;gap:20px}
+.ringw{position:relative;width:196px;height:196px;flex:none}
+.ringw svg{display:block;width:100%;height:100%}
+.trk{fill:none;stroke:var(--ln);stroke-width:14;opacity:.8}
+.seg{fill:none;stroke-width:14;transition:stroke .35s;animation:ringIn .95s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*70ms)}
+@keyframes ringIn{from{stroke-dasharray:0 var(--C)}}
+.ringc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+.ringc b{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.ringc span{margin-top:3px;font-size:12.5px;font-weight:600;color:var(--mut)}
+.leg{width:100%;gap:2px}
+.leg .lg{padding:7px 2px;border-top:1px solid var(--ln)}
+.leg .lg:first-child{border-top:0}
+.leg .lg i{width:10px;height:10px;border-radius:50%;transition:background-color .35s}
+.leg .ln{margin-left:0;flex:1;color:var(--ink);font-weight:600}
+.leg .lt{margin-left:auto;color:var(--ink);font-weight:600}
+.leg .lp{margin-left:0;min-width:40px;text-align:right}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.tiles .tile:last-child:nth-child(odd){grid-column:1/-1}
+.tile{min-width:0;padding:12px 14px;border-radius:16px;background:var(--field);border:1px solid var(--ln)}
+.tile b{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile span{font-size:12px;font-weight:500;color:var(--mut)}
+
+/* History */
+.cnt{font-size:12.5px;font-weight:600;color:var(--mut)}
+.hlist{margin-top:8px}
+.strip.in i{transform-origin:left;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}}
+.strip u.now{position:absolute;top:0;bottom:0;width:2px;border-radius:2px;background:var(--ink);opacity:.55;z-index:1}
+.row.new{animation:rowIn .6s cubic-bezier(.2,.9,.3,1)}
+@keyframes rowIn{from{opacity:0;transform:translateY(-10px) scale(.98);background:color-mix(in srgb,var(--acc) 22%,transparent)}to{opacity:1;transform:none}}
+.row.out{overflow:hidden;animation:rowOut .24s ease forwards}
+@keyframes rowOut{from{max-height:80px}to{max-height:0;opacity:0;padding-top:0;padding-bottom:0;transform:translateX(-14px)}}
+.dot,.strip i,.chip i{transition:background-color .35s}

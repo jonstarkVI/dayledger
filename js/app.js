@@ -57,6 +57,10 @@ const dur=m=>(m>=60?Math.floor(m/60)+'h ':'')+(m%60||m<60?m%60+'m':'');
 const hrs=m=>(m/60).toFixed(2);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(d,o)=>d.toLocaleDateString(undefined,o);
+const WH=36;
+const t12=m=>{const h=Math.floor(m/60);return{h:h%12||12,m:m%60,p:h>=12?1:0}};
+const fmtT=m=>{const t=t12(m);return t.h+':'+pad(t.m)+' '+(t.p?'PM':'AM')};
+const fmtR=(s,e)=>{const a=t12(s),b=t12(e);return a.p===b.p?a.h+':'+pad(a.m)+' – '+fmtT(e):fmtT(s)+' – '+fmtT(e)};
 
 function days(){
   const d=new Date(cur),out=[];
@@ -84,29 +88,77 @@ function init(){
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
 
-function donut(t){
-  const tot=sum(t);if(!tot)return'<div class="empty">Nothing logged yet</div>';
-  const R=42,C=2*Math.PI*R;let off=0,segs='';
-  CN.filter(c=>t[c]).forEach(c=>{const l=t[c]/tot*C;segs+=`<circle r="${R}" cx="60" cy="60" fill="none" style="stroke:${CATS[c]}" stroke-width="20" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=l});
-  const leg=CN.filter(c=>t[c]).sort((a,b)=>t[b]-t[a]).map(c=>`<div><i style="background:${CATS[c]}"></i>${c}<span>${dur(t[c])} · ${Math.round(t[c]/tot*100)}%</span></div>`).join('');
-  return`<div class="donut"><svg width="150" height="150" viewBox="0 0 120 120" role="img" aria-label="Category split">${segs}<text x="60" y="58" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">${hrs(tot)}</text><text x="60" y="73" text-anchor="middle" font-size="8" fill="currentColor" opacity=".6">hours</text></svg><div class="leg">${leg}</div></div>`;
+function donut(t,cap){
+  const tot=sum(t),R=48,C=2*Math.PI*R,cs=CN.filter(c=>t[c]);
+  let off=0,segs='';
+  cs.forEach((c,i)=>{const l=t[c]/tot*C,d=Math.max(.6,l-(cs.length>1?1.8:0));
+    segs+=`<circle class="seg" r="${R}" cx="60" cy="60" transform="rotate(-90 60 60)" style="--i:${i};--C:${C.toFixed(2)};stroke:${CATS[c]};stroke-dasharray:${d.toFixed(2)} ${(C-d).toFixed(2)};stroke-dashoffset:${(-off).toFixed(2)}"/>`;off+=l});
+  const mid=tot?`<b>${dur(tot).trim()}</b><span>${cap?Math.round(tot/14.4)+'% '+cap:'logged'}</span>`:'<b>0m</b><span>Nothing logged yet</span>';
+  const leg=cs.slice().sort((a,b)=>t[b]-t[a]).map(c=>`<div class="lg"><i style="background:${CATS[c]}"></i><span class="ln">${c}</span><span class="lt">${dur(t[c]).trim()}</span><span class="lp">${Math.round(t[c]/tot*100)}%</span></div>`).join('');
+  return`<div class="donut"><div class="ringw"><svg viewBox="0 0 120 120" role="img" aria-label="Category split"><circle class="trk" r="${R}" cx="60" cy="60"/>${segs}</svg><div class="ringc">${mid}</div></div>${tot?`<div class="leg">${leg}</div>`:''}</div>`;
 }
 function stats(ks,t){
   const ph=ks.reduce((a,k)=>a+pTot(k),0),tot=sum(t),act=ks.filter(k=>forDay(k).length).length;
   const top=CN.reduce((a,c)=>t[c]>t[a]?c:a,CN[0]);
   return`<div class="stats"><div><b>${dur(tot)||'0m'}</b><span>logged</span></div><div><b>${act}/${ks.length}</b><span>days with entries</span></div>${act?`<div><b>${dur(Math.round(tot/act))}</b><span>avg per active day</span></div>`:''}${tot?`<div><b>${top}</b><span>top category</span></div>`:''}${t['Social Media']?`<div><b>${dur(t['Social Media'])}</b><span>social media (procrastination)</span></div>`:''}</div>`;
 }
+/* ---------- iOS-style time wheels ---------- */
+const wcol=(w,c)=>document.querySelector('.wheel[data-w="'+w+'"] .wcol[data-col="'+c+'"]');
+function wheelRead(w){
+  const g=c=>{const el=wcol(w,c);return el?Math.round(el.scrollTop/WH):0};
+  return(((Math.min(11,g('h'))+1)%12)+(Math.min(1,g('p'))?12:0))*60+Math.min(59,g('m'));
+}
+function paintCol(c){
+  const i=Math.round(c.scrollTop/WH);
+  Array.prototype.forEach.call(c.children,(x,j)=>{const d=String(Math.min(3,Math.abs(j-i)));if(x.dataset.d!==d)x.dataset.d=d});
+}
+function wheelSet(w,m){
+  const t=t12(m),idx={h:t.h-1,m:t.m,p:t.p};
+  ['h','m','p'].forEach(c=>{const el=wcol(w,c);if(el){el.scrollTop=idx[c]*WH;paintCol(el)}});
+}
+function paintTimes(){
+  const fs=$('fs'),fe=$('fe');if(!fs||!fe)return;
+  const s=tm(fs.value),e=tm(fe.value),ok=e>s,d=$('dur');
+  $('ts').textContent=fmtT(s);$('te').textContent=fmtT(e);
+  d.textContent=ok?dur(e-s).trim():'End must be after start';d.classList.toggle('bad',!ok);
+}
+function setTimeVal(w,m,fromWheel){
+  const fs=$('fs'),fe=$('fe');if(!fs||!fe)return;
+  m=Math.max(0,Math.min(1439,Math.round(m)));
+  let s=tm(fs.value),e=tm(fe.value);
+  if(w==='s'){const d=e-s;s=m;if(d>0)e=Math.min(1439,m+d)}else e=m;   /* moving Start keeps the duration, like iOS Calendar */
+  fs.value=hm(s);fe.value=hm(e);paintTimes();
+  if(!fromWheel)wheelSet(w,w==='s'?s:e);
+  if(w==='s')wheelSet('e',e);
+}
+function bump(id){const el=$(id);if(!el)return;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
+function initForm(){
+  const f=$('fs'),card=f&&f.closest('.card');if(!card||card.dataset.ready)return;
+  card.dataset.ready='1';wheelSet('s',tm($('fs').value));wheelSet('e',tm($('fe').value));paintTimes();
+}
+const wheelHTML=w=>`<div class="wheel" data-w="${w}"><div class="wsel"></div>`+
+  `<div class="wcol" data-col="h">${Array.from({length:12},(_,i)=>`<div class="wi">${i+1}</div>`).join('')}</div>`+
+  `<div class="wcol" data-col="m">${Array.from({length:60},(_,i)=>`<div class="wi">${pad(i)}</div>`).join('')}</div>`+
+  `<div class="wcol" data-col="p"><div class="wi">AM</div><div class="wi">PM</div></div></div>`;
+
 function form(k){
   const ex=editId&&entries.find(e=>e.id===editId);
   const list=forDay(k),last=list.length?list[list.length-1].e:540;
-  const s=ex?ex.s:last,e=ex?ex.e:Math.min(last+60,1439);
-  return`<div class="card"><h2>${ex?'Edit entry':'Add entry'}</h2><div class="form">
-    <label>Start<input type="time" id="fs" value="${hm(s)}"></label>
-    <label>End<input type="time" id="fe" value="${hm(e)}"></label>
-    <div class="full qlen"><div class="chips">${[[10,'10 min'],[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'1 hr'],[90,'1h 30m'],[120,'2 hr']].map(q=>`<button type="button" class="qchip" data-ql="${q[0]}">${q[1]}</button>`).join('')}</div></div>
-    <div class="full"><div class="lbrow"><span class="lb">Category</span><button type="button" class="link" data-cm>Manage</button></div><input type="hidden" id="fc" value="${ex?ex.c:defCat()}"><div class="chips">${CN.map(c=>`<button type="button" class="chip${c===(ex?ex.c:defCat())?' on':''}" data-c="${c}" style="--cc:${CATS[c]}"><i></i>${c}</button>`).join('')}<button type="button" class="chip add" data-cm>+ New</button></div></div>
-    <label class="w" style="grid-column:1/-1">Note<span class="nh"> (e.g. course or lecture)</span><input id="fn" maxlength="120" placeholder="Optional note" value="${ex?esc(ex.n):''}"></label>
-    </div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" id="save">${ex?'Save changes':'Add entry'}</button>${ex?'<button class="btn" id="cancel">Cancel</button>':''}</div><div class="msg" id="msg">${esc(msg)}</div></div>`;
+  const s=ex?ex.s:Math.min(last,1438),e=ex?ex.e:Math.min(last+60,1439),c=ex?ex.c:defCat();
+  const fk=[k,editId||'',list.length,last,CN.join(','),defCat(),msg].join('|');
+  return`<div class="card" data-fk="${esc(fk)}"><h2>${ex?'Edit entry':'Add entry'}</h2>
+    <div class="tgrp" id="tg" data-open="">
+      <button type="button" class="trow" data-tr="s"><span class="tl">Starts</span><span class="tv" id="ts">${fmtT(s)}</span></button>
+      <div class="wrapx"><div class="wrapin">${wheelHTML('s')}</div></div>
+      <button type="button" class="trow" data-tr="e"><span class="tl">Ends</span><span class="tv" id="te">${fmtT(e)}</span></button>
+      <div class="wrapx"><div class="wrapin">${wheelHTML('e')}</div></div>
+      <div class="trow static"><span class="tl">Duration</span><span class="tv" id="dur">${e>s?esc(dur(e-s).trim()):'End must be after start'}</span></div>
+    </div>
+    <input type="hidden" id="fs" value="${hm(s)}"><input type="hidden" id="fe" value="${hm(e)}">
+    <div class="qlen"><div class="chips">${[[10,'10 min'],[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'1 hr'],[90,'1h 30m'],[120,'2 hr']].map(q=>`<button type="button" class="qchip" data-ql="${q[0]}">${q[1]}</button>`).join('')}</div></div>
+    <div class="fld"><div class="lbrow"><span class="lb">Category</span><button type="button" class="link" data-cm>Manage</button></div><input type="hidden" id="fc" value="${esc(c)}"><div class="chips">${CN.map(n=>`<button type="button" class="chip${n===c?' on':''}" data-c="${n}" style="--cc:${CATS[n]}"><i></i>${n}</button>`).join('')}<button type="button" class="chip add" data-cm>+ New</button></div></div>
+    <div class="fld"><span class="lb">Note</span><input id="fn" class="fin" maxlength="120" placeholder="Optional, e.g. course or lecture" value="${ex?esc(ex.n):''}"></div>
+    <div class="frow"><button class="btn pri" id="save">${ex?'Save changes':'Add entry'}</button>${ex?'<button class="btn" id="cancel">Cancel</button>':''}</div><div class="msg" id="msg">${esc(msg)}</div></div>`;
 }
 const pTot=k=>{const p=phone[k];return p?(p.t||(p.apps||[]).reduce((a,x)=>a+x.m,0)):0};
 const pSoc=k=>((phone[k]||{}).apps||[]).filter(x=>x.s).reduce((a,x)=>a+x.m,0);
@@ -122,12 +174,19 @@ function phoneCard(k){
    <div style="margin-top:8px">${list}</div>
    ${(p.t||apps.length)?`<div class="msg">Phone total: ${dur(pTot(k))||'0m'}${ps||sm?` · social apps on phone ${dur(ps)||'0m'} vs Social Media logged here ${dur(sm)||'0m'}`:''}</div>`:'<div class="msg">Copy the numbers from Digital Wellbeing on your phone.</div>'}</div>`;
 }
+function dayTiles(t){
+  const tot=sum(t),top=CN.reduce((a,c)=>t[c]>t[a]?c:a,CN[0]);
+  const it=[['Top category',tot?top:'–'],['Unlogged',dur(1440-tot).trim()||'0m']];
+  if(t['Social Media'])it.push(['Social media',dur(t['Social Media']).trim()]);
+  return`<div class="tiles">${it.map(x=>`<div class="tile"><b>${esc(x[1])}</b><span>${x[0]}</span></div>`).join('')}</div>`;
+}
 function dayView(k){
-  const list=forDay(k),t=totals([k]);
-  const strip=list.map(e=>`<i title="${e.c}" style="left:${e.s/14.4}%;width:${(e.e-e.s)/14.4}%;background:${CATS[e.c]}"></i>`).join('');
-  const rows=list.length?list.map(e=>`<div class="row" data-edit="${e.id}"><div class="dot" style="background:${CATS[e.c]}"></div><div class="m"><b>${e.c}</b><small>${hm(e.s)} – ${hm(e.e)}${e.n?' · '+esc(e.n):''}</small></div><div class="d">${dur(e.e-e.s)}</div><button class="x" data-del="${e.id}" aria-label="Delete">×</button></div>`).join(''):'<div class="empty">No entries yet. Add your first block above.</div>';
-  return form(k)+`<div class="card"><h2>Timeline</h2><div class="strip">${strip}</div><div class="scale"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span></div><div class="tllist" id="tllist">${rows}</div></div>
-  <div class="card"><h2>Today’s split</h2>${stats([k],t)}${donut(t)}<div class="msg">Unlogged: ${dur(1440-sum(t))||'0m'}</div></div>`;
+  const list=forDay(k),t=totals([k]),isT=k===key(new Date()),n=new Date(),nowM=n.getHours()*60+n.getMinutes();
+  const strip=list.map(e=>`<i title="${e.c}" style="left:${e.s/14.4}%;width:${(e.e-e.s)/14.4}%;background:${CATS[e.c]}"></i>`).join('')+(isT?`<u class="now" style="left:${nowM/14.4}%"></u>`:'');
+  const rows=list.length?list.map(e=>`<div class="row${e.id===justAdded?' new':''}" data-edit="${e.id}"><div class="dot" style="background:${CATS[e.c]}"></div><div class="m"><b>${e.c}</b><small>${fmtR(e.s,e.e)}${e.n?' · '+esc(e.n):''}</small></div><div class="d">${dur(e.e-e.s)}</div><button class="x" data-del="${e.id}" aria-label="Delete">×</button></div>`).join(''):'<div class="empty">No entries yet. Add your first block above.</div>';
+  return form(k)
+    +`<div class="card"><div class="chd"><h2>${isT?'Today’s split':'Day split'}</h2></div>${donut(t,'of the day')}${dayTiles(t)}</div>`
+    +`<div class="card"><div class="chd"><h2>History</h2><span class="cnt">${list.length?list.length+(list.length>1?' entries':' entry'):''}</span></div><div class="strip${freshDay?' in':''}">${strip}</div><div class="scale"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span></div><div class="hlist">${rows}</div></div>`;
 }
 function tableHTML(ks,t){
   const cs=CN.filter(c=>t[c]);if(!cs.length)return'';
@@ -165,22 +224,22 @@ function exportCard(){
   return`<div class="card"><h2>Export this ${view} for analysis</h2><div class="exp"><button class="btn" data-x="entries">⬇ Entries (CSV)</button><button class="btn" data-x="summary">⬇ Summary by category (CSV)</button><button class="btn" data-x="phone">⬇ Phone usage (CSV)</button></div><div class="msg" id="xmsg"></div></div>`;
 }
 
-let lastView=-1;
+let lastView=-1,lastSig='',freshDay=true,justAdded=null;
 function render(){
   const ks=days(),a=pk(ks[0]),b=pk(ks[ks.length-1]);
   $('label').textContent=view==='day'?fmt(a,{weekday:'short',day:'numeric',month:'short'}):view==='week'?fmt(a,{day:'numeric',month:'short'})+' – '+fmt(b,{day:'numeric',month:'short'}):fmt(a,{month:'long',year:'numeric'});
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===view));
   $('tabs').style.setProperty('--i',['day','week','month'].indexOf(view));
-  const host=$('app');
+  const host=$('app'),sig=view+'|'+ks[0];freshDay=sig!==lastSig;lastSig=sig;
   const html=(view==='day'?dayView(ks[0]):view==='week'?weekView(ks):monthView(ks))+exportCard()+backupCard();
   if(lastView===['day','week','month'].indexOf(view)&&host.children.length){
     /* beta: patch only the cards that changed instead of rebuilding everything */
     const tpl=document.createElement('template');tpl.innerHTML=html;const nk=Array.from(tpl.content.children),ok=Array.from(host.children);
-    if(nk.length===ok.length){nk.forEach((n,i)=>{if(ok[i].outerHTML!==n.outerHTML)ok[i].replaceWith(n)})}else host.innerHTML=html;
+    if(nk.length===ok.length){nk.forEach((n,i)=>{if(n.dataset.fk&&ok[i].dataset.fk===n.dataset.fk)return;if(ok[i].outerHTML!==n.outerHTML)ok[i].replaceWith(n)})}else host.innerHTML=html;
   }else host.innerHTML=html;
-  const tl=$('tllist');if(tl){const r=tl.querySelectorAll('.row');tl.style.maxHeight='';if(r.length>5){const z=r[4];tl.style.maxHeight=(z.offsetTop+z.offsetHeight-r[0].offsetTop+10)+'px'}tl.scrollTop=tl.scrollHeight}
   $('today').classList.toggle('ontoday',ks.includes(key(new Date())));
   lastView=['day','week','month'].indexOf(view);
+  initForm();justAdded=null;
 }
 
 function csv(rows){return'\ufeff'+rows.map(r=>r.map(v=>{v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
@@ -210,7 +269,7 @@ function saveEntry(quiet){
   if(!(e>s)){msg='End time must be after start time. Split overnight blocks (e.g. sleep) at midnight.';return render()}
   const o=forDay(k).find(x=>x.id!==editId&&x.s<e&&x.e>s);
   const rec={id:editId||Date.now().toString(36)+Math.random().toString(36).slice(2,6),d:k,s,e,c:$('fc').value,n:$('fn').value.trim()};
-  entries=entries.filter(x=>x.id!==editId);entries.push(rec);selNew=null;
+  entries=entries.filter(x=>x.id!==editId);entries.push(rec);selNew=null;justAdded=rec.id;
   msg=o?`Saved. Note: overlaps with ${o.c} (${hm(o.s)}–${hm(o.e)}).`:'Saved.';editId=null;persist();if(quiet){const m=$('msg');if(m)m.textContent=msg;return true}render();
 }
 let saving=false;
@@ -236,7 +295,12 @@ document.addEventListener('click',ev=>{
   if(t.id==='save')return celebrateSave(t);
   if(t.id==='cancel'){editId=null;msg='';return render()}
   const del=t.closest('[data-del]');
-  if(del){entries=entries.filter(x=>x.id!==del.dataset.del);if(editId===del.dataset.del)editId=null;msg='Deleted.';persist();return render()}
+  if(del){
+    const id=del.dataset.del,row=del.closest('.row');if(row&&row.classList.contains('out'))return;
+    const go=()=>{entries=entries.filter(x=>x.id!==id);if(editId===id)editId=null;msg='Deleted.';persist();render()};
+    if(row&&!matchMedia('(prefers-reduced-motion:reduce)').matches){row.classList.add('out');setTimeout(go,230)}else go();
+    return;
+  }
   const ed=t.closest('[data-edit]');
   if(ed){editId=ed.dataset.edit;msg='';render();return window.scrollTo({top:0,behavior:'smooth'})}
   const go=t.closest('[data-go]');
@@ -249,7 +313,9 @@ document.addEventListener('click',ev=>{
   const cd=t.closest('[data-cdel]');if(cd)return delCat(+cd.dataset.cdel);
   const cc=t.closest('[data-cc]');if(cc){newColor=cc.dataset.cc;return renderSheet()}
   const bk=t.closest('[data-b]');if(bk)return bk.dataset.b==='save'?doBackup():$('rf').click();
-  const ql=t.closest&&t.closest('[data-ql]');if(ql){const f=$('fs'),e=$('fe');if(f&&e&&f.value){e.value=hm(Math.min(tm(f.value)+Number(ql.dataset.ql),1439))}return}
+  const ql=t.closest&&t.closest('[data-ql]');if(ql){const f=$('fs');if(f&&f.value){setTimeVal('e',tm(f.value)+Number(ql.dataset.ql));bump('te')}return}
+  const tr=t.closest('[data-tr]');if(tr){const g=$('tg'),w=tr.dataset.tr;g.dataset.open=g.dataset.open===w?'':w;if(g.dataset.open){const m=tm($(w==='s'?'fs':'fe').value);requestAnimationFrame(()=>wheelSet(w,m))}return}
+  const wi=t.closest('.wi');if(wi){const c=wi.parentElement;c.scrollTo({top:Array.from(c.children).indexOf(wi)*WH,behavior:'smooth'});return}
   const ch=t.closest('[data-c]');if(ch){$('fc').value=ch.dataset.c;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===ch));return}
   if(t.id==='psave'){const k=key(cur),p=phone[k]||{t:0,apps:[]};p.t=(+$('ph').value||0)*60+(+$('pm').value||0);phone[k]=p;persist();return render()}
   if(t.id==='padd'){const n=$('an').value.trim(),m=Math.round(+$('am').value);if(!n||!(m>0))return;const k=key(cur),p=phone[k]||{t:0,apps:[]};p.apps=p.apps||[];p.apps.push({n,m,s:$('as').checked});phone[k]=p;persist();return render()}
@@ -283,8 +349,12 @@ document.addEventListener('change',async ev=>{
   }catch(err){$('bmsg').textContent='That file isn’t a Day Ledger backup.'}
 });
 addEventListener('resize',()=>{const d=$('fs');if(d&&innerWidth>innerHeight)d.classList.remove('rot')});
+document.addEventListener('scroll',ev=>{
+  const c=ev.target;if(!c||!c.classList||!c.classList.contains('wcol')||c._r)return;
+  c._r=requestAnimationFrame(()=>{c._r=0;paintCol(c);const w=c.closest('.wheel').dataset.w;setTimeVal(w,wheelRead(w),true)});
+},{capture:true,passive:true});
 let tx=0,ty=0,tt=0,tok=false;
-document.addEventListener('touchstart',e=>{const p=e.touches[0];tx=p.clientX;ty=p.clientY;tt=Date.now();tok=e.touches.length===1&&!e.target.closest('.tbl,input,.sheet,.scrim,.fsov')&&tx>24&&tx<innerWidth-24},{passive:true});
+document.addEventListener('touchstart',e=>{const p=e.touches[0];tx=p.clientX;ty=p.clientY;tt=Date.now();tok=e.touches.length===1&&!e.target.closest('.tbl,input,.sheet,.scrim,.fsov,.wheel')&&tx>24&&tx<innerWidth-24},{passive:true});
 document.addEventListener('touchend',e=>{
   if(!tok)return;tok=false;const p=e.changedTouches[0],dx=p.clientX-tx,dy=p.clientY-ty;
   if(Date.now()-tt>700||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6)return;
