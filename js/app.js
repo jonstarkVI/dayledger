@@ -102,7 +102,7 @@ function stats(ks,t){
   const top=CN.reduce((a,c)=>t[c]>t[a]?c:a,CN[0]);
   return`<div class="stats"><div><b>${dur(tot)||'0m'}</b><span>logged</span></div><div><b>${act}/${ks.length}</b><span>days with entries</span></div>${act?`<div><b>${dur(Math.round(tot/act))}</b><span>avg per active day</span></div>`:''}${tot?`<div><b>${top}</b><span>top category</span></div>`:''}${t['Social Media']?`<div><b>${dur(t['Social Media'])}</b><span>social media (procrastination)</span></div>`:''}</div>`;
 }
-/* ---------- time entry: wheel / keyboard / clock ---------- */
+/* ---------- time entry: wheel / clock ---------- */
 const WHEEL_GAIN={h:1.7,m:2.4,p:1};   /* finger distance multiplier: bigger = faster */
 const FLING_TAU=300;                  /* momentum: bigger = keeps spinning longer */
 const modn=(a,n)=>((a%n)+n)%n;
@@ -150,6 +150,48 @@ function colFling(c,v){
   };
   c._a=requestAnimationFrame(step);
 }
+/* ---------- custom clock dial ---------- */
+const CK_R=84;
+const clockHTML=w=>{
+  const face=(cls,labels)=>`<div class="face ${cls}">${labels.map((l,i)=>{const a=i*Math.PI/6;return`<span class="cn" style="--x:${(Math.sin(a)*CK_R).toFixed(1)}px;--y:${(-Math.cos(a)*CK_R).toFixed(1)}px">${l}</span>`}).join('')}</div>`;
+  const hrs=[12,1,2,3,4,5,6,7,8,9,10,11],mins=Array.from({length:12},(_,i)=>pad(i*5));
+  return`<div class="clk" data-w="${w}" data-mode="h" style="--ang:0deg"><div class="ckbar"><div class="ckseg"><button type="button" data-ckm="h" class="on">Hour</button><button type="button" data-ckm="m">Minute</button></div><span class="ap" data-ap="${w}"><button type="button" data-apw="${w}" data-apv="0">AM</button><button type="button" data-apw="${w}" data-apv="1">PM</button></span></div><div class="clk-dial">${face('fh',hrs)}${face('fm',mins)}<div class="clk-hand"><i class="knob"><span></span></i></div><b class="clk-dot"></b></div></div>`;
+};
+const clkEl=w=>document.querySelector('.clk[data-w="'+w+'"]');
+function clockPaint(w){
+  const el=clkEl(w);if(!el)return;
+  const t=t12(tm($(w==='s'?'fs':'fe').value)),mode=el.dataset.mode,target=mode==='h'?(t.h%12)*30:t.m*6;
+  const cur=el._ang==null?target:el._ang,d=(((target-cur)%360)+540)%360-180;   /* always turn the short way round */
+  el._ang=cur+d;el.style.setProperty('--ang',el._ang+'deg');
+  el.querySelector('.knob span').textContent=mode==='h'?t.h:pad(t.m);
+}
+function clockMode(el,m){
+  if(!el)return;el.dataset.mode=m;
+  el.querySelectorAll('[data-ckm]').forEach(b=>b.classList.toggle('on',b.dataset.ckm===m));
+  clockPaint(el.dataset.w);
+}
+function clockPick(el,e){
+  const r=el.querySelector('.clk-dial').getBoundingClientRect();
+  let a=Math.atan2(e.clientX-(r.left+r.width/2),-(e.clientY-(r.top+r.height/2)))*180/Math.PI;if(a<0)a+=360;
+  const w=el.dataset.w,cur=tm($(w==='s'?'fs':'fe').value),t=t12(cur);
+  if(el.dataset.mode==='h')setTimeVal(w,((Math.round(a/30)%12)+(t.p?12:0))*60+t.m,true);
+  else setTimeVal(w,Math.floor(cur/60)*60+Math.round(a/6)%60,true);
+}
+const dialOf=e=>e.target.closest&&e.target.closest('.clk-dial');
+document.addEventListener('pointerdown',e=>{
+  const dl=dialOf(e);if(!dl||e.button>0)return;
+  const el=dl.closest('.clk');el.classList.add('drag');dl._on=true;
+  try{dl.setPointerCapture(e.pointerId)}catch(_){}
+  clockPick(el,e);
+});
+document.addEventListener('pointermove',e=>{const dl=dialOf(e);if(dl&&dl._on)clockPick(dl.closest('.clk'),e)});
+function dialEnd(e){
+  const dl=dialOf(e);if(!dl||!dl._on)return;dl._on=false;
+  const el=dl.closest('.clk');el.classList.remove('drag');
+  if(el.dataset.mode==='h')setTimeout(()=>clockMode(el,'m'),240);   /* hour set → slide on to the minutes */
+}
+document.addEventListener('pointerup',dialEnd);document.addEventListener('pointercancel',dialEnd);
+
 function wheelRead(w){
   const g=k=>{const el=wcol(w,k);return el?colVal(el):0};
   return(((g('h')+1)%12)+(g('p')?12:0))*60+g('m');
@@ -158,20 +200,15 @@ function wheelSet(w,m,smooth){
   const t=t12(m),idx={h:t.h-1,m:t.m,p:t.p};
   ['h','m','p'].forEach(k=>{const el=wcol(w,k);if(el)colGoto(el,idx[k],smooth,true)});
 }
-function kbPaint(w,m){
-  const h=$('kh-'+w);if(!h)return;const t=t12(m),mi=$('km-'+w);
-  if(document.activeElement!==h)h.value=String(t.h);
-  if(document.activeElement!==mi)mi.value=pad(t.m);
-  document.querySelectorAll('[data-ap="'+w+'"] button').forEach(b=>b.classList.toggle('on',+b.dataset.apv===t.p));
+function apPaint(w,m){
+  const p=t12(m).p;
+  document.querySelectorAll('[data-ap="'+w+'"] button').forEach(b=>b.classList.toggle('on',+b.dataset.apv===p));
 }
 function paintTimes(){
   const fs=$('fs'),fe=$('fe');if(!fs||!fe)return;
   const s=tm(fs.value),e=tm(fe.value),ok=e>s,d=$('dur');
   if($('ts'))$('ts').textContent=fmtT(s);if($('te'))$('te').textContent=fmtT(e);
-  const cs=$('cs'),ce=$('ce');
-  if(cs&&document.activeElement!==cs)cs.value=hm(s);
-  if(ce&&document.activeElement!==ce)ce.value=hm(e);
-  kbPaint('s',s);kbPaint('e',e);
+  apPaint('s',s);apPaint('e',e);clockPaint('s');clockPaint('e');
   d.textContent=ok?dur(e-s).trim():'End must be after start';d.classList.toggle('bad',!ok);
 }
 function setTimeVal(w,m,fromControl){
@@ -183,17 +220,12 @@ function setTimeVal(w,m,fromControl){
   if(!fromControl)wheelSet(w,w==='s'?s:e,true);
   if(w==='s')wheelSet('e',e);
 }
-function kbCommit(w){
-  const hv=$('kh-'+w).value,mv=$('km-'+w).value,h=+hv,m=+mv;
-  if(hv===''||mv===''||h<1||h>12||m>59)return;
-  const p=t12(tm($(w==='s'?'fs':'fe').value)).p;
-  setTimeVal(w,((h%12)+(p?12:0))*60+m,true);
-}
 function bump(id){const el=$(id);if(!el)return;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
 function initForm(){
   const f=$('fs'),card=f&&f.closest('.card');if(!card||card.dataset.ready)return;
   card.dataset.ready='1';
   card.querySelectorAll('.wcol').forEach(c=>{c._p=0;c._v=-1;colDraw(c)});
+  card.querySelectorAll('.clk').forEach(c=>{c._ang=null});
   wheelSet('s',tm($('fs').value));wheelSet('e',tm($('fe').value));paintTimes();
 }
 const wheelHTML=w=>{
@@ -202,16 +234,12 @@ const wheelHTML=w=>{
 };
 function timeRows(s,e){
   const durRow=`<div class="trow static"><span class="tl">Duration</span><span class="tv" id="dur">${e>s?esc(dur(e-s).trim()):'End must be after start'}</span></div>`;
-  if(tmode==='clock')return`<div class="tgrp" id="tg"><label class="trow"><span class="tl">Starts</span><input type="time" class="tin" id="cs" data-tin="s" value="${hm(s)}"></label><label class="trow"><span class="tl">Ends</span><input type="time" class="tin" id="ce" data-tin="e" value="${hm(e)}"></label>${durRow}</div>`;
-  if(tmode==='keyboard'){
-    const kb=(w,m,l)=>{const t=t12(m);return`<div class="trow kb"><span class="tl">${l}</span><span class="kbf"><input class="kin" id="kh-${w}" data-kb="${w}" data-part="h" inputmode="numeric" autocomplete="off" aria-label="${l} hour" value="${t.h}"><b>:</b><input class="kin" id="km-${w}" data-kb="${w}" data-part="m" inputmode="numeric" autocomplete="off" aria-label="${l} minute" value="${pad(t.m)}"><span class="ap" data-ap="${w}"><button type="button" data-apw="${w}" data-apv="0" class="${t.p?'':'on'}">AM</button><button type="button" data-apw="${w}" data-apv="1" class="${t.p?'on':''}">PM</button></span></span></div>`};
-    return`<div class="tgrp" id="tg">${kb('s',s,'Starts')}${kb('e',e,'Ends')}${durRow}</div>`;
-  }
+  const panel=w=>tmode==='clock'?clockHTML(w):wheelHTML(w);
   return`<div class="tgrp" id="tg" data-open="">
       <button type="button" class="trow" data-tr="s"><span class="tl">Starts</span><span class="tv" id="ts">${fmtT(s)}</span></button>
-      <div class="wrapx"><div class="wrapin">${wheelHTML('s')}</div></div>
+      <div class="wrapx"><div class="wrapin">${panel('s')}</div></div>
       <button type="button" class="trow" data-tr="e"><span class="tl">Ends</span><span class="tv" id="te">${fmtT(e)}</span></button>
-      <div class="wrapx"><div class="wrapin">${wheelHTML('e')}</div></div>
+      <div class="wrapx"><div class="wrapin">${panel('e')}</div></div>
       ${durRow}</div>`;
 }
 
@@ -362,7 +390,6 @@ function move(n){
 }
 document.addEventListener('click',ev=>{
   const t=ev.target;
-  if(t.matches&&t.matches('input[type="time"]')&&t.showPicker){try{t.showPicker()}catch(_){}}
   if(t.id==='save')return celebrateSave(t);
   if(t.id==='cancel'){editId=null;msg='';return render()}
   const del=t.closest('[data-del]');
@@ -385,7 +412,7 @@ document.addEventListener('click',ev=>{
   const cc=t.closest('[data-cc]');if(cc){newColor=cc.dataset.cc;return renderSheet()}
   const bk=t.closest('[data-b]');if(bk)return bk.dataset.b==='save'?doBackup():$('rf').click();
   const ql=t.closest&&t.closest('[data-ql]');if(ql){const f=$('fs');if(f&&f.value){setTimeVal('e',tm(f.value)+Number(ql.dataset.ql));bump('te')}return}
-  const tr=t.closest('[data-tr]');if(tr){const g=$('tg'),w=tr.dataset.tr;g.dataset.open=g.dataset.open===w?'':w;if(g.dataset.open){const m=tm($(w==='s'?'fs':'fe').value);requestAnimationFrame(()=>wheelSet(w,m))}return}
+  const tr=t.closest('[data-tr]');if(tr){const g=$('tg'),w=tr.dataset.tr;g.dataset.open=g.dataset.open===w?'':w;if(g.dataset.open){const m=tm($(w==='s'?'fs':'fe').value);requestAnimationFrame(()=>{wheelSet(w,m);clockMode(clkEl(w),'h')})}return}
   const ch=t.closest('[data-c]');if(ch){$('fc').value=ch.dataset.c;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===ch));return}
   if(t.id==='psave'){const k=key(cur),p=phone[k]||{t:0,apps:[]};p.t=(+$('ph').value||0)*60+(+$('pm').value||0);phone[k]=p;persist();return render()}
   if(t.id==='padd'){const n=$('an').value.trim(),m=Math.round(+$('am').value);if(!n||!(m>0))return;const k=key(cur),p=phone[k]||{t:0,apps:[]};p.apps=p.apps||[];p.apps.push({n,m,s:$('as').checked});phone[k]=p;persist();return render()}
@@ -395,6 +422,7 @@ document.addEventListener('click',ev=>{
   const th=t.closest('[data-th]');if(th)return setPal(th.dataset.th);
   const tmb=t.closest('[data-tm]');if(tmb)return setTmode(tmb.dataset.tm);
   const scb=t.closest('[data-sc]');if(scb){xscope=scb.dataset.sc;return renderSettings()}
+  const ckm=t.closest('[data-ckm]');if(ckm)return clockMode(ckm.closest('.clk'),ckm.dataset.ckm);
   const apb=t.closest('[data-apv]');
   if(apb){const w=apb.dataset.apw,c0=tm($(w==='s'?'fs':'fe').value),p=+apb.dataset.apv;if(t12(c0).p!==p)setTimeVal(w,c0+(p?720:-720));return}
   const x=t.closest('[data-x]');if(x)return exportCsv(x.dataset.x,xscope);
@@ -402,7 +430,7 @@ document.addEventListener('click',ev=>{
 });
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('today').onclick=()=>{cur=new Date();cur.setHours(12,0,0,0);editId=null;msg='';render()};
-let tmode=(()=>{let v=null;try{v=localStorage.getItem('dl_tmode')}catch(e){}return/^(keyboard|clock|wheel)$/.test(v)?v:'wheel'})(),xscope='day';
+let tmode=(()=>{let v=null;try{v=localStorage.getItem('dl_tmode')}catch(e){}return/^(clock|wheel)$/.test(v)?v:'wheel'})(),xscope='day';
 const THEMES=[['dark','Dark','linear-gradient(135deg,#3a3a42,#0a0a0c)'],['aurora','Aurora','linear-gradient(135deg,#3B1E8A,#4FF0B4)'],['desert','Desert','linear-gradient(135deg,#F4D6A0,#B5674D)'],['beta','Beta','#000']];
 const ICO={dl:'<svg class="si" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>',ul:'<svg class="si" viewBox="0 0 24 24"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 19h14"/></svg>'};
 function scopeLabel(sc){
@@ -420,13 +448,13 @@ function closeSettings(){const d=$('st');if(d)d.remove()}
 function renderSettings(){
   const sb=$('stb');if(!sb)return;const top=sb.scrollTop;
   const seg=(attr,cur,items)=>`<div class="segm">${items.map(x=>`<button type="button" class="${x[0]===cur?'on':''}" ${attr}="${x[0]}">${x[1]}</button>`).join('')}</div>`;
-  const hints={keyboard:'Type the hour and minutes with the number keypad.',clock:'Use your phone’s built-in clock picker.',wheel:'Drag or flick the wheels. Numbers cycle round, so you can keep going.'};
+  const hints={clock:'Set the time on a round clock. Pick the hour, then the minutes.',wheel:'Drag or flick the wheels. Numbers cycle round, so you can keep going.'};
   const lbl=scopeLabel(xscope);
   sb.innerHTML=`<div class="grab"></div><div class="shd"><b>Settings</b><button type="button" class="link" data-sx="close">Done</button></div>
   <div class="sgh">Theme</div>
   <div class="themes">${THEMES.map(x=>`<button type="button" class="th${x[0]===curPal?' on':''}" data-th="${x[0]}"><i style="background:${x[2]}">${x[0]==='beta'?'β':''}</i><span>${x[1]}</span></button>`).join('')}</div>
   <div class="sgh">Time entry</div>
-  ${seg('data-tm',tmode,[['keyboard','Keyboard'],['clock','Clock'],['wheel','Wheel']])}<div class="shint">${hints[tmode]}</div>
+  ${seg('data-tm',tmode,[['clock','Clock'],['wheel','Wheel']])}<div class="shint">${hints[tmode]}</div>
   <div class="sgh">Export CSV</div>
   ${seg('data-sc',xscope,[['day','Day'],['week','Week'],['month','Month']])}
   <div class="slist"><button type="button" class="srow" data-x="entries"><span>Entries<small>${lbl}</small></span>${ICO.dl}</button><button type="button" class="srow" data-x="summary"><span>Summary by category<small>${lbl}</small></span>${ICO.dl}</button></div>
@@ -486,22 +514,8 @@ document.addEventListener('wheel',e=>{
   clearTimeout(c._wt);c._wt=setTimeout(()=>colAnim(c,Math.round(c._p),140),110);
 },{passive:false});
 document.addEventListener('wchange',e=>{const w=e.target.closest('.wheel').dataset.w;setTimeVal(w,wheelRead(w),true)});
-document.addEventListener('input',ev=>{
-  const t=ev.target,d=t.dataset||{};
-  if(d.tin){if(t.value)setTimeVal(d.tin,tm(t.value),true);return}
-  if(d.kb){
-    clearTimeout(t._sel);
-    if(t._fresh){t._fresh=false;if(ev.data)t.value=ev.data}   /* first digit after focus replaces the old value */
-    t.value=t.value.replace(/\D/g,'').slice(0,2);
-    if(d.part==='h'&&(t.value.length===2||(t.value.length===1&&+t.value>=2)))$('km-'+d.kb).focus();
-    kbCommit(d.kb);
-  }
-});
-document.addEventListener('focusin',ev=>{const t=ev.target;if(t.dataset&&t.dataset.kb){t._fresh=true;t._sel=setTimeout(()=>t.select(),0)}});
-document.addEventListener('focusout',ev=>{const t=ev.target;if(t.dataset&&(t.dataset.kb||t.dataset.tin)){t._fresh=false;setTimeout(paintTimes,0)}});
-document.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key==='Enter'&&t.dataset&&t.dataset.kb)t.blur()});
 let tx=0,ty=0,tt=0,tok=false;
-document.addEventListener('touchstart',e=>{const p=e.touches[0];tx=p.clientX;ty=p.clientY;tt=Date.now();tok=e.touches.length===1&&!e.target.closest('.tbl,input,.sheet,.scrim,.fsov,.wheel')&&tx>24&&tx<innerWidth-24},{passive:true});
+document.addEventListener('touchstart',e=>{const p=e.touches[0];tx=p.clientX;ty=p.clientY;tt=Date.now();tok=e.touches.length===1&&!e.target.closest('.tbl,input,.sheet,.scrim,.fsov,.wheel,.clk')&&tx>24&&tx<innerWidth-24},{passive:true});
 document.addEventListener('touchend',e=>{
   if(!tok)return;tok=false;const p=e.changedTouches[0],dx=p.clientX-tx,dy=p.clientY-ty;
   if(Date.now()-tt>700||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6)return;
