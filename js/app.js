@@ -62,10 +62,10 @@ const t12=m=>{const h=Math.floor(m/60);return{h:h%12||12,m:m%60,p:h>=12?1:0}};
 const fmtT=m=>{const t=t12(m);return t.h+':'+pad(t.m)+' '+(t.p?'PM':'AM')};
 const fmtR=(s,e)=>{const a=t12(s),b=t12(e);return a.p===b.p?a.h+':'+pad(a.m)+' – '+fmtT(e):fmtT(s)+' – '+fmtT(e)};
 
-function days(){
-  const d=new Date(cur),out=[];
-  if(view==='day')return[key(d)];
-  if(view==='week'){d.setDate(d.getDate()-((d.getDay()+6)%7));for(let i=0;i<7;i++){out.push(key(d));d.setDate(d.getDate()+1)}return out}
+function days(sc){
+  sc=sc||view;const d=new Date(cur),out=[];
+  if(sc==='day')return[key(d)];
+  if(sc==='week'){d.setDate(d.getDate()-((d.getDay()+6)%7));for(let i=0;i<7;i++){out.push(key(d));d.setDate(d.getDate()+1)}return out}
   const m=d.getMonth();d.setDate(1);while(d.getMonth()===m){out.push(key(d));d.setDate(d.getDate()+1)}return out;
 }
 const forDay=k=>entries.filter(e=>e.d===k).sort((a,b)=>a.s-b.s);
@@ -102,58 +102,126 @@ function stats(ks,t){
   const top=CN.reduce((a,c)=>t[c]>t[a]?c:a,CN[0]);
   return`<div class="stats"><div><b>${dur(tot)||'0m'}</b><span>logged</span></div><div><b>${act}/${ks.length}</b><span>days with entries</span></div>${act?`<div><b>${dur(Math.round(tot/act))}</b><span>avg per active day</span></div>`:''}${tot?`<div><b>${top}</b><span>top category</span></div>`:''}${t['Social Media']?`<div><b>${dur(t['Social Media'])}</b><span>social media (procrastination)</span></div>`:''}</div>`;
 }
-/* ---------- iOS-style time wheels ---------- */
+/* ---------- time entry: wheel / keyboard / clock ---------- */
+const WHEEL_GAIN={h:1.7,m:2.4,p:1};   /* finger distance multiplier: bigger = faster */
+const FLING_TAU=300;                  /* momentum: bigger = keeps spinning longer */
+const modn=(a,n)=>((a%n)+n)%n;
 const wcol=(w,c)=>document.querySelector('.wheel[data-w="'+w+'"] .wcol[data-col="'+c+'"]');
+const colLoop=c=>c.dataset.loop==='1';
+const colN=c=>+c.dataset.n;
+const colVal=c=>colLoop(c)?modn(Math.round(c._p),colN(c)):Math.max(0,Math.min(colN(c)-1,Math.round(c._p)));
+const colLabel=(c,i)=>c.dataset.col==='h'?String(i+1):c.dataset.col==='m'?pad(i):(i?'PM':'AM');
+function colDraw(c){
+  const n=colN(c),loop=colLoop(c),base=Math.round(c._p),els=c.children;
+  for(let k=-3;k<=3;k++){
+    const el=els[k+3],i=base+k,dist=i-c._p,a=Math.abs(dist);
+    if(!loop&&(i<0||i>=n)){el.style.opacity=0;continue}
+    const t=colLabel(c,modn(i,n));if(el._t!==t){el.textContent=t;el._t=t}
+    el.style.transform='translateY('+(dist*WH)+'px) scale('+(1-Math.min(a,3)*.06)+')';
+    el.style.opacity=Math.max(.08,1-a*.4);
+  }
+}
+function colStop(c){if(c._a){cancelAnimationFrame(c._a);c._a=0}}
+function colMove(c,p,silent){
+  if(!colLoop(c))p=Math.max(0,Math.min(colN(c)-1,p));
+  c._p=p;colDraw(c);
+  const v=colVal(c);
+  if(v!==c._v){c._v=v;if(!silent)c.dispatchEvent(new CustomEvent('wchange',{bubbles:true}))}
+}
+function colAnim(c,target,ms,silent){
+  colStop(c);const p0=c._p,t0=performance.now();
+  const step=now=>{const k=Math.min(1,(now-t0)/ms),e=1-Math.pow(1-k,3);colMove(c,p0+(target-p0)*e,silent);if(k<1&&c.isConnected)c._a=requestAnimationFrame(step);else c._a=0};
+  c._a=requestAnimationFrame(step);
+}
+function colGoto(c,idx,smooth,silent){
+  const n=colN(c);let target=idx;
+  if(colLoop(c)){const d=modn(idx-Math.round(c._p),n);target=Math.round(c._p)+(d>n/2?d-n:d)}
+  if(smooth)colAnim(c,target,260,silent);else{colStop(c);colMove(c,target,true)}
+}
+function colFling(c,v){
+  colStop(c);let last=performance.now();const n=colN(c),loop=colLoop(c);
+  const step=now=>{
+    const dt=Math.min(40,now-last);last=now;
+    let p=c._p+v*dt;v*=Math.exp(-dt/FLING_TAU);
+    if(!loop&&(p<0||p>n-1)){p=Math.max(0,Math.min(n-1,p));colMove(c,p);return colAnim(c,Math.round(p),120)}
+    colMove(c,p);
+    if(Math.abs(v)>.006&&c.isConnected)c._a=requestAnimationFrame(step);
+    else{c._a=0;colAnim(c,Math.round(c._p),180)}
+  };
+  c._a=requestAnimationFrame(step);
+}
 function wheelRead(w){
-  const g=c=>{const el=wcol(w,c);return el?Math.round(el.scrollTop/WH):0};
-  return(((Math.min(11,g('h'))+1)%12)+(Math.min(1,g('p'))?12:0))*60+Math.min(59,g('m'));
+  const g=k=>{const el=wcol(w,k);return el?colVal(el):0};
+  return(((g('h')+1)%12)+(g('p')?12:0))*60+g('m');
 }
-function paintCol(c){
-  const i=Math.round(c.scrollTop/WH);
-  Array.prototype.forEach.call(c.children,(x,j)=>{const d=String(Math.min(3,Math.abs(j-i)));if(x.dataset.d!==d)x.dataset.d=d});
-}
-function wheelSet(w,m){
+function wheelSet(w,m,smooth){
   const t=t12(m),idx={h:t.h-1,m:t.m,p:t.p};
-  ['h','m','p'].forEach(c=>{const el=wcol(w,c);if(el){el.scrollTop=idx[c]*WH;paintCol(el)}});
+  ['h','m','p'].forEach(k=>{const el=wcol(w,k);if(el)colGoto(el,idx[k],smooth,true)});
+}
+function kbPaint(w,m){
+  const h=$('kh-'+w);if(!h)return;const t=t12(m),mi=$('km-'+w);
+  if(document.activeElement!==h)h.value=String(t.h);
+  if(document.activeElement!==mi)mi.value=pad(t.m);
+  document.querySelectorAll('[data-ap="'+w+'"] button').forEach(b=>b.classList.toggle('on',+b.dataset.apv===t.p));
 }
 function paintTimes(){
   const fs=$('fs'),fe=$('fe');if(!fs||!fe)return;
   const s=tm(fs.value),e=tm(fe.value),ok=e>s,d=$('dur');
-  $('ts').textContent=fmtT(s);$('te').textContent=fmtT(e);
+  if($('ts'))$('ts').textContent=fmtT(s);if($('te'))$('te').textContent=fmtT(e);
+  const cs=$('cs'),ce=$('ce');
+  if(cs&&document.activeElement!==cs)cs.value=hm(s);
+  if(ce&&document.activeElement!==ce)ce.value=hm(e);
+  kbPaint('s',s);kbPaint('e',e);
   d.textContent=ok?dur(e-s).trim():'End must be after start';d.classList.toggle('bad',!ok);
 }
-function setTimeVal(w,m,fromWheel){
+function setTimeVal(w,m,fromControl){
   const fs=$('fs'),fe=$('fe');if(!fs||!fe)return;
   m=Math.max(0,Math.min(1439,Math.round(m)));
   let s=tm(fs.value),e=tm(fe.value);
   if(w==='s'){const d=e-s;s=m;if(d>0)e=Math.min(1439,m+d)}else e=m;   /* moving Start keeps the duration, like iOS Calendar */
   fs.value=hm(s);fe.value=hm(e);paintTimes();
-  if(!fromWheel)wheelSet(w,w==='s'?s:e);
+  if(!fromControl)wheelSet(w,w==='s'?s:e,true);
   if(w==='s')wheelSet('e',e);
+}
+function kbCommit(w){
+  const hv=$('kh-'+w).value,mv=$('km-'+w).value,h=+hv,m=+mv;
+  if(hv===''||mv===''||h<1||h>12||m>59)return;
+  const p=t12(tm($(w==='s'?'fs':'fe').value)).p;
+  setTimeVal(w,((h%12)+(p?12:0))*60+m,true);
 }
 function bump(id){const el=$(id);if(!el)return;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
 function initForm(){
   const f=$('fs'),card=f&&f.closest('.card');if(!card||card.dataset.ready)return;
-  card.dataset.ready='1';wheelSet('s',tm($('fs').value));wheelSet('e',tm($('fe').value));paintTimes();
+  card.dataset.ready='1';
+  card.querySelectorAll('.wcol').forEach(c=>{c._p=0;c._v=-1;colDraw(c)});
+  wheelSet('s',tm($('fs').value));wheelSet('e',tm($('fe').value));paintTimes();
 }
-const wheelHTML=w=>`<div class="wheel" data-w="${w}"><div class="wsel"></div>`+
-  `<div class="wcol" data-col="h">${Array.from({length:12},(_,i)=>`<div class="wi">${i+1}</div>`).join('')}</div>`+
-  `<div class="wcol" data-col="m">${Array.from({length:60},(_,i)=>`<div class="wi">${pad(i)}</div>`).join('')}</div>`+
-  `<div class="wcol" data-col="p"><div class="wi">AM</div><div class="wi">PM</div></div></div>`;
+const wheelHTML=w=>{
+  const c=(k,n,l)=>`<div class="wcol" data-col="${k}" data-n="${n}" data-loop="${l}">${'<div class="wi"></div>'.repeat(7)}</div>`;
+  return`<div class="wheel" data-w="${w}"><div class="wsel"></div>${c('h',12,1)}${c('m',60,1)}${c('p',2,0)}</div>`;
+};
+function timeRows(s,e){
+  const durRow=`<div class="trow static"><span class="tl">Duration</span><span class="tv" id="dur">${e>s?esc(dur(e-s).trim()):'End must be after start'}</span></div>`;
+  if(tmode==='clock')return`<div class="tgrp" id="tg"><label class="trow"><span class="tl">Starts</span><input type="time" class="tin" id="cs" data-tin="s" value="${hm(s)}"></label><label class="trow"><span class="tl">Ends</span><input type="time" class="tin" id="ce" data-tin="e" value="${hm(e)}"></label>${durRow}</div>`;
+  if(tmode==='keyboard'){
+    const kb=(w,m,l)=>{const t=t12(m);return`<div class="trow kb"><span class="tl">${l}</span><span class="kbf"><input class="kin" id="kh-${w}" data-kb="${w}" data-part="h" inputmode="numeric" autocomplete="off" aria-label="${l} hour" value="${t.h}"><b>:</b><input class="kin" id="km-${w}" data-kb="${w}" data-part="m" inputmode="numeric" autocomplete="off" aria-label="${l} minute" value="${pad(t.m)}"><span class="ap" data-ap="${w}"><button type="button" data-apw="${w}" data-apv="0" class="${t.p?'':'on'}">AM</button><button type="button" data-apw="${w}" data-apv="1" class="${t.p?'on':''}">PM</button></span></span></div>`};
+    return`<div class="tgrp" id="tg">${kb('s',s,'Starts')}${kb('e',e,'Ends')}${durRow}</div>`;
+  }
+  return`<div class="tgrp" id="tg" data-open="">
+      <button type="button" class="trow" data-tr="s"><span class="tl">Starts</span><span class="tv" id="ts">${fmtT(s)}</span></button>
+      <div class="wrapx"><div class="wrapin">${wheelHTML('s')}</div></div>
+      <button type="button" class="trow" data-tr="e"><span class="tl">Ends</span><span class="tv" id="te">${fmtT(e)}</span></button>
+      <div class="wrapx"><div class="wrapin">${wheelHTML('e')}</div></div>
+      ${durRow}</div>`;
+}
 
 function form(k){
   const ex=editId&&entries.find(e=>e.id===editId);
   const list=forDay(k),last=list.length?list[list.length-1].e:540;
   const s=ex?ex.s:Math.min(last,1438),e=ex?ex.e:Math.min(last+60,1439),c=ex?ex.c:defCat();
-  const fk=[k,editId||'',list.length,last,CN.join(','),defCat(),msg].join('|');
+  const fk=[k,editId||'',list.length,last,CN.join(','),defCat(),msg,tmode].join('|');
   return`<div class="card" data-fk="${esc(fk)}"><h2>${ex?'Edit entry':'Add entry'}</h2>
-    <div class="tgrp" id="tg" data-open="">
-      <button type="button" class="trow" data-tr="s"><span class="tl">Starts</span><span class="tv" id="ts">${fmtT(s)}</span></button>
-      <div class="wrapx"><div class="wrapin">${wheelHTML('s')}</div></div>
-      <button type="button" class="trow" data-tr="e"><span class="tl">Ends</span><span class="tv" id="te">${fmtT(e)}</span></button>
-      <div class="wrapx"><div class="wrapin">${wheelHTML('e')}</div></div>
-      <div class="trow static"><span class="tl">Duration</span><span class="tv" id="dur">${e>s?esc(dur(e-s).trim()):'End must be after start'}</span></div>
-    </div>
+    ${timeRows(s,e)}
     <input type="hidden" id="fs" value="${hm(s)}"><input type="hidden" id="fe" value="${hm(e)}">
     <div class="qlen"><div class="chips">${[[10,'10 min'],[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'1 hr'],[90,'1h 30m'],[120,'2 hr']].map(q=>`<button type="button" class="qchip" data-ql="${q[0]}">${q[1]}</button>`).join('')}</div></div>
     <div class="fld"><div class="lbrow"><span class="lb">Category</span><button type="button" class="link" data-cm>Manage</button></div><input type="hidden" id="fc" value="${esc(c)}"><div class="chips">${CN.map(n=>`<button type="button" class="chip${n===c?' on':''}" data-c="${n}" style="--cc:${CATS[n]}"><i></i>${n}</button>`).join('')}<button type="button" class="chip add" data-cm>+ New</button></div></div>
@@ -186,7 +254,7 @@ function dayView(k){
   const rows=list.length?list.map(e=>`<div class="row${e.id===justAdded?' new':''}" data-edit="${e.id}"><div class="dot" style="background:${CATS[e.c]}"></div><div class="m"><b>${e.c}</b><small>${fmtR(e.s,e.e)}${e.n?' · '+esc(e.n):''}</small></div><div class="d">${dur(e.e-e.s)}</div><button class="x" data-del="${e.id}" aria-label="Delete">×</button></div>`).join(''):'<div class="empty">No entries yet. Add your first block above.</div>';
   return form(k)
     +`<div class="card"><div class="chd"><h2>${isT?'Today’s split':'Day split'}</h2></div>${donut(t,'of the day')}${dayTiles(t)}</div>`
-    +`<div class="card"><div class="chd"><h2>History</h2><span class="cnt">${list.length?list.length+(list.length>1?' entries':' entry'):''}</span></div><div class="strip${freshDay?' in':''}">${strip}</div><div class="scale"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span></div><div class="hlist">${rows}</div></div>`;
+    +`<div class="card"><div class="chd"><h2>History</h2><span class="cnt">${list.length?list.length+(list.length>1?' entries':' entry'):''}</span></div><div class="strip${freshDay?' in':''}">${strip}</div><div class="scale"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span></div><div class="hlist" id="hlist">${rows}</div></div>`;
 }
 function tableHTML(ks,t){
   const cs=CN.filter(c=>t[c]);if(!cs.length)return'';
@@ -220,10 +288,13 @@ function monthView(ks){
   ks.forEach(k=>{const m=sum(totals([k])),a=m?.2+.8*m/mx:0;cells+=`<div data-go="${k}" style="aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;border:1px solid var(--line);background:${m?`color-mix(in srgb,var(--acc) ${Math.round(a*100)}%,transparent)`:'transparent'}" title="${dur(m)}">${pk(k).getDate()}</div>`});
   return`<div class="card"><h2>Activity calendar</h2>${cells}</div></div><div class="card"><h2>Month summary</h2>${stats(ks,t)}${donut(t)}</div>${tableCard(ks,t)}`;
 }
-function exportCard(){
-  return`<div class="card"><h2>Export this ${view} for analysis</h2><div class="exp"><button class="btn" data-x="entries">⬇ Entries (CSV)</button><button class="btn" data-x="summary">⬇ Summary by category (CSV)</button><button class="btn" data-x="phone">⬇ Phone usage (CSV)</button></div><div class="msg" id="xmsg"></div></div>`;
-}
 
+const seenList=new WeakSet();
+function listScroll(){
+  const hl=$('hlist');if(!hl||seenList.has(hl))return;seenList.add(hl);
+  const nr=hl.querySelector('.row.new');
+  hl.scrollTop=nr?Math.max(0,nr.offsetTop-(hl.clientHeight-nr.offsetHeight)/2):hl.scrollHeight;
+}
 let lastView=-1,lastSig='',freshDay=true,justAdded=null;
 function render(){
   const ks=days(),a=pk(ks[0]),b=pk(ks[ks.length-1]);
@@ -231,7 +302,7 @@ function render(){
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===view));
   $('tabs').style.setProperty('--i',['day','week','month'].indexOf(view));
   const host=$('app'),sig=view+'|'+ks[0];freshDay=sig!==lastSig;lastSig=sig;
-  const html=(view==='day'?dayView(ks[0]):view==='week'?weekView(ks):monthView(ks))+exportCard()+backupCard();
+  const html=(view==='day'?dayView(ks[0]):view==='week'?weekView(ks):monthView(ks));
   if(lastView===['day','week','month'].indexOf(view)&&host.children.length){
     /* beta: patch only the cards that changed instead of rebuilding everything */
     const tpl=document.createElement('template');tpl.innerHTML=html;const nk=Array.from(tpl.content.children),ok=Array.from(host.children);
@@ -239,12 +310,12 @@ function render(){
   }else host.innerHTML=html;
   $('today').classList.toggle('ontoday',ks.includes(key(new Date())));
   lastView=['day','week','month'].indexOf(view);
-  initForm();justAdded=null;
+  initForm();listScroll();justAdded=null;
 }
 
 function csv(rows){return'\ufeff'+rows.map(r=>r.map(v=>{v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
-async function exportCsv(kind){
-  const ks=days(),tag=view==='day'?ks[0]:view==='week'?ks[0]+'_to_'+ks[6]:ks[0].slice(0,7);
+async function exportCsv(kind,sc){
+  sc=sc||view;const ks=days(sc),tag=sc==='day'?ks[0]:sc==='week'?ks[0]+'_to_'+ks[6]:ks[0].slice(0,7);
   let rows;
   if(kind==='phone'){
     rows=[['Date','App','Minutes','Social / procrastination']];
@@ -260,7 +331,7 @@ async function exportCsv(kind){
     rows.push(['% OF LOGGED',...CN.map(c=>tot?(t[c]/tot*100).toFixed(1):'0'),'100']);
   }
   const x=$('xmsg');
-  try{await dl.save({filename:`timetracker_${kind}_${view}_${tag}.csv`,data:csv(rows)});x.textContent='Saved.'}
+  try{await dl.save({filename:`timetracker_${kind}_${sc}_${tag}.csv`,data:csv(rows)});x.textContent='Saved.'}
   catch(e){x.textContent=e&&e.code==='declined'?'Download cancelled.':'Couldn’t save the file.'}
 }
 
@@ -315,26 +386,65 @@ document.addEventListener('click',ev=>{
   const bk=t.closest('[data-b]');if(bk)return bk.dataset.b==='save'?doBackup():$('rf').click();
   const ql=t.closest&&t.closest('[data-ql]');if(ql){const f=$('fs');if(f&&f.value){setTimeVal('e',tm(f.value)+Number(ql.dataset.ql));bump('te')}return}
   const tr=t.closest('[data-tr]');if(tr){const g=$('tg'),w=tr.dataset.tr;g.dataset.open=g.dataset.open===w?'':w;if(g.dataset.open){const m=tm($(w==='s'?'fs':'fe').value);requestAnimationFrame(()=>wheelSet(w,m))}return}
-  const wi=t.closest('.wi');if(wi){const c=wi.parentElement;c.scrollTo({top:Array.from(c.children).indexOf(wi)*WH,behavior:'smooth'});return}
   const ch=t.closest('[data-c]');if(ch){$('fc').value=ch.dataset.c;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===ch));return}
   if(t.id==='psave'){const k=key(cur),p=phone[k]||{t:0,apps:[]};p.t=(+$('ph').value||0)*60+(+$('pm').value||0);phone[k]=p;persist();return render()}
   if(t.id==='padd'){const n=$('an').value.trim(),m=Math.round(+$('am').value);if(!n||!(m>0))return;const k=key(cur),p=phone[k]||{t:0,apps:[]};p.apps=p.apps||[];p.apps.push({n,m,s:$('as').checked});phone[k]=p;persist();return render()}
   const pd=t.closest('[data-pdel]');if(pd){const k=key(cur);phone[k].apps.splice(+pd.dataset.pdel,1);persist();return render()}
-  const pb=t.closest('#pal button');if(pb)return setPal(pb.dataset.p);
-  const x=t.closest('[data-x]');if(x)return exportCsv(x.dataset.x);
+  if(t.closest('#gear'))return openSettings();
+  if(t.closest('[data-sx]'))return closeSettings();
+  const th=t.closest('[data-th]');if(th)return setPal(th.dataset.th);
+  const tmb=t.closest('[data-tm]');if(tmb)return setTmode(tmb.dataset.tm);
+  const scb=t.closest('[data-sc]');if(scb){xscope=scb.dataset.sc;return renderSettings()}
+  const apb=t.closest('[data-apv]');
+  if(apb){const w=apb.dataset.apw,c0=tm($(w==='s'?'fs':'fe').value),p=+apb.dataset.apv;if(t12(c0).p!==p)setTimeVal(w,c0+(p?720:-720));return}
+  const x=t.closest('[data-x]');if(x)return exportCsv(x.dataset.x,xscope);
   const v=t.closest('#tabs button');if(v){view=v.dataset.v;editId=null;msg='';render()}
 });
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('today').onclick=()=>{cur=new Date();cur.setHours(12,0,0,0);editId=null;msg='';render()};
+let tmode=(()=>{let v=null;try{v=localStorage.getItem('dl_tmode')}catch(e){}return/^(keyboard|clock|wheel)$/.test(v)?v:'wheel'})(),xscope='day';
+const THEMES=[['dark','Dark','linear-gradient(135deg,#3a3a42,#0a0a0c)'],['aurora','Aurora','linear-gradient(135deg,#3B1E8A,#4FF0B4)'],['desert','Desert','linear-gradient(135deg,#F4D6A0,#B5674D)'],['beta','Beta','#000']];
+const ICO={dl:'<svg class="si" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>',ul:'<svg class="si" viewBox="0 0 24 24"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 19h14"/></svg>'};
+function scopeLabel(sc){
+  const ks=days(sc),a=pk(ks[0]),b=pk(ks[ks.length-1]);
+  return sc==='day'?fmt(a,{weekday:'short',day:'numeric',month:'short'}):sc==='week'?fmt(a,{day:'numeric',month:'short'})+' – '+fmt(b,{day:'numeric',month:'short'}):fmt(a,{month:'long',year:'numeric'});
+}
+function setTmode(m){tmode=m;try{localStorage.setItem('dl_tmode',m)}catch(e){}renderSettings();render()}
+function openSettings(){
+  closeSettings();xscope=view;
+  const d=document.createElement('div');d.id='st';
+  d.innerHTML='<div class="scrim" data-sx="close"></div><div class="sheet" id="stb"></div>';
+  document.body.appendChild(d);renderSettings();
+}
+function closeSettings(){const d=$('st');if(d)d.remove()}
+function renderSettings(){
+  const sb=$('stb');if(!sb)return;const top=sb.scrollTop;
+  const seg=(attr,cur,items)=>`<div class="segm">${items.map(x=>`<button type="button" class="${x[0]===cur?'on':''}" ${attr}="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+  const hints={keyboard:'Type the hour and minutes with the number keypad.',clock:'Use your phone’s built-in clock picker.',wheel:'Drag or flick the wheels. Numbers cycle round, so you can keep going.'};
+  const lbl=scopeLabel(xscope);
+  sb.innerHTML=`<div class="grab"></div><div class="shd"><b>Settings</b><button type="button" class="link" data-sx="close">Done</button></div>
+  <div class="sgh">Theme</div>
+  <div class="themes">${THEMES.map(x=>`<button type="button" class="th${x[0]===curPal?' on':''}" data-th="${x[0]}"><i style="background:${x[2]}">${x[0]==='beta'?'β':''}</i><span>${x[1]}</span></button>`).join('')}</div>
+  <div class="sgh">Time entry</div>
+  ${seg('data-tm',tmode,[['keyboard','Keyboard'],['clock','Clock'],['wheel','Wheel']])}<div class="shint">${hints[tmode]}</div>
+  <div class="sgh">Export CSV</div>
+  ${seg('data-sc',xscope,[['day','Day'],['week','Week'],['month','Month']])}
+  <div class="slist"><button type="button" class="srow" data-x="entries"><span>Entries<small>${lbl}</small></span>${ICO.dl}</button><button type="button" class="srow" data-x="summary"><span>Summary by category<small>${lbl}</small></span>${ICO.dl}</button></div>
+  <div class="msg" id="xmsg"></div>
+  <div class="sgh">Backup &amp; restore</div>
+  <div class="slist"><button type="button" class="srow" data-b="save"><span>Save backup<small>One file with all entries and categories</small></span>${ICO.dl}</button><button type="button" class="srow" data-b="load"><span>Restore from backup<small>Adds entries that aren’t on this phone yet</small></span>${ICO.ul}</button></div>
+  <input type="file" id="rf" accept=".json,application/json" hidden>
+  <div class="msg" id="bmsg">Your data lives only on this phone. Save a backup now and then (to Drive, or send it to yourself).</div>`;
+  sb.scrollTop=top;
+}
 function setPal(p){
   curPal=PAL[p]?p:'dark';
   document.documentElement.dataset.pal=curPal;
   try{localStorage.setItem('dl_pal',curPal)}catch(e){}
   rebuildCats();
-  document.querySelectorAll('#pal button').forEach(b=>b.classList.toggle('on',b.dataset.p===curPal));
+  document.querySelectorAll('.th').forEach(b=>b.classList.toggle('on',b.dataset.th===curPal));
 }
 loadCats();setPal((()=>{let p=null;try{p=localStorage.getItem('dl_pal')}catch(e){}return PAL[p]?p:'dark'})());
-function backupCard(){return`<div class="card"><h2>Backup &amp; restore</h2><div class="exp"><button class="btn" data-b="save">⬇ Save backup</button><button class="btn" data-b="load">⬆ Restore from file</button></div><input type="file" id="rf" accept=".json,application/json" hidden><div class="msg" id="bmsg">Your data lives only on this phone. Save a backup now and then (to Drive, or send it to yourself).</div></div>`}
 async function doBackup(){const d=key(new Date());try{await DL.save({filename:`dayledger_backup_${d}.json`,data:JSON.stringify({app:'dayledger',v:2,entries,phone,cats})});localStorage.setItem('dl_lastbackup',new Date().toISOString())}catch(e){}setSync();$('bmsg').textContent='Backup file created. Check your Downloads and keep a copy somewhere safe.'}
 document.addEventListener('change',async ev=>{
   if(ev.target.id!=='rf')return;const f=ev.target.files[0];if(!f)return;
@@ -349,10 +459,47 @@ document.addEventListener('change',async ev=>{
   }catch(err){$('bmsg').textContent='That file isn’t a Day Ledger backup.'}
 });
 addEventListener('resize',()=>{const d=$('fs');if(d&&innerWidth>innerHeight)d.classList.remove('rot')});
-document.addEventListener('scroll',ev=>{
-  const c=ev.target;if(!c||!c.classList||!c.classList.contains('wcol')||c._r)return;
-  c._r=requestAnimationFrame(()=>{c._r=0;paintCol(c);const w=c.closest('.wheel').dataset.w;setTimeVal(w,wheelRead(w),true)});
-},{capture:true,passive:true});
+const wcolOf=e=>e.target.closest&&e.target.closest('.wcol');
+document.addEventListener('pointerdown',e=>{
+  const c=wcolOf(e);if(!c||e.button>0)return;
+  colStop(c);try{c.setPointerCapture(e.pointerId)}catch(_){}
+  c._d={y:e.clientY,p:c._p,moved:false,h:[[e.timeStamp,e.clientY]],id:e.pointerId};
+});
+document.addEventListener('pointermove',e=>{
+  const c=wcolOf(e),d=c&&c._d;if(!d||d.id!==e.pointerId)return;
+  const dy=e.clientY-d.y;if(Math.abs(dy)>4)d.moved=true;if(!d.moved)return;
+  colMove(c,d.p-dy/WH*(WHEEL_GAIN[c.dataset.col]||1));
+  d.h.push([e.timeStamp,e.clientY]);while(d.h.length>2&&e.timeStamp-d.h[0][0]>90)d.h.shift();
+});
+function wheelEnd(e){
+  const c=wcolOf(e),d=c&&c._d;if(!d||d.id!==e.pointerId)return;c._d=null;
+  if(!d.moved){const r=c.getBoundingClientRect();colAnim(c,Math.round(c._p+(e.clientY-(r.top+r.height/2))/WH),220);return}
+  const a=d.h[0],b=d.h[d.h.length-1];
+  let v=e.timeStamp-b[0]>80?0:-(b[1]-a[1])/Math.max(1,b[0]-a[0])/WH*(WHEEL_GAIN[c.dataset.col]||1);
+  v=Math.max(-.4,Math.min(.4,v));
+  if(Math.abs(v)<.004)colAnim(c,Math.round(c._p),160);else colFling(c,v);
+}
+document.addEventListener('pointerup',wheelEnd);document.addEventListener('pointercancel',wheelEnd);
+document.addEventListener('wheel',e=>{
+  const c=wcolOf(e);if(!c)return;e.preventDefault();
+  colStop(c);colMove(c,c._p+e.deltaY/WH*.8*(WHEEL_GAIN[c.dataset.col]||1));
+  clearTimeout(c._wt);c._wt=setTimeout(()=>colAnim(c,Math.round(c._p),140),110);
+},{passive:false});
+document.addEventListener('wchange',e=>{const w=e.target.closest('.wheel').dataset.w;setTimeVal(w,wheelRead(w),true)});
+document.addEventListener('input',ev=>{
+  const t=ev.target,d=t.dataset||{};
+  if(d.tin){if(t.value)setTimeVal(d.tin,tm(t.value),true);return}
+  if(d.kb){
+    clearTimeout(t._sel);
+    if(t._fresh){t._fresh=false;if(ev.data)t.value=ev.data}   /* first digit after focus replaces the old value */
+    t.value=t.value.replace(/\D/g,'').slice(0,2);
+    if(d.part==='h'&&(t.value.length===2||(t.value.length===1&&+t.value>=2)))$('km-'+d.kb).focus();
+    kbCommit(d.kb);
+  }
+});
+document.addEventListener('focusin',ev=>{const t=ev.target;if(t.dataset&&t.dataset.kb){t._fresh=true;t._sel=setTimeout(()=>t.select(),0)}});
+document.addEventListener('focusout',ev=>{const t=ev.target;if(t.dataset&&(t.dataset.kb||t.dataset.tin)){t._fresh=false;setTimeout(paintTimes,0)}});
+document.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key==='Enter'&&t.dataset&&t.dataset.kb)t.blur()});
 let tx=0,ty=0,tt=0,tok=false;
 document.addEventListener('touchstart',e=>{const p=e.touches[0];tx=p.clientX;ty=p.clientY;tt=Date.now();tok=e.touches.length===1&&!e.target.closest('.tbl,input,.sheet,.scrim,.fsov,.wheel')&&tx>24&&tx<innerWidth-24},{passive:true});
 document.addEventListener('touchend',e=>{

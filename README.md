@@ -20,12 +20,17 @@
 ## 4. Updating later
 Edit/replace the changed files on GitHub (Add file > Upload files, or open a file and click the pencil), then Commit.
 Netlify redeploys in about a minute. Open the app with internet, then reopen it once, and you have the new version.
-If an update seems stuck, raise the number in `const V='dl-v10'` at the top of sw.js (e.g. to `dl-v11`).
+If an update seems stuck, raise the number in `const V='dl-v11'` at the top of sw.js (e.g. to `dl-v12`).
 When you add a new file to the app, also add it to the `FILES` list in sw.js, or it will not work offline.
 No APK rebuild is needed.
 
+## Moving to Vercel (optional)
+No file changes are needed. Import the GitHub repo in Vercel, set Framework Preset to "Other", leave the build command empty and the output directory blank.
+The new address is a different site as far as the phone is concerned, so before switching: Save backup on the old address, then Restore on the new one.
+An APK made for the old address keeps opening the old address. Rebuild it with PWABuilder using the new link, and make sure `.well-known/assetlinks.json` matches the new APK's package name and signing key.
+
 ## Your data
-Stored on the phone only. Use Save backup (bottom of the app) now and then.
+Stored on the phone only. Use Settings (gear icon) > Backup & restore > Save backup now and then.
 Uninstalling the app or clearing its data erases it.
 
 ## Files
