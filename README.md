@@ -20,7 +20,7 @@
 ## 4. Updating later
 Edit/replace the changed files on GitHub (Add file > Upload files, or open a file and click the pencil), then Commit.
 Netlify redeploys in about a minute. Open the app with internet, then reopen it once, and you have the new version.
-If an update seems stuck, raise the number in `const V='dl-v13'` at the top of sw.js (e.g. to `dl-v14`).
+If an update seems stuck, raise the number in `const V='dl-v14'` at the top of sw.js (e.g. to `dl-v15`).
 When you add a new file to the app, also add it to the `FILES` list in sw.js, or it will not work offline.
 No APK rebuild is needed.
 
