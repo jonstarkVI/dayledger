@@ -150,32 +150,60 @@ function colFling(c,v){
   };
   c._a=requestAnimationFrame(step);
 }
-/* ---------- custom clock dial ---------- */
+/* ---------- clock dial (lives inside the time pop-up) ---------- */
 const CK_R=84;
+const tick=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+const SUN='<svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9"/></svg>';
+const MOON='<svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
 const clockHTML=w=>{
   const face=(cls,labels)=>`<div class="face ${cls}">${labels.map((l,i)=>{const a=i*Math.PI/6;return`<span class="cn" style="--x:${(Math.sin(a)*CK_R).toFixed(1)}px;--y:${(-Math.cos(a)*CK_R).toFixed(1)}px">${l}</span>`}).join('')}</div>`;
   const hrs=[12,1,2,3,4,5,6,7,8,9,10,11],mins=Array.from({length:12},(_,i)=>pad(i*5));
-  return`<div class="clk" data-w="${w}" data-mode="h" style="--ang:0deg"><div class="ckbar"><div class="ckseg"><button type="button" data-ckm="h" class="on">Hour</button><button type="button" data-ckm="m">Minute</button></div><span class="ap" data-ap="${w}"><button type="button" data-apw="${w}" data-apv="0">AM</button><button type="button" data-apw="${w}" data-apv="1">PM</button></span></div><div class="clk-dial">${face('fh',hrs)}${face('fm',mins)}<div class="clk-hand"><i class="knob"><span></span></i></div><b class="clk-dot"></b></div></div>`;
+  const ticks=Array.from({length:60},(_,i)=>`<i class="tk${i%5?'':' mj'}" style="--r:${i*6}deg"></i>`).join('');
+  return`<div class="clk" data-w="${w}" data-mode="h" data-sky="day" style="--ang:0deg;--wang:0deg">
+    <div class="ckhead"><button type="button" class="ckh" data-ckm="h"></button><b>:</b><button type="button" class="ckm" data-ckm="m"></button><span class="ap" data-ap="${w}"><button type="button" data-apw="${w}" data-apv="0">AM</button><button type="button" data-apw="${w}" data-apv="1">PM</button></span></div>
+    <div class="clk-dial"><i class="sky dawn"></i><i class="sky day"></i><i class="sky dusk"></i><i class="sky night"></i><div class="arc"></div>${ticks}${face('fh',hrs)}${face('fm',mins)}<div class="skyc">${SUN}${MOON}<span class="skyl"></span></div><div class="clk-hand"><i class="knob"><span></span></i></div><b class="clk-dot"></b></div></div>`;
 };
 const clkEl=w=>document.querySelector('.clk[data-w="'+w+'"]');
-function clockPaint(w){
+function clockApply(el){
+  el.style.setProperty('--ang',el._cur.toFixed(2)+'deg');
+  el.style.setProperty('--wang',(((el._cur%360)+360)%360).toFixed(2)+'deg');
+}
+function clockRun(el){
+  if(el._run)return;el._run=true;let last=performance.now();
+  const step=now=>{
+    const dt=Math.min(50,now-last);last=now;
+    el._cur+=(el._tgt-el._cur)*(1-Math.exp(-dt/(el.classList.contains('drag')?34:80)));
+    if(Math.abs(el._tgt-el._cur)<.04||!el.isConnected){el._cur=el._tgt;clockApply(el);el._run=false;return}
+    clockApply(el);requestAnimationFrame(step);
+  };
+  clockApply(el);requestAnimationFrame(step);
+}
+function clockPaint(w,instant){
   const el=clkEl(w);if(!el)return;
-  const t=t12(tm($(w==='s'?'fs':'fe').value)),mode=el.dataset.mode,target=mode==='h'?(t.h%12)*30:t.m*6;
-  const cur=el._ang==null?target:el._ang,d=(((target-cur)%360)+540)%360-180;   /* always turn the short way round */
-  el._ang=cur+d;el.style.setProperty('--ang',el._ang+'deg');
+  const m=tm($(w==='s'?'fs':'fe').value),t=t12(m),mode=el.dataset.mode,hr=Math.floor(m/60);
+  const target=mode==='h'?(t.h%12)*30:t.m*6;
+  if(el._cur==null){el._cur=el._tgt=target}else el._tgt+=(((target-el._tgt)%360)+540)%360-180;   /* short way round */
+  if(instant)el._cur=el._tgt;
   el.querySelector('.knob span').textContent=mode==='h'?t.h:pad(t.m);
+  el.querySelector('.ckh').textContent=t.h;el.querySelector('.ckm').textContent=pad(t.m);
+  el.querySelectorAll('[data-ckm]').forEach(b=>b.classList.toggle('on',b.dataset.ckm===mode));
+  const sky=hr<5||hr>=20?'night':hr<8?'dawn':hr<17?'day':'dusk';
+  if(el.dataset.sky!==sky)el.dataset.sky=sky;
+  el.querySelector('.skyl').textContent=hr<5||hr>=20?'Night':hr<12?'Morning':hr<17?'Afternoon':'Evening';
+  const lit=mode==='h'?(t.h%12)*5:t.m;
+  if(el._lit!==lit||el._litMode!==mode){
+    el._lit=lit;el._litMode=mode;
+    (el._tk||(el._tk=el.querySelectorAll('.tk'))).forEach((x,i)=>x.classList.toggle('lit',i<=lit&&(mode==='m'||i%5===0)));
+  }
+  clockRun(el);
 }
-function clockMode(el,m){
-  if(!el)return;el.dataset.mode=m;
-  el.querySelectorAll('[data-ckm]').forEach(b=>b.classList.toggle('on',b.dataset.ckm===m));
-  clockPaint(el.dataset.w);
-}
+function clockMode(el,m){if(!el)return;el.dataset.mode=m;clockPaint(el.dataset.w)}
 function clockPick(el,e){
   const r=el.querySelector('.clk-dial').getBoundingClientRect();
   let a=Math.atan2(e.clientX-(r.left+r.width/2),-(e.clientY-(r.top+r.height/2)))*180/Math.PI;if(a<0)a+=360;
-  const w=el.dataset.w,cur=tm($(w==='s'?'fs':'fe').value),t=t12(cur);
-  if(el.dataset.mode==='h')setTimeVal(w,((Math.round(a/30)%12)+(t.p?12:0))*60+t.m,true);
-  else setTimeVal(w,Math.floor(cur/60)*60+Math.round(a/6)%60,true);
+  const w=el.dataset.w,fld=$(w==='s'?'fs':'fe'),before=fld.value,cur=tm(before),t=t12(cur),h=el.dataset.mode==='h';
+  setTimeVal(w,h?((Math.round(a/30)%12)+(t.p?12:0))*60+t.m:Math.floor(cur/60)*60+Math.round(a/6)%60,true);
+  if(fld.value!==before&&(h||tm(fld.value)%5===0))tick(5);
 }
 const dialOf=e=>e.target.closest&&e.target.closest('.clk-dial');
 document.addEventListener('pointerdown',e=>{
@@ -188,9 +216,37 @@ document.addEventListener('pointermove',e=>{const dl=dialOf(e);if(dl&&dl._on)clo
 function dialEnd(e){
   const dl=dialOf(e);if(!dl||!dl._on)return;dl._on=false;
   const el=dl.closest('.clk');el.classList.remove('drag');
-  if(el.dataset.mode==='h')setTimeout(()=>clockMode(el,'m'),240);   /* hour set → slide on to the minutes */
+  if(el.dataset.mode==='h')setTimeout(()=>clockMode(el,'m'),260);   /* hour set → slide on to the minutes */
 }
 document.addEventListener('pointerup',dialEnd);document.addEventListener('pointercancel',dialEnd);
+
+/* ---------- the small time box ---------- */
+let tsnap=null;
+function openTime(w){
+  closeTime(true);
+  const fs=$('fs'),fe=$('fe');if(!fs||!fe)return;
+  tsnap=[fs.value,fe.value];
+  const d=document.createElement('div');d.id='tp';d.dataset.w=w;
+  d.style.setProperty('--ckc',CATS[$('fc').value]||'var(--acc)');   /* the clock wears the colour of the category being logged */
+  d.innerHTML=`<div class="scrim" data-tpx="cancel"></div><div class="tpbox"><div class="tptop"><b>${w==='s'?'Starts':'Ends'}</b><span id="tpd"></span></div>${tmode==='clock'?clockHTML(w):wheelHTML(w)}<div class="tpbtn"><button type="button" class="btn" data-tpx="cancel">Cancel</button><button type="button" class="btn pri" data-tpx="set">Set</button></div></div>`;
+  document.body.appendChild(d);
+  const box=d.querySelector('.tpbox'),pill=$(w==='s'?'ts':'te').getBoundingClientRect(),bx=box.getBoundingClientRect();
+  box.style.transformOrigin=(pill.left+pill.width/2-bx.left)+'px '+(pill.top+pill.height/2-bx.top)+'px';   /* grows out of the time you tapped */
+  d.querySelectorAll('.wcol').forEach(c=>{c._p=0;c._v=-1;colDraw(c)});
+  wheelSet(w,tm($(w==='s'?'fs':'fe').value));
+  const el=clkEl(w);if(el){el.dataset.mode='h';clockPaint(w,true)}
+  paintTimes();
+  requestAnimationFrame(()=>d.classList.add('in'));
+}
+function closeTime(now){
+  const d=$('tp');if(!d)return;
+  if(now){d.remove();return}
+  d.id='tp-out';d.classList.remove('in');d.classList.add('out');setTimeout(()=>d.remove(),220);
+}
+function cancelTime(){if(tsnap){$('fs').value=tsnap[0];$('fe').value=tsnap[1];paintTimes()}tsnap=null;closeTime()}
+function setTime(){if($('tp')&&$('tpd').classList.contains('bad'))return;tsnap=null;closeTime()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('tp'))cancelTime()});
+
 
 function wheelRead(w){
   const g=k=>{const el=wcol(w,k);return el?colVal(el):0};
@@ -210,6 +266,7 @@ function paintTimes(){
   if($('ts'))$('ts').textContent=fmtT(s);if($('te'))$('te').textContent=fmtT(e);
   apPaint('s',s);apPaint('e',e);clockPaint('s');clockPaint('e');
   d.textContent=ok?dur(e-s).trim():'End must be after start';d.classList.toggle('bad',!ok);
+  const pd=$('tpd');if(pd){pd.textContent=ok?'Duration '+dur(e-s).trim():'End must be after start';pd.classList.toggle('bad',!ok);const sb=document.querySelector('[data-tpx="set"]');if(sb)sb.disabled=!ok}
 }
 function setTimeVal(w,m,fromControl){
   const fs=$('fs'),fe=$('fe');if(!fs||!fe)return;
@@ -223,10 +280,7 @@ function setTimeVal(w,m,fromControl){
 function bump(id){const el=$(id);if(!el)return;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
 function initForm(){
   const f=$('fs'),card=f&&f.closest('.card');if(!card||card.dataset.ready)return;
-  card.dataset.ready='1';
-  card.querySelectorAll('.wcol').forEach(c=>{c._p=0;c._v=-1;colDraw(c)});
-  card.querySelectorAll('.clk').forEach(c=>{c._ang=null});
-  wheelSet('s',tm($('fs').value));wheelSet('e',tm($('fe').value));paintTimes();
+  card.dataset.ready='1';paintTimes();
 }
 const wheelHTML=w=>{
   const c=(k,n,l)=>`<div class="wcol" data-col="${k}" data-n="${n}" data-loop="${l}">${'<div class="wi"></div>'.repeat(7)}</div>`;
@@ -234,13 +288,7 @@ const wheelHTML=w=>{
 };
 function timeRows(s,e){
   const durRow=`<div class="trow static"><span class="tl">Duration</span><span class="tv" id="dur">${e>s?esc(dur(e-s).trim()):'End must be after start'}</span></div>`;
-  const panel=w=>tmode==='clock'?clockHTML(w):wheelHTML(w);
-  return`<div class="tgrp" id="tg" data-open="">
-      <button type="button" class="trow" data-tr="s"><span class="tl">Starts</span><span class="tv" id="ts">${fmtT(s)}</span></button>
-      <div class="wrapx"><div class="wrapin">${panel('s')}</div></div>
-      <button type="button" class="trow" data-tr="e"><span class="tl">Ends</span><span class="tv" id="te">${fmtT(e)}</span></button>
-      <div class="wrapx"><div class="wrapin">${panel('e')}</div></div>
-      ${durRow}</div>`;
+  return`<div class="tgrp" id="tg"><button type="button" class="trow" data-tr="s"><span class="tl">Starts</span><span class="tv" id="ts">${fmtT(s)}</span></button><button type="button" class="trow" data-tr="e"><span class="tl">Ends</span><span class="tv" id="te">${fmtT(e)}</span></button>${durRow}</div>`;
 }
 
 function form(k){
@@ -412,7 +460,8 @@ document.addEventListener('click',ev=>{
   const cc=t.closest('[data-cc]');if(cc){newColor=cc.dataset.cc;return renderSheet()}
   const bk=t.closest('[data-b]');if(bk)return bk.dataset.b==='save'?doBackup():$('rf').click();
   const ql=t.closest&&t.closest('[data-ql]');if(ql){const f=$('fs');if(f&&f.value){setTimeVal('e',tm(f.value)+Number(ql.dataset.ql));bump('te')}return}
-  const tr=t.closest('[data-tr]');if(tr){const g=$('tg'),w=tr.dataset.tr;g.dataset.open=g.dataset.open===w?'':w;if(g.dataset.open){const m=tm($(w==='s'?'fs':'fe').value);requestAnimationFrame(()=>{wheelSet(w,m);clockMode(clkEl(w),'h')})}return}
+  const tr=t.closest('[data-tr]');if(tr)return openTime(tr.dataset.tr);
+  const tpx=t.closest('[data-tpx]');if(tpx)return tpx.dataset.tpx==='set'?setTime():cancelTime();
   const ch=t.closest('[data-c]');if(ch){$('fc').value=ch.dataset.c;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===ch));return}
   if(t.id==='psave'){const k=key(cur),p=phone[k]||{t:0,apps:[]};p.t=(+$('ph').value||0)*60+(+$('pm').value||0);phone[k]=p;persist();return render()}
   if(t.id==='padd'){const n=$('an').value.trim(),m=Math.round(+$('am').value);if(!n||!(m>0))return;const k=key(cur),p=phone[k]||{t:0,apps:[]};p.apps=p.apps||[];p.apps.push({n,m,s:$('as').checked});phone[k]=p;persist();return render()}
@@ -448,7 +497,7 @@ function closeSettings(){const d=$('st');if(d)d.remove()}
 function renderSettings(){
   const sb=$('stb');if(!sb)return;const top=sb.scrollTop;
   const seg=(attr,cur,items)=>`<div class="segm">${items.map(x=>`<button type="button" class="${x[0]===cur?'on':''}" ${attr}="${x[0]}">${x[1]}</button>`).join('')}</div>`;
-  const hints={clock:'Set the time on a round clock. Pick the hour, then the minutes.',wheel:'Drag or flick the wheels. Numbers cycle round, so you can keep going.'};
+  const hints={clock:'Opens a small round clock. Pick the hour, then the minutes.',wheel:'Opens small scroll wheels. Drag or flick; the numbers cycle round.'};
   const lbl=scopeLabel(xscope);
   sb.innerHTML=`<div class="grab"></div><div class="shd"><b>Settings</b><button type="button" class="link" data-sx="close">Done</button></div>
   <div class="sgh">Theme</div>
