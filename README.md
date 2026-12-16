@@ -20,7 +20,7 @@
 ## 4. Updating later
 Edit/replace the changed files on GitHub (Add file > Upload files, or open a file and click the pencil), then Commit.
 Netlify redeploys in about a minute. Open the app with internet, then reopen it once, and you have the new version.
-If an update seems stuck, raise the number in `const V='dl-v14'` at the top of sw.js (e.g. to `dl-v15`).
+If an update seems stuck, raise the number in `const V='dl-v15'` at the top of sw.js (e.g. to `dl-v16`).
 When you add a new file to the app, also add it to the `FILES` list in sw.js, or it will not work offline.
 No APK rebuild is needed.
 
@@ -31,6 +31,7 @@ An APK made for the old address keeps opening the old address. Rebuild it with P
 
 ## Your data
 Stored on the phone only. Use Settings (gear icon) > Backup & restore > Save backup now and then.
+The line under the title warns you when a backup is overdue (7+ days) or when the phone refuses to save. After "Save backup", open Downloads and check the file is really there. "Share backup" (where the phone supports it) lets you send it straight to Drive or email.
 Uninstalling the app or clearing its data erases it.
 
 ## Files

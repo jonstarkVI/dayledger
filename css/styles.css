@@ -118,6 +118,8 @@ html,body{overflow-x:hidden;-webkit-text-size-adjust:100%}
 .top{align-items:center;gap:12px;flex-wrap:nowrap}
 h1{font-size:34px;font-weight:800;letter-spacing:-.04em;line-height:1.05}
 .sync{display:block;margin-top:3px;font-size:12px;font-weight:500}
+.sync.warn{color:#FF9F0A}
+.sync.bad{color:#FF453A;font-weight:700}
 .pal{display:flex;flex-direction:row;gap:10px;padding:0;border:0;align-items:center}
 .pal button{width:26px;height:26px;border:2px solid var(--ln);box-shadow:0 2px 6px rgba(0,0,0,.18)}
 .pal button.on{outline:2px solid var(--ink);outline-offset:2px}
@@ -199,6 +201,7 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.04em;line-height:1.05}
 .fsov.rot .fsbar{padding:8px 16px 4px}
 .fsov.rot .fsbar b{font-size:17px}
 .fsov.rot{inset:auto;top:0;left:0;right:auto;bottom:auto;width:100vh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);padding:0}
+@supports (width:1dvh){.fsov.rot{width:100dvh;height:100dvw;transform:translateX(100dvw) rotate(90deg)}}
 
 /* ---- Beta theme: colours only (same sizes and layout as every other theme) ---- */
 :root[data-pal="beta"]{--page:#09090B;--bg:#0B0C0E;--card:#111214;--solid:#111214;--gl:#111214;--inset:#111214;--field:#0B0C0E;--thumb:rgba(255,255,255,.09);--ln:rgba(255,255,255,.09);--line:rgba(255,255,255,.09);--ink:#F4F4F5;--mut:#8D8F96;--acc:#4C8DFF;--onacc:#fff;--pmin:20;--prng:32;color-scheme:dark}

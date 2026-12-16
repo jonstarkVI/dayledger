@@ -9,11 +9,13 @@ let cats=[],pendDel=null,selNew=null,curPal='dark',newColor='#0A84FF';
 const SW=['#FF453A','#FF9F0A','#FFD60A','#30D158','#66D4CF','#0A84FF','#5E5CE6','#BF5AF2','#F472B6','#A3E635','#C79A6B','#8E8E93'];
 const cleanName=v=>String(v).replace(/[<>&"'`]/g,'').trim().slice(0,24);
 function loadCats(){
-  try{const l=JSON.parse(localStorage.getItem('dl_cats'));if(Array.isArray(l))cats=l.filter(x=>x&&typeof x.n==='string'&&cleanName(x.n)===x.n&&x.n)}catch(e){}
+  try{const l=JSON.parse(localStorage.getItem('dl_cats'));if(Array.isArray(l)){const seen=new Set();
+    cats=l.filter(x=>x&&typeof x.n==='string').map(x=>({n:cleanName(x.n),c:x.c})).filter(x=>x.n&&!seen.has(x.n.toLowerCase())&&seen.add(x.n.toLowerCase()));
+    cats.forEach(x=>{if(!hexOk(x.c))delete x.c})}}catch(e){}
   if(!cats.length)cats=Object.keys(PAL.dark).map(n=>({n}));
   if(!cats.some(x=>x.n==='Other'))cats.push({n:'Other'});
 }
-function saveCats(){try{localStorage.setItem('dl_cats',JSON.stringify(cats))}catch(e){}}
+function saveCats(){let ok=true;try{localStorage.setItem('dl_cats',JSON.stringify(cats))}catch(e){ok=false}flagStorage(ok);return ok}
 const KID={};let kn=0;
 const hexOk=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);
 function rebuildCats(){
@@ -69,21 +71,58 @@ function days(sc){
   const m=d.getMonth();d.setDate(1);while(d.getMonth()===m){out.push(key(d));d.setDate(d.getDate()+1)}return out;
 }
 const forDay=k=>entries.filter(e=>e.d===k).sort((a,b)=>a.s-b.s);
-function totals(ks){const t={};CN.forEach(c=>t[c]=0);entries.filter(e=>ks.includes(e.d)).forEach(e=>t[e.c]+=e.e-e.s);return t}
+function totals(ks){const t={};CN.forEach(c=>t[c]=0);entries.filter(e=>ks.includes(e.d)).forEach(e=>{t[CN.includes(e.c)?e.c:'Other']+=e.e-e.s});return t}
 const sum=t=>Object.values(t).reduce((a,b)=>a+b,0);
 
-async function persist(){
-  try{localStorage.setItem('daytracker',JSON.stringify(entries));localStorage.setItem('daytracker_phone',JSON.stringify(phone))}catch(e){}
+let storageFail=false,loadWarn='';
+function flagStorage(ok){if(storageFail===ok){storageFail=!ok;if(typeof setSync==='function'&&$('sync'))setSync()}}
+function persist(){
+  let ok=true;
+  try{localStorage.setItem('daytracker',JSON.stringify(entries));localStorage.setItem('daytracker_phone',JSON.stringify(phone))}catch(e){ok=false}
+  flagStorage(ok);return ok;
 }
+function stash(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}   /* keep unreadable data aside instead of overwriting it */
 function setSync(){
+  const el=$('sync');if(!el)return;
   let b=null;try{b=localStorage.getItem('dl_lastbackup')}catch(e){}
-  let t='Stored on this device · no backup yet';
+  let t='Stored on this device · no backup yet',cls='';
   if(b){const full=b.length>10,d=new Date(full?b:b+'T00:00');
-    t=isNaN(d)?'Last backup: '+b:'Last backup: '+d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+(full?', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'')}
-  $('sync').textContent=t;
+    t=isNaN(d)?'Last backup: '+b:'Last backup: '+d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+(full?', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'');
+    const age=isNaN(d)?0:Math.floor((Date.now()-d)/864e5);
+    if(entries.length&&age>=7){t='Last backup was '+age+' days ago · save a new one in Settings';cls='warn'}}
+  else if(entries.length){t='Not backed up yet · save a backup in Settings';cls='warn'}
+  if(loadWarn){t=loadWarn;cls='warn'}
+  if(storageFail){t='Couldn’t save to this device. Save a backup now (Settings).';cls='bad'}
+  el.textContent=t;el.className='sync'+(cls?' '+cls:'');
+}
+function loadStored(){
+  let raw=null,changed=false,catsChanged=false,rejected=[],list=[];
+  try{raw=localStorage.getItem('daytracker')}catch(e){}
+  if(raw){
+    try{const p=JSON.parse(raw);if(!Array.isArray(p))throw 0;list=p}
+    catch(e){stash('daytracker_unreadable_'+Date.now(),raw);loadWarn='Some saved entries couldn’t be read. A copy was kept aside.'}
+  }
+  const ids=new Set();
+  list.forEach(e=>{
+    const good=e&&typeof e==='object'&&typeof e.id==='string'&&e.id&&!ids.has(e.id)&&/^\d{4}-\d\d-\d\d$/.test(e.d)&&Number.isFinite(e.s)&&Number.isFinite(e.e)&&e.s>=0&&e.e<=1440&&e.e>e.s;
+    if(!good){rejected.push(e);return}
+    ids.add(e.id);
+    let c=typeof e.c==='string'?cleanName(e.c):'';
+    if(c&&!CN.includes(c)){   /* a category that exists on entries but not in the list: bring it back rather than lose it */
+      const m=cats.find(x=>x.n.toLowerCase()===c.toLowerCase());
+      if(m)c=m.n;else{cats.splice(cats.findIndex(x=>x.n==='Other'),0,{n:c});rebuildCats();catsChanged=true}
+    }
+    if(!c)c='Other';
+    if(c!==e.c)changed=true;
+    entries.push({id:e.id,d:e.d,s:e.s,e:e.e,c,n:String(e.n==null?'':e.n).slice(0,120)});
+  });
+  if(rejected.length){stash('daytracker_rejected_'+Date.now(),JSON.stringify(rejected));changed=true;loadWarn=rejected.length+(rejected.length>1?' saved entries were':' saved entry was')+' invalid and kept aside, not shown.'}
+  if(catsChanged)saveCats();
+  if(changed||catsChanged)persist();
+  try{const lp=localStorage.getItem('daytracker_phone');if(lp){const p=JSON.parse(lp);if(p&&typeof p==='object'&&!Array.isArray(p))phone=p}}catch(e){}
 }
 function init(){
-  try{const l=localStorage.getItem('daytracker');if(l)entries=JSON.parse(l);const lp=localStorage.getItem('daytracker_phone');if(lp)phone=JSON.parse(lp)}catch(e){}
+  loadStored();
   setSync();render();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
@@ -362,7 +401,6 @@ function tableCard(ks,t){
 function openFs(){
   const ks=days(),tt=totals(ks),h=tableHTML(ks,tt);if(!h)return;closeFs();
   const d=document.createElement('div');d.id='fso';d.className='fsov';
-  if(innerHeight>innerWidth&&innerWidth<700)d.classList.add('rot');
   d.innerHTML=`<div class="fsbar"><div><b>${esc($('label').textContent)}</b><small>Tap a day to open it</small></div><div class="fsbtns"><button class="btn sm" data-fsr>${d.classList.contains('rot')?'☰ List':'▦ Table'}</button><button class="btn pri sm" data-fsx>Done</button></div></div><div class="fsb">${h}${dayListHTML(ks,tt)}</div>`;
   document.body.appendChild(d);document.body.style.overflow='hidden';
 }
@@ -399,7 +437,7 @@ function render(){
   }else host.innerHTML=html;
   $('today').classList.toggle('ontoday',ks.includes(key(new Date())));
   lastView=['day','week','month'].indexOf(view);
-  initForm();listScroll();justAdded=null;
+  initForm();listScroll();justAdded=null;setSync();
 }
 
 function csv(rows){return'\ufeff'+rows.map(r=>r.map(v=>{v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
@@ -430,7 +468,7 @@ function saveEntry(quiet){
   const o=forDay(k).find(x=>x.id!==editId&&x.s<e&&x.e>s);
   const rec={id:editId||Date.now().toString(36)+Math.random().toString(36).slice(2,6),d:k,s,e,c:$('fc').value,n:$('fn').value.trim()};
   entries=entries.filter(x=>x.id!==editId);entries.push(rec);selNew=null;justAdded=rec.id;
-  msg=o?`Saved. Note: overlaps with ${o.c} (${hm(o.s)}–${hm(o.e)}).`:'Saved.';editId=null;persist();if(quiet){const m=$('msg');if(m)m.textContent=msg;return true}render();
+  msg=o?`Saved. Note: overlaps with ${o.c} (${hm(o.s)}–${hm(o.e)}).`:'Saved.';editId=null;if(!persist())msg='Couldn’t save to this device (storage full or blocked). Save a backup in Settings.';if(quiet){const m=$('msg');if(m)m.textContent=msg;return true}render();
 }
 let saving=false;
 async function celebrateSave(b){
@@ -471,7 +509,7 @@ document.addEventListener('click',ev=>{
   const cx=t.closest('[data-cx]');if(cx){if(cx.dataset.cx==='add')return addCat();closeCats();return render()}
   const cd=t.closest('[data-cdel]');if(cd)return delCat(+cd.dataset.cdel);
   const cc=t.closest('[data-cc]');if(cc){newColor=cc.dataset.cc;return renderSheet()}
-  const bk=t.closest('[data-b]');if(bk)return bk.dataset.b==='save'?doBackup():$('rf').click();
+  const bk=t.closest('[data-b]');if(bk){const b=bk.dataset.b;return b==='save'?doBackup():b==='share'?shareBackup():$('rf').click()}
   const ql=t.closest&&t.closest('[data-ql]');if(ql){const f=$('fs');if(f&&f.value){setTimeVal('e',tm(f.value)+Number(ql.dataset.ql));bump('te')}return}
   const tr=t.closest('[data-tr]');if(tr)return openTime(tr.dataset.tr);
   const tpx=t.closest('[data-tpx]');if(tpx)return tpx.dataset.tpx==='set'?setTime():cancelTime();
@@ -522,7 +560,7 @@ function renderSettings(){
   <div class="slist"><button type="button" class="srow" data-x="entries"><span>Entries<small>${lbl}</small></span>${ICO.dl}</button><button type="button" class="srow" data-x="summary"><span>Summary by category<small>${lbl}</small></span>${ICO.dl}</button></div>
   <div class="msg" id="xmsg"></div>
   <div class="sgh">Backup &amp; restore</div>
-  <div class="slist"><button type="button" class="srow" data-b="save"><span>Save backup<small>One file with all entries and categories</small></span>${ICO.dl}</button><button type="button" class="srow" data-b="load"><span>Restore from backup<small>Adds entries that aren’t on this phone yet</small></span>${ICO.ul}</button></div>
+  <div class="slist"><button type="button" class="srow" data-b="save"><span>Save backup<small>One file with all entries and categories</small></span>${ICO.dl}</button>${shareable('{}')?`<button type="button" class="srow" data-b="share"><span>Share backup<small>Send to Drive, email or another app</small></span>${ICO.ul}</button>`:''}<button type="button" class="srow" data-b="load"><span>Restore from backup<small>Adds entries that aren’t on this phone yet</small></span>${ICO.ul}</button></div>
   <input type="file" id="rf" accept=".json,application/json" hidden>
   <div class="msg" id="bmsg">Your data lives only on this phone. Save a backup now and then (to Drive, or send it to yourself).</div>`;
   sb.scrollTop=top;
@@ -535,7 +573,23 @@ function setPal(p){
   document.querySelectorAll('.th').forEach(b=>b.classList.toggle('on',b.dataset.th===curPal));
 }
 loadCats();setPal((()=>{let p=null;try{p=localStorage.getItem('dl_pal')}catch(e){}return PAL[p]?p:'dark'})());
-async function doBackup(){const d=key(new Date());try{await DL.save({filename:`dayledger_backup_${d}.json`,data:JSON.stringify({app:'dayledger',v:2,entries,phone,cats})});localStorage.setItem('dl_lastbackup',new Date().toISOString())}catch(e){}setSync();$('bmsg').textContent='Backup file created. Check your Downloads and keep a copy somewhere safe.'}
+const backupJSON=()=>JSON.stringify({app:'dayledger',v:2,saved:new Date().toISOString(),entries,phone,cats});
+const backupName=()=>`dayledger_backup_${key(new Date())}.json`;
+const shareable=data=>{try{const f=new File([data],backupName(),{type:'application/json'});return navigator.canShare&&navigator.canShare({files:[f]})?f:null}catch(e){return null}};
+function stampBackup(){try{localStorage.setItem('dl_lastbackup',new Date().toISOString())}catch(e){}setSync()}
+async function doBackup(){
+  const m=$('bmsg'),n=entries.length;
+  try{
+    await DL.save({filename:backupName(),data:backupJSON()});stampBackup();
+    if(m)m.textContent='Backup started ('+n+(n===1?' entry':' entries')+'). Open your Downloads and check that '+backupName()+' is there. If it isn’t, use Share backup.';
+  }catch(e){if(m)m.textContent='Couldn’t create the backup file. Try Share backup instead.'}
+}
+async function shareBackup(){
+  const m=$('bmsg'),f=shareable(backupJSON());
+  if(!f){if(m)m.textContent='Sharing files isn’t available here. Use Save backup.';return}
+  try{await navigator.share({files:[f],title:'Day Ledger backup'});stampBackup();if(m)m.textContent='Backup shared. Make sure you chose somewhere safe, like Drive.'}
+  catch(e){if(m)m.textContent=e&&e.name==='AbortError'?'Share cancelled. No backup was made.':'Couldn’t share the backup. Try Save backup instead.'}
+}
 document.addEventListener('change',async ev=>{
   if(ev.target.id!=='rf')return;const f=ev.target.files[0];if(!f)return;
   try{
