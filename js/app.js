@@ -133,8 +133,42 @@ function donut(t,cap){
   cs.forEach((c,i)=>{const l=t[c]/tot*C,d=Math.max(.6,l-(cs.length>1?1.8:0));
     segs+=`<circle class="seg" r="${R}" cx="60" cy="60" transform="rotate(-90 60 60)" style="--i:${i};--C:${C.toFixed(2)};stroke:${CATS[c]};stroke-dasharray:${d.toFixed(2)} ${(C-d).toFixed(2)};stroke-dashoffset:${(-off).toFixed(2)}"/>`;off+=l});
   const mid=tot?`<b>${dur(tot).trim()}</b><span>${cap?Math.round(tot/14.4)+'% '+cap:'logged'}</span>`:'<b>0m</b><span>Nothing logged yet</span>';
-  const leg=cs.slice().sort((a,b)=>t[b]-t[a]).map(c=>`<div class="lg"><i style="background:${CATS[c]}"></i><span class="ln">${c}</span><span class="lt">${dur(t[c]).trim()}</span><span class="lp">${Math.round(t[c]/tot*100)}%</span></div>`).join('');
-  return`<div class="donut"><div class="ringw"><svg viewBox="0 0 120 120" role="img" aria-label="Category split"><circle class="trk" r="${R}" cx="60" cy="60"/>${segs}</svg><div class="ringc">${mid}</div></div>${tot?`<div class="leg">${leg}</div>`:''}</div>`;
+  const leg=cs.slice().sort((a,b)=>t[b]-t[a]).map(c=>`<div class="lg" data-cat="${c}" role="button" tabindex="0" aria-label="${c}, ${dur(t[c]).trim()}. Show sessions"><i style="background:${CATS[c]}"></i><span class="ln">${c}</span><span class="lt">${dur(t[c]).trim()}</span><span class="lp">${Math.round(t[c]/tot*100)}%</span></div>`).join('');
+  return`<div class="donut"><div class="ringw"><svg viewBox="0 0 120 120" role="img" aria-label="Category split"><circle class="trk" r="${R}" cx="60" cy="60"/>${segs}</svg><div class="ringc">${mid}</div></div>${tot?`<div class="leg">${leg}</div><p class="lghint">Tap a category to see its sessions</p>`:''}</div>`;
+}
+/* ---------- category detail sheet: tap a row under the donut ---------- */
+function closeCat(){const d=$('cds');if(d)d.remove()}
+function openCat(c){
+  closeCat();
+  const ks=days(),sc=view,tk=key(new Date());
+  const list=entries.filter(e=>e.c===c&&ks.includes(e.d)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.s-b.s);
+  if(!list.length)return;
+  const all=sum(totals(ks)),tot=list.reduce((a,e)=>a+e.e-e.s,0),pct=all?Math.round(tot/all*100):0;
+  const longest=Math.max(...list.map(e=>e.e-e.s)),avg=Math.round(tot/list.length),Cr=2*Math.PI*22;
+  const ring=`<svg viewBox="0 0 56 56" aria-hidden="true"><circle class="cd-track" r="22" cx="28" cy="28"/><circle class="cd-prog" r="22" cx="28" cy="28" transform="rotate(-90 28 28)" style="--C:${Cr.toFixed(2)};stroke-dasharray:${(Cr*pct/100).toFixed(2)} ${Cr.toFixed(2)}"/></svg><b>${pct}%</b>`;
+  let vis;
+  if(ks.length===1){   /* a 24-hour strip: this category lit up, everything else faint */
+    const seg=(e,k)=>`<i class="${k}" style="left:${(e.s/14.4).toFixed(2)}%;width:${Math.max(.8,(e.e-e.s)/14.4).toFixed(2)}%"></i>`;
+    const others=entries.filter(e=>e.d===ks[0]&&e.c!==c);
+    vis=`<div class="cd-sec">Where it fell in the day</div><div class="cd-tk">${others.map(e=>seg(e,'o')).join('')}${list.map(e=>seg(e,'m')).join('')}</div><div class="cd-ax"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>12a</span></div>`;
+  }else{               /* one bar per day; tap a bar to jump to that day */
+    const per=ks.map(k=>list.filter(e=>e.d===k).reduce((a,e)=>a+e.e-e.s,0)),mx=Math.max(...per);
+    vis=`<div class="cd-sec">${sc==='week'?'Day by day':'Through the month'}</div><div class="cd-bars${ks.length>8?' tight':''}">${ks.map((k,i)=>{
+      const d=pk(k),lab=sc==='week'?fmt(d,{weekday:'narrow'}):(i===0||(i+1)%5===0?d.getDate():'');
+      return`<div class="cd-b${per[i]?'':' z'}${k===tk?' t':''}"${per[i]?` data-go="${k}" title="${esc(fmt(d,{weekday:'short',day:'numeric',month:'short'}))}: ${dur(per[i]).trim()}"`:''}><div class="cd-bw"><i style="height:${per[i]?Math.max(10,per[i]/mx*100).toFixed(1):0}%"></i></div><small>${lab}</small></div>`}).join('')}</div>`;
+  }
+  let rows='',last='';
+  list.forEach((e,i)=>{
+    if(ks.length>1&&e.d!==last){last=e.d;const dt=pk(e.d),ds=list.filter(x=>x.d===e.d).reduce((a,x)=>a+x.e-x.s,0);
+      rows+=`<div class="cd-day"><b>${fmt(dt,{weekday:'long'})}</b><span>${fmt(dt,{day:'numeric',month:'short'})}</span><em>${dur(ds).trim()}</em></div>`}
+    rows+=`<button type="button" class="cd-c" data-cedit="${e.id}" style="--i:${Math.min(i,10)}"><div class="cd-tm"><div><small>From</small><b>${fmtT(e.s)}</b></div><span class="cd-ln"></span><div><small>To</small><b>${fmtT(e.e)}</b></div><span class="cd-d">${dur(e.e-e.s).trim()}</span></div>${e.n?`<p class="cd-n">${esc(e.n)}</p>`:''}</button>`;
+  });
+  const d=document.createElement('div');d.id='cds';
+  d.innerHTML=`<div class="scrim" data-cdx="close"></div><div class="sheet cd-sheet" style="--cc:${CATS[c]}" role="dialog" aria-modal="true" aria-label="${c} sessions"><div class="grab"></div>
+    <div class="cd-hero"><div class="cd-badge">${ring}</div><div class="cd-txt"><span class="cd-k">${esc($('label').textContent)}</span><h3>${c}</h3><p>${dur(tot).trim()} · ${list.length} ${list.length===1?'session':'sessions'}</p></div><button type="button" class="link" data-cdx="close">Done</button></div>
+    <div class="cd-st"><div><b>${list.length}</b><span>${list.length===1?'Session':'Sessions'}</span></div><div><b>${dur(longest).trim()}</b><span>Longest</span></div><div><b>${dur(avg).trim()}</b><span>Average</span></div></div>
+    ${vis}<div class="cd-sec">Sessions</div><div class="cd-list">${rows}</div><p class="cd-hint">Tap a session to edit it</p></div>`;
+  document.body.appendChild(d);
 }
 function stats(ks,t){
   const ph=ks.reduce((a,k)=>a+pTot(k),0),tot=sum(t),act=ks.filter(k=>forDay(k).length).length;
@@ -284,7 +318,10 @@ function closeTime(now){
 }
 function cancelTime(){if(tsnap){$('fs').value=tsnap[0];$('fe').value=tsnap[1];paintTimes()}tsnap=null;closeTime()}
 function setTime(){if($('tp')&&$('tpd').classList.contains('bad'))return;tsnap=null;closeTime()}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('tp'))cancelTime()});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if($('tp'))cancelTime();else if($('cds'))closeCat()}
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-cat]')){e.preventDefault();openCat(e.target.dataset.cat)}
+});
 
 
 function wheelRead(w){
@@ -491,8 +528,12 @@ document.addEventListener('click',ev=>{
   }
   const ed=t.closest('[data-edit]');
   if(ed){editId=ed.dataset.edit;msg='';render();return window.scrollTo({top:0,behavior:'smooth'})}
+  const cdx=t.closest('[data-cdx]');if(cdx)return closeCat();
+  const ce=t.closest('[data-cedit]');
+  if(ce){const e=entries.find(x=>x.id===ce.dataset.cedit);if(!e)return closeCat();closeCat();cur=pk(e.d);view='day';editId=e.id;msg='';render();return window.scrollTo({top:0,behavior:'smooth'})}
+  const lgc=t.closest('[data-cat]');if(lgc)return openCat(lgc.dataset.cat);
   const go=t.closest('[data-go]');
-  if(go){closeFs();cur=pk(go.dataset.go);view='day';return render()}
+  if(go){closeFs();closeCat();cur=pk(go.dataset.go);view='day';return render()}
   if(t.closest('[data-fs]'))return openFs();
   if(t.closest('[data-fsx]'))return closeFs();
   if(t.closest('[data-fsr]')){const f=$('fso');f.classList.toggle('rot');f.querySelector('[data-fsr]').textContent=fsrLabel(f);return}
