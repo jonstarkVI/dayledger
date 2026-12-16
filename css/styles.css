@@ -376,3 +376,31 @@ button:focus:not(:focus-visible),.clk-dial:focus{outline:none}
 
 /* ============ Full-screen week/month: table in landscape (rotated on an upright phone) or portrait ============ */
 @media (orientation:landscape){.fsbtns [data-fsr]{display:none}}
+
+.fsbar>div:first-child{min-width:0}
+.fsbar b{white-space:nowrap;font-size:clamp(15px,4.6vw,20px)}
+
+/* ---- table cell parts: wide tables show "1h 25m" on one line; the narrow portrait table swaps to two stacked lines ---- */
+.hw{display:contents}
+.pc{display:none}
+
+/* ---- narrow portrait table: category names run vertically, values stack, so every column fits a phone ---- */
+@media (orientation:portrait){
+  .fsov:not(.rot) .tbl{overflow-x:auto;border-radius:0}
+  .fsov:not(.rot) .fsb table{min-width:calc(98px + var(--n,10)*27px)}
+  .fsov:not(.rot) .fsb th.sticky,.fsov:not(.rot) .fsb td.sticky{width:52px;padding-left:4px;padding-right:2px;font-size:12px}
+  .fsov:not(.rot) .fsb .tot{width:46px;padding-right:2px}
+  .fsov:not(.rot) .fsb thead th{vertical-align:bottom;padding:8px 0 6px}
+  .fsov:not(.rot) .fsb th.sticky,.fsov:not(.rot) .fsb th.tot{font-size:10px}
+  .fsov:not(.rot) .fsb .hw{display:flex;flex-direction:column-reverse;align-items:center;gap:7px}
+  .fsov:not(.rot) .fsb th i{margin:0}
+  .fsov:not(.rot) .fsb .hn{writing-mode:vertical-rl;transform:rotate(180deg);max-height:108px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;word-break:normal;text-transform:none;letter-spacing:0;font-size:11.5px;font-weight:600;line-height:1.1;color:var(--ink)}
+  .fsov:not(.rot) .fsb .pl{display:none}
+  .fsov:not(.rot) .fsb .pc{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.12}
+  .fsov:not(.rot) .fsb td{padding:3px 0}
+  .fsov:not(.rot) .fsb .pill{margin:0 1px;padding:5px 0;min-height:36px;display:flex;align-items:center;justify-content:center;border-radius:9px;font-size:11.5px;font-weight:700}
+  .fsov:not(.rot) .fsb td b{font-size:11.5px;line-height:1.12}
+  .fsov:not(.rot) .fsb td.tot b,.fsov:not(.rot) .fsb tfoot td b{display:block}
+  .fsov:not(.rot) .fsb tfoot td{padding:10px 0}
+  .fsov:not(.rot) .fsb .z{font-size:12px}
+}

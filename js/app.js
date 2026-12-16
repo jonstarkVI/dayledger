@@ -371,15 +371,17 @@ function dayView(k){
     +`<div class="card"><div class="chd"><h2>${isT?'Today’s split':'Day split'}</h2></div>${donut(t,'of the day')}${dayTiles(t)}</div>`
     +`<div class="card"><div class="chd"><h2>History</h2><span class="cnt">${list.length?list.length+(list.length>1?' entries':' entry'):''}</span></div><div class="strip${freshDay?' in':''}">${strip}</div><div class="scale"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span></div><div class="hlist" id="hlist">${rows}</div></div>`;
 }
+/* a duration in two forms: one line ("1h 25m") for wide tables, two stacked lines (1h / 25m) for the narrow portrait table */
+const dual=m=>{const h=Math.floor(m/60),r=m%60;return`<span class="pl">${dur(m).trim()}</span><span class="pc">${h?`<span>${h}h</span>`:''}${r||!h?`<span>${r}m</span>`:''}</span>`};
 function tableHTML(ks,t){
   const cs=CN.filter(c=>t[c]);if(!cs.length)return'';
-    const tk=key(new Date()),dts=ks.map(k=>totals([k])),mx={};
+  const tk=key(new Date()),dts=ks.map(k=>totals([k])),mx={};
   cs.forEach(c=>mx[c]=Math.max(...dts.map(x=>x[c])));
-  const head=`<tr><th class="sticky">Day</th>${cs.map(c=>`<th><i style="background:${CATS[c]}"></i>${c}</th>`).join('')}<th>Total</th></tr>`;
+  const head=`<tr><th class="sticky">Day</th>${cs.map(c=>`<th><span class="hw"><i style="background:${CATS[c]}"></i><span class="hn">${c}</span></span></th>`).join('')}<th class="tot">Total</th></tr>`;
   const body=ks.map((k,i)=>{const dt=dts[i],d=pk(k);
-    return`<tr data-go="${k}"${k===tk?' class="today"':''}><td class="sticky">${fmt(d,{weekday:'short'})} ${d.getDate()}</td>${cs.map(c=>dt[c]?`<td><span class="pill" style="--cc:${CATS[c]};--r:${(dt[c]/mx[c]).toFixed(3)}">${dur(dt[c])}</span></td>`:'<td class="z">–</td>').join('')}<td><b>${sum(dt)?dur(sum(dt)):'–'}</b></td></tr>`}).join('');
-  const foot=`<tr><td class="sticky">Total</td>${cs.map(c=>`<td><b>${dur(t[c])}</b></td>`).join('')}<td><b>${dur(sum(t))}</b></td></tr>`;
-  return`<div class="tbl"><table><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`;
+    return`<tr data-go="${k}"${k===tk?' class="today"':''}><td class="sticky">${fmt(d,{weekday:'short'})} ${d.getDate()}</td>${cs.map(c=>dt[c]?`<td><span class="pill" style="--cc:${CATS[c]};--r:${(dt[c]/mx[c]).toFixed(3)}">${dual(dt[c])}</span></td>`:'<td class="z">–</td>').join('')}<td class="tot"><b>${sum(dt)?dual(sum(dt)):'–'}</b></td></tr>`}).join('');
+  const foot=`<tr><td class="sticky">Total</td>${cs.map(c=>`<td><b>${dual(t[c])}</b></td>`).join('')}<td class="tot"><b>${dual(sum(t))}</b></td></tr>`;
+  return`<div class="tbl"><table style="--n:${cs.length}"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`;
 }
 function tableCard(ks,t){
   const h=tableHTML(ks,t);if(!h)return'';
