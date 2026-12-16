@@ -381,27 +381,16 @@ function tableHTML(ks,t){
   const foot=`<tr><td class="sticky">Total</td>${cs.map(c=>`<td><b>${dur(t[c])}</b></td>`).join('')}<td><b>${dur(sum(t))}</b></td></tr>`;
   return`<div class="tbl"><table><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`;
 }
-function dayListHTML(ks,t){
-  const cs=CN.filter(c=>t[c]);if(!cs.length)return'';
-  const tk=key(new Date()),dts=ks.map(k=>totals([k])),mxT=Math.max(1,...dts.map(sum));
-  const chip=(c,m)=>`<span class="dc" style="--cc:${CATS[c]}"><i></i>${c}<b>${dur(m).trim()}</b></span>`;
-  const rows=ks.map((k,i)=>{
-    const dt=dts[i],d=pk(k),tot=sum(dt),lab=fmt(d,{weekday:'short'})+' '+d.getDate(),cl=k===tk?' today':'',st=`--i:${Math.min(i,10)}`;
-    if(!tot)return`<div class="dr empty${cl}" data-go="${k}" style="${st}"><span class="dn">${lab}</span><span class="dt">–</span></div>`;
-    const cc=CN.filter(c=>dt[c]).sort((a,b)=>dt[b]-dt[a]);
-    return`<div class="dr${cl}" data-go="${k}" style="${st}"><div class="dh"><span class="dn">${lab}</span><span class="dt">${dur(tot).trim()}</span></div><div class="dbar" style="width:${(tot/mxT*100).toFixed(1)}%">${cc.map(c=>`<i style="flex:${dt[c]};background:${CATS[c]}"></i>`).join('')}</div><div class="dcs">${cc.map(c=>chip(c,dt[c])).join('')}</div></div>`;
-  }).join('');
-  const all=cs.slice().sort((a,b)=>t[b]-t[a]);
-  return`<div class="dlist">${rows}<div class="dr dtot"><div class="dh"><span class="dn">Total</span><span class="dt">${dur(sum(t)).trim()}</span></div><div class="dcs">${all.map(c=>chip(c,t[c])).join('')}</div></div></div>`;
-}
 function tableCard(ks,t){
   const h=tableHTML(ks,t);if(!h)return'';
   return`<div class="card"><div class="chd"><h2>Day-by-day table</h2><button class="btn sm" data-fs>⤢ Full screen</button></div>${h}<div class="msg">Tap a row to open that day. Shading marks your busiest day for each category.</div></div>`;
 }
+const fsrLabel=f=>f.classList.contains('rot')?'▯ Portrait':'⟳ Landscape';
 function openFs(){
   const ks=days(),tt=totals(ks),h=tableHTML(ks,tt);if(!h)return;closeFs();
   const d=document.createElement('div');d.id='fso';d.className='fsov';
-  d.innerHTML=`<div class="fsbar"><div><b>${esc($('label').textContent)}</b><small>Tap a day to open it</small></div><div class="fsbtns"><button class="btn sm" data-fsr>${d.classList.contains('rot')?'☰ List':'▦ Table'}</button><button class="btn pri sm" data-fsx>Done</button></div></div><div class="fsb">${h}${dayListHTML(ks,tt)}</div>`;
+  if(innerHeight>innerWidth&&innerWidth<700)d.classList.add('rot');   /* phone held upright: open the table sideways (landscape) first */
+  d.innerHTML=`<div class="fsbar"><div><b>${esc($('label').textContent)}</b><small>Tap a day to open it</small></div><div class="fsbtns"><button class="btn sm" data-fsr>${fsrLabel(d)}</button><button class="btn pri sm" data-fsx>Done</button></div></div><div class="fsb">${h}</div>`;
   document.body.appendChild(d);document.body.style.overflow='hidden';
 }
 function closeFs(){const d=$('fso');if(d)d.remove();document.body.style.overflow=''}
@@ -504,7 +493,7 @@ document.addEventListener('click',ev=>{
   if(go){closeFs();cur=pk(go.dataset.go);view='day';return render()}
   if(t.closest('[data-fs]'))return openFs();
   if(t.closest('[data-fsx]'))return closeFs();
-  if(t.closest('[data-fsr]')){const f=$('fso');f.classList.toggle('rot');f.querySelector('[data-fsr]').textContent=f.classList.contains('rot')?'☰ List':'▦ Table';return}
+  if(t.closest('[data-fsr]')){const f=$('fso');f.classList.toggle('rot');f.querySelector('[data-fsr]').textContent=fsrLabel(f);return}
   if(t.closest('[data-cm]'))return openCats();
   const cx=t.closest('[data-cx]');if(cx){if(cx.dataset.cx==='add')return addCat();closeCats();return render()}
   const cd=t.closest('[data-cdel]');if(cd)return delCat(+cd.dataset.cdel);
