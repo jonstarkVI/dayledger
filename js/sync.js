@@ -6,7 +6,7 @@
 
    SETUP: paste your OAuth client ID below (see README, "Google sign-in").
    ===================================================================== */
-const GOOGLE_CLIENT_ID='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.apps.googleusercontent.com';
+const GOOGLE_CLIENT_ID='705191553124-2spvapdr0aei22u7pr25bt7dgnk8ks0j.apps.googleusercontent.com';
 
 const SYNC_CONFIGURED=!/^YOUR_/.test(GOOGLE_CLIENT_ID);
 const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.appdata';
