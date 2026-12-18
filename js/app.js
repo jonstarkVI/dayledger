@@ -8,14 +8,16 @@ let CN=[];
 let cats=[],pendDel=null,selNew=null,curPal='dark',newColor='#0A84FF';
 const SW=['#FF453A','#FF9F0A','#FFD60A','#30D158','#66D4CF','#0A84FF','#5E5CE6','#BF5AF2','#F472B6','#A3E635','#C79A6B','#8E8E93'];
 const cleanName=v=>String(v).replace(/[<>&"'`]/g,'').trim().slice(0,24);
+function sanitizeCats(l){
+  const seen=new Set(),a=l.filter(x=>x&&typeof x.n==='string').map(x=>({n:cleanName(x.n),c:x.c})).filter(x=>x.n&&!seen.has(x.n.toLowerCase())&&seen.add(x.n.toLowerCase()));
+  a.forEach(x=>{if(!hexOk(x.c))delete x.c});return a;
+}
 function loadCats(){
-  try{const l=JSON.parse(localStorage.getItem('dl_cats'));if(Array.isArray(l)){const seen=new Set();
-    cats=l.filter(x=>x&&typeof x.n==='string').map(x=>({n:cleanName(x.n),c:x.c})).filter(x=>x.n&&!seen.has(x.n.toLowerCase())&&seen.add(x.n.toLowerCase()));
-    cats.forEach(x=>{if(!hexOk(x.c))delete x.c})}}catch(e){}
+  try{const l=JSON.parse(localStorage.getItem('dl_cats'));if(Array.isArray(l))cats=sanitizeCats(l)}catch(e){}
   if(!cats.length)cats=Object.keys(PAL.dark).map(n=>({n}));
   if(!cats.some(x=>x.n==='Other'))cats.push({n:'Other'});
 }
-function saveCats(){let ok=true;try{localStorage.setItem('dl_cats',JSON.stringify(cats))}catch(e){ok=false}flagStorage(ok);return ok}
+function saveCats(){track();let ok=true;try{localStorage.setItem('dl_cats',JSON.stringify(cats))}catch(e){ok=false}flagStorage(ok);return ok}
 const KID={};let kn=0;
 const hexOk=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);
 function rebuildCats(){
@@ -77,8 +79,9 @@ const sum=t=>Object.values(t).reduce((a,b)=>a+b,0);
 let storageFail=false,loadWarn='';
 function flagStorage(ok){if(storageFail===ok){storageFail=!ok;if(typeof setSync==='function'&&$('sync'))setSync()}}
 function persist(){
+  track();   /* sync.js: stamps changed records, notes deletions, schedules the Drive upload */
   let ok=true;
-  try{localStorage.setItem('daytracker',JSON.stringify(entries));localStorage.setItem('daytracker_phone',JSON.stringify(phone))}catch(e){ok=false}
+  try{localStorage.setItem('daytracker',JSON.stringify(entries));localStorage.setItem('daytracker_phone',JSON.stringify(phone));saveSyncState()}catch(e){ok=false}
   flagStorage(ok);return ok;
 }
 function stash(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}   /* keep unreadable data aside instead of overwriting it */
@@ -91,11 +94,14 @@ function setSync(){
     const age=isNaN(d)?0:Math.floor((Date.now()-d)/864e5);
     if(entries.length&&age>=7){t='Last backup was '+age+' days ago · save a new one in Settings';cls='warn'}}
   else if(entries.length){t='Not backed up yet · save a backup in Settings';cls='warn'}
+  const cl=cloudLine(),tap=!!(cl&&cl.tap);
+  if(cl){t=cl.t;cls=cl.cls}   /* signed in: show cloud status instead of the backup reminder */
   if(loadWarn){t=loadWarn;cls='warn'}
   if(storageFail){t='Couldn’t save to this device. Save a backup now (Settings).';cls='bad'}
-  el.textContent=t;el.className='sync'+(cls?' '+cls:'');
+  el.textContent=t;el.className='sync'+(cls?' '+cls:'')+(tap?' tap':'');
 }
 function loadStored(){
+  loadSyncState();
   let raw=null,changed=false,catsChanged=false,rejected=[],list=[];
   try{raw=localStorage.getItem('daytracker')}catch(e){}
   if(raw){
@@ -114,7 +120,7 @@ function loadStored(){
     }
     if(!c)c='Other';
     if(c!==e.c)changed=true;
-    entries.push({id:e.id,d:e.d,s:e.s,e:e.e,c,n:String(e.n==null?'':e.n).slice(0,120)});
+    entries.push({id:e.id,d:e.d,s:e.s,e:e.e,c,n:String(e.n==null?'':e.n).slice(0,120),u:Number.isFinite(e.u)?e.u:0});
   });
   if(rejected.length){stash('daytracker_rejected_'+Date.now(),JSON.stringify(rejected));changed=true;loadWarn=rejected.length+(rejected.length>1?' saved entries were':' saved entry was')+' invalid and kept aside, not shown.'}
   if(catsChanged)saveCats();
@@ -123,7 +129,8 @@ function loadStored(){
 }
 function init(){
   loadStored();
-  setSync();render();
+  snapSync();   /* from here on, edits are tracked for cloud sync */
+  setSync();render();syncStart();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
 
@@ -549,6 +556,7 @@ document.addEventListener('click',ev=>{
   if(t.id==='psave'){const k=key(cur),p=phone[k]||{t:0,apps:[]};p.t=(+$('ph').value||0)*60+(+$('pm').value||0);phone[k]=p;persist();return render()}
   if(t.id==='padd'){const n=$('an').value.trim(),m=Math.round(+$('am').value);if(!n||!(m>0))return;const k=key(cur),p=phone[k]||{t:0,apps:[]};p.apps=p.apps||[];p.apps.push({n,m,s:$('as').checked});phone[k]=p;persist();return render()}
   const pd=t.closest('[data-pdel]');if(pd){const k=key(cur);phone[k].apps.splice(+pd.dataset.pdel,1);persist();return render()}
+  const ac=t.closest('[data-acct]');if(ac)return acctAction(ac.dataset.acct);
   if(t.closest('#gear'))return openSettings();
   if(t.closest('[data-sx]'))return closeSettings();
   const th=t.closest('[data-th]');if(th)return setPal(th.dataset.th);
@@ -571,7 +579,7 @@ function scopeLabel(sc){
 }
 function setTmode(m){tmode=m;try{localStorage.setItem('dl_tmode',m)}catch(e){}renderSettings();render()}
 function openSettings(){
-  closeSettings();xscope=view;
+  closeSettings();xscope=view;S.mode='main';S.pending=null;S.confirmWipe=false;S.msg='';acctPreload();
   const d=document.createElement('div');d.id='st';
   d.innerHTML='<div class="scrim" data-sx="close"></div><div class="sheet" id="stb"></div>';
   document.body.appendChild(d);renderSettings();
@@ -583,6 +591,7 @@ function renderSettings(){
   const hints={clock:'Opens a small round clock. Pick the hour, then the minutes.',wheel:'Opens small scroll wheels. Drag or flick; the numbers cycle round.'};
   const lbl=scopeLabel(xscope);
   sb.innerHTML=`<div class="grab"></div><div class="shd"><b>Settings</b><button type="button" class="link" data-sx="close">Done</button></div>
+  ${acctHTML()}
   <div class="sgh">Theme</div>
   <div class="themes">${THEMES.map(x=>`<button type="button" class="th${x[0]===curPal?' on':''}" data-th="${x[0]}"><i style="background:${x[2]}">${x[0]==='beta'?'β':''}</i><span>${x[1]}</span></button>`).join('')}</div>
   <div class="sgh">Time entry</div>

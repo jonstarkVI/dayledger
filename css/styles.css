@@ -472,3 +472,6 @@ button:focus:not(:focus-visible),.clk-dial:focus{outline:none}
 .cd-n{position:relative;margin:11px 0 0;padding:9px 12px 9px 30px;border-radius:12px;background:color-mix(in srgb,var(--cc) 13%,transparent);font-size:14px;line-height:1.38;font-style:italic;overflow-wrap:anywhere}
 .cd-n::before{content:"“";position:absolute;left:10px;top:1px;font-size:26px;font-style:normal;font-weight:800;line-height:1.1;color:color-mix(in srgb,var(--cc) 75%,var(--ink))}
 .cd-hint{margin:14px 0 0;text-align:center;font-size:12px;color:var(--mut)}
+.sync.tap{cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.srow.dng,.srow.dng small{color:#FF453A}
+.srow.dng small{opacity:.8}
