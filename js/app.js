@@ -82,7 +82,13 @@ const forDay=k=>entries.filter(e=>e.d===k).sort((a,b)=>a.s-b.s);
 function totals(ks){
   const t=Object.create(null), dates=new Set(ks);
   CN.forEach(c=>t[c]=0);
-  entries.forEach(e=>{if(dates.has(e.d))t[CN.includes(e.c)?e.c:'Other']+=e.e-e.s});
+  // The first block to start owns shared minutes. Keep the original entries intact.
+  const ends=new Map();
+  for(const e of entries.filter(x=>dates.has(x.d)).sort((a,b)=>a.s-b.s||a.id.localeCompare(b.id))){
+    const end=ends.get(e.d)||0;
+    t[CN.includes(e.c)?e.c:'Other']+=Math.max(0,e.e-Math.max(end,e.s));
+    ends.set(e.d,Math.max(end,e.e));
+  }
   return t;
 }
 function coveredMinutes(list){
@@ -118,8 +124,8 @@ function openCat(c){
   const ks=days(),sc=view,tk=key(new Date());
   const list=entries.filter(e=>e.c===c&&ks.includes(e.d)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.s-b.s);
   if(!list.length)return;
-  const all=sum(totals(ks)),tot=list.reduce((a,e)=>a+e.e-e.s,0),pct=all?Math.round(tot/all*100):0;
-  const longest=Math.max(...list.map(e=>e.e-e.s)),avg=Math.round(tot/list.length),Cr=2*Math.PI*22;
+  const split=totals(ks),all=sum(split),tot=split[c],pct=all?Math.round(tot/all*100):0;
+  const longest=Math.max(...list.map(e=>e.e-e.s)),avg=Math.round(list.reduce((n,x)=>n+x.e-x.s,0)/list.length),Cr=2*Math.PI*22;
   const ring=`<svg viewBox="0 0 56 56" aria-hidden="true"><circle class="cd-track" r="22" cx="28" cy="28"/><circle class="cd-prog" r="22" cx="28" cy="28" transform="rotate(-90 28 28)" style="--C:${Cr.toFixed(2)};stroke-dasharray:${(Cr*pct/100).toFixed(2)} ${Cr.toFixed(2)}"/></svg><b>${pct}%</b>`;
   let vis;
   if(ks.length===1){   /* a 24-hour strip: this category lit up, everything else faint */
@@ -127,14 +133,14 @@ function openCat(c){
     const others=entries.filter(e=>e.d===ks[0]&&e.c!==c);
     vis=`<div class="cd-sec">Where it fell in the day</div><div class="cd-tk">${others.map(e=>seg(e,'o')).join('')}${list.map(e=>seg(e,'m')).join('')}</div><div class="cd-ax"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>12a</span></div>`;
   }else{               /* one bar per day; tap a bar to jump to that day */
-    const per=ks.map(k=>list.filter(e=>e.d===k).reduce((a,e)=>a+e.e-e.s,0)),mx=Math.max(...per);
+    const per=ks.map(k=>totals([k])[c]),mx=Math.max(...per);
     vis=`<div class="cd-sec">${sc==='week'?'Day by day':'Through the month'}</div><div class="cd-bars${ks.length>8?' tight':''}">${ks.map((k,i)=>{
       const d=pk(k),lab=sc==='week'?fmt(d,{weekday:'narrow'}):(i===0||(i+1)%5===0?d.getDate():'');
       return`<div class="cd-b${per[i]?'':' z'}${k===tk?' t':''}"${per[i]?` data-go="${k}" title="${esc(fmt(d,{weekday:'short',day:'numeric',month:'short'}))}: ${dur(per[i]).trim()}"`:''}><div class="cd-bw"><i style="height:${per[i]?Math.max(10,per[i]/mx*100).toFixed(1):0}%"></i></div><small>${lab}</small></div>`}).join('')}</div>`;
   }
   let rows='',last='';
   list.forEach((e,i)=>{
-    if(ks.length>1&&e.d!==last){last=e.d;const dt=pk(e.d),ds=list.filter(x=>x.d===e.d).reduce((a,x)=>a+x.e-x.s,0);
+    if(ks.length>1&&e.d!==last){last=e.d;const dt=pk(e.d),ds=totals([e.d])[c];
       rows+=`<div class="cd-day"><b>${fmt(dt,{weekday:'long'})}</b><span>${fmt(dt,{day:'numeric',month:'short'})}</span><em>${dur(ds).trim()}</em></div>`}
     rows+=`<button type="button" class="cd-c" data-cedit="${e.id}" style="--i:${Math.min(i,10)}"><div class="cd-tm"><div><small>From</small><b>${fmtT(e.s)}</b></div><span class="cd-ln"></span><div><small>To</small><b>${fmtT(e.e)}</b></div><span class="cd-d">${dur(e.e-e.s).trim()}</span></div>${e.n?`<p class="cd-n">${esc(e.n)}</p>`:''}</button>`;
   });
@@ -370,18 +376,16 @@ function dayTiles(t,coverage){
 }
 function dayView(k){
   const list=forDay(k),t=totals([k]),isT=k===key(new Date()),n=new Date(),nowM=n.getHours()*60+n.getMinutes();
-  const tracks=usageTracks(k),sessions=tracks.flatMap(track=>track.intervals);
+  const sessions=daySessions(k),gaps=gapSuggestions(list,sessions);
   const usage=sessions.length?usageTotals(list,sessions):null;
   const strip=list.map(e=>`<i title="${e.c}" style="left:${e.s/14.4}%;width:${(e.e-e.s)/14.4}%;background:${CATS[e.c]}"></i>`).join('')+(isT?`<u class="now" style="left:${nowM/14.4}%"></u>`:'');
-  const rows=list.map(e=>{
-    const during=usageDuring(e,sessions);
-    return {start:e.s,html:`<div class="row${e.id===justAdded?' new':''}" data-edit="${e.id}"><div class="dot" style="background:${CATS[e.c]}"></div><div class="m"><b>${e.c}</b><small>${fmtR(e.s,e.e)}${e.n?' · '+esc(e.n):''}</small>${during?`<small class="usage-context">${usageDuration(during)} of phone use during this activity</small>`:''}</div><div class="d">${dur(e.e-e.s)}</div><button class="x" data-del="${e.id}" aria-label="Delete">×</button></div>`};
-  });
-  rows.push(...usageHistory(tracks,list));rows.sort((a,b)=>a.start-b.start);
+  const rows=list.map(e=>activityBlock(e,sessions));
+  rows.push(...gaps.map(g=>suggestionBlock(g,k)));
+  rows.sort((a,b)=>a.start-b.start);
   const history=rows.map(row=>row.html).join('')||'<div class="empty">No entries yet. Add your first block above.</div>';
   return form(k)
     +`<div class="card"><div class="chd"><h2>${isT?'Today’s split':'Day split'}</h2></div>${donut(t)}${dayTiles(t,coveredMinutes(list))}</div>`
-    +`<div class="card"><div class="chd"><h2>Timeline &amp; history</h2><span class="cnt">${list.length?list.length+(list.length>1?' activity entries':' activity entry'):''}</span></div><div class="strip${freshDay?' in':''}">${strip}</div>${usageLanes(tracks)}<div class="scale"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span></div>${usage?`<div class="msg usage-context">Phone use: ${usageDuration(usage.during)} during activities · ${usageDuration(usage.outside)} outside activities</div>`:''}<div class="hlist" id="hlist">${history}</div></div>`
+    +`<div class="card"><div class="chd"><h2>Timeline &amp; history</h2><span class="cnt">${list.length?list.length+(list.length>1?' activity entries':' activity entry'):''}</span></div><div class="strip${freshDay?' in':''}">${strip}${phoneBars(phoneGroups(sessions),0,1440)}</div><div class="scale"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span></div>${usage?`<div class="msg usage-context">Phone use: ${usageDuration(usage.during)} during activities · ${usageDuration(usage.outside)} outside activities</div>`:''}<div class="hlist" id="hlist">${history}</div></div>`
     +phoneCard(k);
 }
 /* a duration in two forms: one line ("1h 25m") for wide tables, two stacked lines (1h / 25m) for the narrow portrait table */
@@ -423,7 +427,7 @@ function monthView(ks){
 const seenList=new WeakSet();
 function listScroll(){
   const hl=$('hlist');if(!hl||seenList.has(hl))return;seenList.add(hl);
-  const nr=hl.querySelector('.row.new');
+  const nr=hl.querySelector('.activity-block.new');
   hl.scrollTop=nr?Math.max(0,nr.offsetTop-(hl.clientHeight-nr.offsetHeight)/2):hl.scrollHeight;
 }
 let lastView=-1,lastSig='',freshDay=true,justAdded=null;
@@ -463,7 +467,7 @@ async function saveEntry(){
     selNew=null;justAdded=id;draftId=null;
     if(view==='day'&&key(cur)===date){
       editId=null;
-      msg=overlap?`Saved to Drive. This overlaps with ${overlap.c}.`:'Saved to Drive.';
+      msg=overlap?`Saved to Drive. This overlaps with ${overlap.c}. Shared minutes count once in totals.`:'Saved to Drive.';
     }
     render();
   }catch(error){if(status.isConnected)status.textContent=error.message}
@@ -479,6 +483,7 @@ document.addEventListener('click',async ev=>{
   if(t.id==='voice')return fillFromVoice(t);
   if(t.id==='midnight')return setTimeVal('e',1440);
   if(t.id==='cancel'){editId=null;msg='';return render()}
+  const accept=t.closest('[data-accept]');if(accept)return acceptGap(accept);
   const del=t.closest('[data-del]');
   if(del){
     const id=del.dataset.del,status=$('msg');
