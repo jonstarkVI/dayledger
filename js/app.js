@@ -406,23 +406,13 @@ function openFs(){
 function closeFs(){const d=$('fso');if(d)d.remove();document.body.style.overflow=''}
 function weekView(ks){
   const t=totals(ks);
-  return`<div class="card"><h2>Week summary</h2>${stats(ks,t)}${donut(t)}</div>${dailyBars(ks)}${tableCard(ks,t)}`;
+  return`<div class="card"><h2>Week summary</h2>${stats(ks,t)}${donut(t)}</div>${tableCard(ks,t)}`;
 }
 function monthView(ks){
   const t=totals(ks),first=pk(ks[0]),off=(first.getDay()+6)%7,mx=Math.max(60,...ks.map(k=>sum(totals([k]))));
   let cells='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:11px;color:var(--mut)">'+['M','T','W','T','F','S','S'].map(x=>`<div>${x}</div>`).join('')+'</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:4px">'+'<div></div>'.repeat(off);
   ks.forEach(k=>{const m=sum(totals([k])),a=m?.2+.8*m/mx:0;cells+=`<div data-go="${k}" style="aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;border:1px solid var(--line);background:${m?`color-mix(in srgb,var(--acc) ${Math.round(a*100)}%,transparent)`:'transparent'}" title="${dur(m)}">${pk(k).getDate()}</div>`});
-  return`<div class="card"><h2>Activity calendar</h2>${cells}</div></div><div class="card"><h2>Month summary</h2>${stats(ks,t)}${donut(t)}</div>${dailyBars(ks)}${tableCard(ks,t)}`;
-}
-function dailyBars(dates){
-  const daily=dates.map(date=>coveredMinutes(forDay(date)));
-  if(!daily.some(Boolean))return'';
-  const peak=Math.max(...daily);
-  const rows=dates.map((date,i)=>`<button class="day-bar" data-go="${date}">
-    <span>${fmt(pk(date),{weekday:'short',day:'numeric'})}</span>
-    <progress max="${peak}" value="${daily[i]}" aria-label="Time covered"></progress>
-    <span>${dur(daily[i]).trim()}</span></button>`);
-  return `<div class="card"><h2>Time covered by day</h2><div class="day-bars">${rows.join('')}</div></div>`;
+  return`<div class="card"><h2>Activity calendar</h2>${cells}</div></div><div class="card"><h2>Month summary</h2>${stats(ks,t)}${donut(t)}</div>${tableCard(ks,t)}`;
 }
 
 const seenList=new WeakSet();
@@ -520,6 +510,7 @@ document.addEventListener('click',async ev=>{
   const usage=t.closest('[data-usage]');if(usage)return usageAction(usage.dataset.usage);
   const ac=t.closest('[data-acct]');if(ac)return acctAction(ac.dataset.acct);
   const backup=t.closest('[data-import]');if(backup)return restoreBackup(backup.dataset.import);
+  if(t.closest('[data-download-backup]'))return downloadEntriesBackup();
   const exportChoice=t.closest('[data-export-scope]');
   if(exportChoice){exportScope=exportChoice.dataset.exportScope;return renderSettings()}
   const csvButton=t.closest('[data-export]');if(csvButton)return exportCsv(csvButton.dataset.export);
@@ -542,6 +533,26 @@ const THEMES=[
 ];
 let tmode=(()=>{let v=null;try{v=localStorage.getItem('dl_tmode')}catch(e){}return /^(clock|wheel)$/.test(v)?v:'wheel'})();
 let exportScope='day';
+function downloadFile(file,name){
+  const url=URL.createObjectURL(file),link=document.createElement('a');
+  link.href=url;link.download=name;
+  document.body.append(link);
+  try{link.click()}finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+}
+function downloadEntriesBackup(){
+  const status=$('download-status');
+  try{
+    if(!drive.ready&&!hasLocalBackup()){
+      status.textContent='Connect Google Drive to load the entries you want to back up.';
+      return;
+    }
+    const data=drive.ready?{entries,cats}:locallySavedBackup();
+    const backup={app:'dayledger',v:2,saved:new Date().toISOString(),entries:data.entries,cats:data.cats};
+    downloadFile(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),
+      'dayledger_backup_'+key(new Date())+'.json');
+    status.textContent='Backup download started.';
+  }catch(error){status.textContent='Could not download the backup. '+error.message}
+}
 function exportCsv(kind){
   const dates=days(exportScope);
   const rows=kind==='entries'
@@ -557,10 +568,7 @@ function exportCsv(kind){
     return /[",\r\n]/.test(text)?'"'+text.replace(/"/g,'""')+'"':text;
   };
   const file=new Blob(['\uFEFF',rows.map(row=>row.map(cell).join(',')).join('\r\n')],{type:'text/csv'});
-  const url=URL.createObjectURL(file),link=document.createElement('a');
-  link.href=url;link.download='dayledger_'+kind+'_'+exportScope+'_'+dates[0]+'.csv';
-  document.body.append(link);link.click();link.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  downloadFile(file,'dayledger_'+kind+'_'+exportScope+'_'+dates[0]+'.csv');
 }
 function setTmode(m){tmode=m;try{localStorage.setItem('dl_tmode',m)}catch(e){}renderSettings();render()}
 function openSettings(){
@@ -576,19 +584,22 @@ function renderSettings(){
   const sb=$('stb');if(!sb)return;
   const top=sb.scrollTop;
   sb.innerHTML=`<div class="grab"></div><div class="shd"><b>Settings</b><button type="button" class="link" data-sx="close">Done</button></div>
+    <div class="sgh">Themes</div>
+    <div class="themes">${THEMES.map(x=>`<button type="button" class="th${x[0]===curPal?' on':''}" data-th="${x[0]}"><i style="background:${x[2]}"></i><span>${x[1]}</span></button>`).join('')}</div>
+    <div class="sgh">Time entry</div>
+    <div class="segm">${['clock','wheel'].map(mode=>`<button type="button" class="${tmode===mode?'on':''}" data-tm="${mode}">${mode==='clock'?'Clock':'Wheel'}</button>`).join('')}</div>
     ${acctHTML()}
     <div class="sgh">Import existing entries</div>
     <div class="slist"><button class="srow" data-import="pick">Choose Day Ledger JSON</button>
     ${hasLocalBackup()?'<button class="srow" data-import="local">Review entries from this browser</button>':''}
     ${backupDraft?'<button class="srow" data-import="save">Import into Google Drive</button>':''}</div>
     <div class="msg" id="import-status" aria-live="polite">${esc(backupNotice)}</div>
-    ${android?'':`<div class="sgh">Export CSV</div>
+    ${android?'':`<div class="sgh">Backup</div>
+    <div class="slist"><button type="button" class="srow" data-download-backup>Download entries backup (JSON)</button></div>
+    <div class="msg" id="download-status" aria-live="polite"></div>
+    <div class="sgh">Export CSV</div>
     <div class="segm">${['day','week','month'].map(scope=>`<button type="button" class="${scope===exportScope?'on':''}" data-export-scope="${scope}">${scope[0].toUpperCase()+scope.slice(1)}</button>`).join('')}</div>
-    <div class="slist"><button class="srow" data-export="entries">Entries CSV</button><button class="srow" data-export="summary">Category summary CSV</button></div>`}
-    <div class="sgh">Theme</div>
-    <div class="themes">${THEMES.map(x=>`<button type="button" class="th${x[0]===curPal?' on':''}" data-th="${x[0]}"><i style="background:${x[2]}"></i><span>${x[1]}</span></button>`).join('')}</div>
-    <div class="sgh">Time entry</div>
-    <div class="segm">${['clock','wheel'].map(mode=>`<button type="button" class="${tmode===mode?'on':''}" data-tm="${mode}">${mode==='clock'?'Clock':'Wheel'}</button>`).join('')}</div>`;
+    <div class="slist"><button class="srow" data-export="entries">Entries CSV</button><button class="srow" data-export="summary">Category summary CSV</button></div>`}`;
   sb.scrollTop=top;
 }
 function setPal(p){
