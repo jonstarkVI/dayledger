@@ -533,11 +533,38 @@ const THEMES=[
 ];
 let tmode=(()=>{let v=null;try{v=localStorage.getItem('dl_tmode')}catch(e){}return /^(clock|wheel)$/.test(v)?v:'wheel'})();
 let exportScope='day';
-function downloadFile(file,name){
+const canDownloadExports=!android||Number(/\bDayLedgerAndroid\/(\d+)\b/.exec(navigator.userAgent)?.[1])>=3;
+let exportInProgress=false;
+async function downloadFile(content,name,type){
+  if(android){
+    if(!canDownloadExports)throw new Error('Update the Android app to save files.');
+    await nativeCall('exportStart',{name,length:content.length});
+    for(let start=0;start<content.length;){
+      let end=Math.min(content.length,start+32768);
+      const last=content.charCodeAt(end-1);
+      if(end<content.length&&last>=0xd800&&last<=0xdbff)end--;
+      await nativeCall('exportChunk',{chunk:content.slice(start,end)});
+      start=end;
+    }
+    return nativeCall('exportSave');
+  }
+  const file=new Blob([content],{type});
   const url=URL.createObjectURL(file),link=document.createElement('a');
   link.href=url;link.download=name;
   document.body.append(link);
   try{link.click()}finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+  return true;
+}
+async function saveExport(content,name,type,statusId){
+  const tell=message=>{const status=$(statusId);if(status)status.textContent=message};
+  if(exportInProgress){tell('Finish the current export first.');return}
+  exportInProgress=true;
+  try{
+    tell(android?'Opening Android’s save picker…':'Preparing download…');
+    const saved=await downloadFile(content,name,type);
+    tell(saved?(android?'File saved.':'Download started.'):'Save cancelled.');
+  }catch(error){tell('Could not save the file. '+error.message)}
+  finally{exportInProgress=false}
 }
 function downloadEntriesBackup(){
   const status=$('download-status');
@@ -548,12 +575,19 @@ function downloadEntriesBackup(){
     }
     const data=drive.ready?{entries,cats}:locallySavedBackup();
     const backup={app:'dayledger',v:2,saved:new Date().toISOString(),entries:data.entries,cats:data.cats};
-    downloadFile(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),
-      'dayledger_backup_'+key(new Date())+'.json');
-    status.textContent='Backup download started.';
+    const content=JSON.stringify(backup);
+    if(new Blob([content]).size>2*1024*1024){
+      status.textContent='This backup is too large to re-import. Use CSV export for selected dates.';
+      return;
+    }
+    return saveExport(content,'dayledger_backup_'+key(new Date())+'.json','application/json','download-status');
   }catch(error){status.textContent='Could not download the backup. '+error.message}
 }
 function exportCsv(kind){
+  if(!drive.ready){
+    $('export-status').textContent='Connect Google Drive to load entries before exporting.';
+    return;
+  }
   const dates=days(exportScope);
   const rows=kind==='entries'
     ? [['Date','Start','End','Minutes','Category','Note'],
@@ -567,8 +601,8 @@ function exportCsv(kind){
     if(typeof value==='string' && /^[\s]*[=+@-]/.test(text))text="'"+text;
     return /[",\r\n]/.test(text)?'"'+text.replace(/"/g,'""')+'"':text;
   };
-  const file=new Blob(['\uFEFF',rows.map(row=>row.map(cell).join(',')).join('\r\n')],{type:'text/csv'});
-  downloadFile(file,'dayledger_'+kind+'_'+exportScope+'_'+dates[0]+'.csv');
+  const csv='\uFEFF'+rows.map(row=>row.map(cell).join(',')).join('\r\n');
+  return saveExport(csv,'dayledger_'+kind+'_'+exportScope+'_'+dates[0]+'.csv','text/csv','export-status');
 }
 function setTmode(m){tmode=m;try{localStorage.setItem('dl_tmode',m)}catch(e){}renderSettings();render()}
 function openSettings(){
@@ -594,12 +628,13 @@ function renderSettings(){
     ${hasLocalBackup()?'<button class="srow" data-import="local">Review entries from this browser</button>':''}
     ${backupDraft?'<button class="srow" data-import="save">Import into Google Drive</button>':''}</div>
     <div class="msg" id="import-status" aria-live="polite">${esc(backupNotice)}</div>
-    ${android?'':`<div class="sgh">Backup</div>
+    ${canDownloadExports?`<div class="sgh">Backup</div>
     <div class="slist"><button type="button" class="srow" data-download-backup>Download entries backup (JSON)</button></div>
     <div class="msg" id="download-status" aria-live="polite"></div>
     <div class="sgh">Export CSV</div>
     <div class="segm">${['day','week','month'].map(scope=>`<button type="button" class="${scope===exportScope?'on':''}" data-export-scope="${scope}">${scope[0].toUpperCase()+scope.slice(1)}</button>`).join('')}</div>
-    <div class="slist"><button class="srow" data-export="entries">Entries CSV</button><button class="srow" data-export="summary">Category summary CSV</button></div>`}`;
+    <div class="slist"><button class="srow" data-export="entries">Entries CSV</button><button class="srow" data-export="summary">Category summary CSV</button></div>
+    <div class="msg" id="export-status" aria-live="polite"></div>`:''}`;
   sb.scrollTop=top;
 }
 function setPal(p){
