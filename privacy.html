@@ -23,7 +23,7 @@ p,li{color:var(--ink)}small,.mut{color:var(--mut)}a{color:var(--acc)}
 <h2>What is stored, and where</h2>
 <ul>
 <li><b>In your Google Drive:</b> after you sign in, saved entries, notes, categories and imported phone usage are written to a hidden app-data folder in your own Google Drive. The website and Android app read that folder.</li>
-<li><b>On your device:</b> this version keeps drafts and your open session in memory. Local storage contains interface preferences and, on Android, an installation identifier used to distinguish usage timelines and the Drive account identifier used to reconnect to the same account. Data from earlier browser versions can still exist locally until you clear it.</li>
+<li><b>On your device:</b> Drafts stay in memory. To reconnect on reload, the website keeps a short-lived Google Drive access token, its expiry time and the Drive account identifier in this tab’s session storage. Disconnect clears them. Google can expire or revoke access earlier. Local storage contains interface preferences and, on Android, an installation identifier used to distinguish usage timelines and the Drive account identifier used to reconnect to the same account. Data from earlier browser versions can still exist locally until you clear it.</li>
 </ul>
 
 <h2>Google sign-in</h2>

@@ -34,9 +34,10 @@ const driveApi = 'https://www.googleapis.com/drive/v3';
 const uploadApi = 'https://www.googleapis.com/upload/drive/v3/files';
 const journalPrefix = 'dayledger-android-op-';
 const androidOwnerKey = 'dl_android_drive_owner';
-let lastAndroidReconnect = 0;
+let lastReconnect = 0;
 
-function savedAndroidOwner() {
+function savedDriveOwner() {
+  if (!android) return webSession()?.owner;
   if (androidBridgeVersion < 4) return null;
   try { return localStorage.getItem(androidOwnerKey); } catch { return null; }
 }
@@ -59,6 +60,7 @@ async function driveRequest(url, options = {}) {
       headers: {...options.headers, Authorization: 'Bearer ' + drive.token}
     });
     if (response.status === 401) {
+      if (!android) storeWebSession(null);
       drive.token = null;
       throw new Error('Drive access expired. Reconnect in Settings.');
     }
@@ -245,7 +247,7 @@ function setDriveStatus(message) {
 }
 
 function acctHTML() {
-  const active = !!(drive.owner || savedAndroidOwner());
+  const active = !!(drive.owner || savedDriveOwner());
   const button = (action, label) => '<button class="srow" data-acct="' + action + '"' +
     (drive.busy ? ' disabled' : '') + '>' + label + '</button>';
   return '<div class="sgh">Google Drive</div><div class="shint" aria-live="polite">' +
@@ -256,23 +258,27 @@ function acctHTML() {
 
 async function acctAction(action) {
   if (drive.busy) return;
-  if (action === 'disconnect') { rememberAndroidOwner(null); location.reload(); return; }
+  if (action === 'disconnect') { if (android) rememberAndroidOwner(null); else storeWebSession(null); location.reload(); return; }
   const reconnect = action === 'reconnect';
   const authorizing = action === 'connect' || reconnect;
-  const expectedOwner = drive.owner || savedAndroidOwner();
+  const expectedOwner = drive.owner || savedDriveOwner();
   drive.busy = true;
   setDriveStatus(reconnect ? 'Reconnecting Google Drive…' : 'Loading your Drive…');
   try {
     if (authorizing) {
-      drive.token = await (android ? nativeCall('authorize',{silent:reconnect}) : websiteToken());
+      const grant = android ? null : (reconnect ? webSession() : await websiteToken());
+      drive.token = android ? await nativeCall('authorize',{silent:reconnect}) : grant?.token;
+      if (!drive.token) throw new Error('Drive access expired. Reconnect in Settings.');
       const {user} = await driveRequest(driveApi + '/about?fields=user(permissionId,emailAddress)');
       if (!user?.permissionId) throw new Error('Could not identify your Drive account.');
       if (expectedOwner && expectedOwner !== user.permissionId) {
+        if (!android) storeWebSession(null);
         throw new Error('A different account was selected. Disconnect before switching accounts.');
       }
       drive.owner = user.permissionId;
       drive.email = user.emailAddress || '';
-      rememberAndroidOwner(user.permissionId);
+      if (android) rememberAndroidOwner(user.permissionId);
+      else if (grant.expiresAt > Date.now()) storeWebSession({...grant,owner:user.permissionId});
     }
     await loadDrive();
     setDriveStatus(drive.uncertain ? 'Previous save was not found in Drive. Retry the change.' : 'Connected to Google Drive');
@@ -414,12 +420,15 @@ async function commitDrive(change) {
 async function syncForeground(forceUsage=false) {
   if (drive.busy || document.hidden) return;
   const editing = $('st') || $('tp') || $('cs') || $('cds') || $('fso') || hasEntryDraft();
-  if (!editing && !drive.token && savedAndroidOwner() && navigator.onLine !== false
-      && (forceUsage || Date.now()-lastAndroidReconnect>60000)) {
-    lastAndroidReconnect=Date.now();
+  if (!editing && !drive.token && savedDriveOwner() && navigator.onLine !== false
+      && (forceUsage || Date.now()-lastReconnect>60000)) {
+    lastReconnect=Date.now();
     await acctAction('reconnect');
   }
-  if (!editing && drive.ready && drive.token && Date.now() - drive.lastRead > 45000) await acctAction('refresh');
+  if (!editing && drive.ready && drive.token && Date.now() - drive.lastRead > 45000) {
+    await acctAction('refresh');
+    if (android && !drive.token && savedDriveOwner()) await acctAction('reconnect');
+  }
   await autoSyncUsage({force:forceUsage});
 }
 window.addEventListener('dayledger-resume', () => { void syncForeground(true); });

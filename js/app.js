@@ -696,4 +696,4 @@ document.addEventListener('touchend',e=>{
 
 render();
 preloadGoogle();
-if(android)void syncForeground(true);
+if(android || savedDriveOwner())void syncForeground(true);
