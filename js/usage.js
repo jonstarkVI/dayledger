@@ -90,24 +90,21 @@ function clipSessions(sessions,entry) {
 function activityBlock(entry,sessions) {
   const {s,e,c,n,id}=entry;
   const clipped=clipSessions(sessions,entry);
-  const groups=phoneGroups(clipped);
   const used=usageDuring(entry,clipped);
   const mins=Math.round(used/60);
-  const summary=groups.map(g=>fmtT(Math.floor(g.start))+' · '+esc(g.app)+' · '+usageDuration(Math.round(60*coveredMinutes(g.parts))));
   const detail=clipped.map(item=>
     `<div class="app-detail"><b>${esc(item.app)}</b> · ${usageDuration(Math.round((item.end-item.start)*60))}
     <small>${fmtR(Math.floor(item.start),Math.ceil(item.end))} · ${esc(item.label)}</small></div>`).join('');
-  return {start:s,html:`<div class="activity-block${id===justAdded?' new':''}" style="--activity:${CATS[c]||CATS.Other}">
-    <details><summary>
-      <span class="activity-title"><b>${esc(c)}</b><strong>${dur(e-s)}</strong></span>
-      <small>${fmtR(s,e)}${n?' · '+esc(n):''}</small>
-      <span class="activity-band">${phoneBars(groups,s,e)}</span>
-      ${summary.length?`<span class="app-caption">${summary.slice(0,2).join('　')}${summary.length>2?' +'+(summary.length-2):''}</span>`:''}
-      ${mins?`<span class="focus-time">Focus ${dur(e-s-mins).trim()} · Phone ${dur(mins).trim()}</span>`:''}
-    </summary>
-    ${detail?`<div class="phone-breakdown">All phone sessions · Focus excludes phone time, including brief opens.${detail}</div>`:''}
-    <div class="activity-actions"><button class="link" data-edit="${id}">Edit entry</button><button class="link" data-del="${id}">Delete</button></div>
-    </details></div>`};
+  const breakdown=detail?`<details class="usage-context">
+    <summary class="focus-time">Focus ${dur(e-s-mins).trim()} · Phone ${usageDuration(used)}</summary>
+    <div class="phone-breakdown">All phone sessions${detail}</div>
+  </details>`:'';
+  return {start:s,html:`<div class="row${id===justAdded?' new':''}" data-edit="${id}">
+    <div class="dot" style="background:${CATS[c]||CATS.Other}"></div>
+    <div class="m"><b>${esc(c)}</b><small>${fmtR(s,e)}${n?' · '+esc(n):''}</small>${breakdown}</div>
+    <div class="d">${dur(e-s)}</div>
+    <button class="x" data-del="${id}" aria-label="Delete">×</button>
+  </div>`};
 }
 
 function suggestionBlock(gap,date) {

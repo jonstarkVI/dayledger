@@ -427,7 +427,7 @@ function monthView(ks){
 const seenList=new WeakSet();
 function listScroll(){
   const hl=$('hlist');if(!hl||seenList.has(hl))return;seenList.add(hl);
-  const nr=hl.querySelector('.activity-block.new');
+  const nr=hl.querySelector('.row.new');
   hl.scrollTop=nr?Math.max(0,nr.offsetTop-(hl.clientHeight-nr.offsetHeight)/2):hl.scrollHeight;
 }
 let lastView=-1,lastSig='',freshDay=true,justAdded=null;
@@ -498,6 +498,7 @@ document.addEventListener('click',async ev=>{
     finally{del.disabled=false}
     return;
   }
+  if(t.closest('details.usage-context'))return;
   const ed=t.closest('[data-edit]');
   if(ed){editId=ed.dataset.edit;msg='';render();return window.scrollTo({top:0,behavior:'smooth'})}
   const cdx=t.closest('[data-cdx]');if(cdx)return closeCat();

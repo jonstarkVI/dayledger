@@ -14,49 +14,13 @@
   min-height: 44px;
 }
 
-.activity-block,.phone-suggestion {
+.phone-suggestion {
   margin:10px 0;
   border-radius:14px;
   overflow-wrap:anywhere;
 }
-.activity-block {
-  background:color-mix(in srgb,var(--activity) 11%,var(--card));
-  border-inline-start:4px solid var(--activity);
-}
-.activity-block summary {
-  padding:12px 14px;
-  cursor:pointer;
-  list-style:none;
-  position:relative;
-}
-.activity-block summary::-webkit-details-marker {display:none}
-.activity-title {
-  display:flex;
-  align-items:center;
-  gap:10px;
-}
-.activity-title strong {margin-inline-start:auto;white-space:nowrap}
-.activity-title:after {
-  content:"";
-  width:6px;
-  height:6px;
-  flex:none;
-  border:solid var(--mut);
-  border-width:0 2px 2px 0;
-  transform:rotate(45deg);
-}
-details[open] .activity-title:after {transform:rotate(225deg)}
-.activity-block small,.phone-suggestion small {display:block;color:var(--mut)}
-.activity-band {
-  display:block;
-  position:relative;
-  overflow:hidden;
-  margin-top:10px;
-  height:10px;
-  background:var(--activity);
-  border-radius:5px;
-}
-.activity-band .phone-mark,.strip i.phone-mark {
+.phone-suggestion small {display:block;color:var(--mut)}
+.strip i.phone-mark {
   position:absolute;
   top:auto;
   bottom:0;
@@ -65,23 +29,16 @@ details[open] .activity-title:after {transform:rotate(225deg)}
   background:#20e2bf;
   box-shadow:0 0 0 1px #093839;
 }
-.app-caption,.focus-time {display:block;font-size:13px;margin-top:6px}
-.focus-time {font-weight:600}
-.app-caption:before {
-  content:"";
-  display:inline-block;
-  background:#20e2bf;
-  border:1px solid #093839;
-  width:10px;
-  height:4px;
-  border-radius:3px;
-  margin-right:6px;
-  vertical-align:middle;
+.usage-context summary {
+  color:color-mix(in srgb,#2dd4bf 45%,var(--ink));
+  font-size:13px;
+  cursor:pointer;
+  padding:2px 0;
 }
-.phone-breakdown {padding:8px 14px;font-size:13px;border-top:1px solid var(--line)}
-.app-detail {margin-top:8px}
-.activity-actions {display:flex;justify-content:space-between;padding:0 12px}
-.activity-actions button,.phone-suggestion button {min-height:44px}
+.phone-breakdown {font-size:13px;overflow-wrap:anywhere;padding:6px 0;cursor:default}
+.app-detail {margin-top:6px}
+.row .app-detail small {white-space:normal}
+.phone-suggestion button {min-height:44px}
 .phone-suggestion {
   display:grid;
   grid-template-columns:minmax(0,1fr) auto;
@@ -92,4 +49,3 @@ details[open] .activity-title:after {transform:rotate(225deg)}
   background:color-mix(in srgb,var(--acc) 4%,transparent);
 }
 .phone-suggestion [role=status] {grid-column:1/-1}
-#hlist:has(.activity-block,.phone-suggestion) {max-height:65vh}
