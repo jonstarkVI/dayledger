@@ -1,6 +1,6 @@
 # Day Ledger
 
-This static website is the shared web UI for desktop and mobile browsers and for the live Android WebView. The Android v0.2 app opens the production address at https://dayplanner365.pages.dev/.
+This static website is the shared UI for desktop and mobile browsers and for the Android app, which opens https://dayplanner365.pages.dev/ directly.
 
 ## Connect both clients to the same Drive
 
@@ -16,7 +16,9 @@ The new `sw.js` retires the old cache-first worker. Refresh a tab or reopen an i
 
 ## Android app usage
 
-Grant Android Usage Access, then tap **Preview this day**. Actual app sessions appear in a separate device lane and in chronological History alongside activity entries. For example, phone use during a four-hour class does not shorten the class or inflate its totals. Tap **Save to Drive**, or opt in to sync today and yesterday while the app is open. Android captures foreground events itself while other apps are in use. Day Ledger reads the events Android still retains when you return. There is no Day Ledger background recorder, and split-screen, device history retention and some system activity can differ from Digital Wellbeing. A browser or second device can display saved phone sessions from Drive.
+Grant Android Usage Access once and connect Google Drive. On opening the app, Day Ledger checks today and the previous two days and saves changed phone sessions automatically. **Sync this day** checks an older selected date when Android still has those events. Version 0.4 also attempts to reconnect silently to the same Drive account. If Google requires sign-in, reconnect in Settings.
+
+Phone sessions keep their own timeline lane and History rows. Each activity also shows the unique phone time within its start and end times. Those overlays do not change the duration of manually logged activity, and overlapping reports from multiple phones count once in the combined total. Android retains its own foreground history while Day Ledger is closed. The app reads it when you return, so split-screen usage and Android's retention limits can produce differences from Digital Wellbeing. Saved sessions are available on other devices through the same Drive account.
 
 Voice entry uses Android's on-device English recognition on compatible Android 12+ devices. Speak both times and an existing category, review the draft and tap **Add entry**.
 

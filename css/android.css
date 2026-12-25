@@ -33,18 +33,8 @@
   overflow-wrap: anywhere;
 }
 
-.usage-toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  margin-top: 8px;
-}
-
-.usage-toggle input {
-  inline-size: 18px;
-  block-size: 18px;
-  flex: none;
+.row .m .usage-context {
+  color: color-mix(in srgb, #2dd4bf 45%, var(--ink));
 }
 
 .phone-controls {

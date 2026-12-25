@@ -3,6 +3,7 @@
 const nativeRequests = new Map();
 let nativeId = 0;
 const android = window.DayLedgerNative;
+const androidBridgeVersion = android ? Number(/\bDayLedgerAndroid\/(\d+)\b/.exec(navigator.userAgent)?.[1]) || 0 : 0;
 if (android) android.onmessage = event => {
   const response = JSON.parse(event.data);
   nativeRequests.get(response.id)?.(response);
@@ -32,6 +33,21 @@ const drive = {
 const driveApi = 'https://www.googleapis.com/drive/v3';
 const uploadApi = 'https://www.googleapis.com/upload/drive/v3/files';
 const journalPrefix = 'dayledger-android-op-';
+const androidOwnerKey = 'dl_android_drive_owner';
+let lastAndroidReconnect = 0;
+
+function savedAndroidOwner() {
+  if (androidBridgeVersion < 4) return null;
+  try { return localStorage.getItem(androidOwnerKey); } catch { return null; }
+}
+
+function rememberAndroidOwner(owner) {
+  if (androidBridgeVersion < 4) return;
+  try {
+    if (owner) localStorage.setItem(androidOwnerKey,owner);
+    else localStorage.removeItem(androidOwnerKey);
+  } catch { /* storage may be unavailable */ }
+}
 
 async function driveRequest(url, options = {}) {
   if (!drive.token) throw new Error('Connect Google Drive first.');
@@ -229,7 +245,7 @@ function setDriveStatus(message) {
 }
 
 function acctHTML() {
-  const active = !!drive.owner;
+  const active = !!(drive.owner || savedAndroidOwner());
   const button = (action, label) => '<button class="srow" data-acct="' + action + '"' +
     (drive.busy ? ' disabled' : '') + '>' + label + '</button>';
   return '<div class="sgh">Google Drive</div><div class="shint" aria-live="polite">' +
@@ -240,29 +256,35 @@ function acctHTML() {
 
 async function acctAction(action) {
   if (drive.busy) return;
-  if (action === 'disconnect') { location.reload(); return; }
+  if (action === 'disconnect') { rememberAndroidOwner(null); location.reload(); return; }
+  const reconnect = action === 'reconnect';
+  const authorizing = action === 'connect' || reconnect;
+  const expectedOwner = drive.owner || savedAndroidOwner();
   drive.busy = true;
-  setDriveStatus('Loading your Drive…');
+  setDriveStatus(reconnect ? 'Reconnecting Google Drive…' : 'Loading your Drive…');
   try {
-    if (action === 'connect') {
-      drive.token = await (android ? nativeCall('authorize') : websiteToken());
+    if (authorizing) {
+      drive.token = await (android ? nativeCall('authorize',{silent:reconnect}) : websiteToken());
       const {user} = await driveRequest(driveApi + '/about?fields=user(permissionId,emailAddress)');
       if (!user?.permissionId) throw new Error('Could not identify your Drive account.');
-      if (drive.owner && drive.owner !== user.permissionId) {
-        drive.token = null;
+      if (expectedOwner && expectedOwner !== user.permissionId) {
         throw new Error('A different account was selected. Disconnect before switching accounts.');
       }
       drive.owner = user.permissionId;
       drive.email = user.emailAddress || '';
+      rememberAndroidOwner(user.permissionId);
     }
     await loadDrive();
     setDriveStatus(drive.uncertain ? 'Previous save was not found in Drive. Retry the change.' : 'Connected to Google Drive');
   } catch (error) {
-    if (!drive.owner) drive.token = null;
+    if (authorizing) drive.token = null;
     setDriveStatus(error.message);
   } finally {
     drive.busy = false;
     renderSettings();
+  }
+  if (action === 'connect' && drive.ready && drive.token && android) {
+    await autoSyncUsage({force:true});
   }
 }
 
@@ -348,6 +370,8 @@ async function commitDrive(change) {
       }
     } else if (previous) {
       await loadDrive();
+      // A failed usage poll can be recollected. It must not block a manual entry.
+      if (drive.uncertain?.type === 'usage-track') drive.uncertain = null;
       if (drive.uncertain) throw new Error('Retry the previous change first, or disconnect to clear the unsent draft.');
     }
     const op = sameChange ? previous : {version: 1, id: crypto.randomUUID(), ...change};
@@ -387,13 +411,18 @@ async function commitDrive(change) {
   }
 }
 
-async function syncForeground() {
-  if (!drive.ready || !drive.token || drive.busy || document.hidden || $('st') || $('tp') || $('cs')
-      || $('cds') || $('fso') || hasEntryDraft()) return;
-  if (Date.now() - drive.lastRead > 45000) await acctAction('refresh');
-  await autoSyncUsage();
+async function syncForeground(forceUsage=false) {
+  if (drive.busy || document.hidden) return;
+  const editing = $('st') || $('tp') || $('cs') || $('cds') || $('fso') || hasEntryDraft();
+  if (!editing && !drive.token && savedAndroidOwner() && navigator.onLine !== false
+      && (forceUsage || Date.now()-lastAndroidReconnect>60000)) {
+    lastAndroidReconnect=Date.now();
+    await acctAction('reconnect');
+  }
+  if (!editing && drive.ready && drive.token && Date.now() - drive.lastRead > 45000) await acctAction('refresh');
+  await autoSyncUsage({force:forceUsage});
 }
-window.addEventListener('dayledger-resume', () => { void syncForeground(); });
-document.addEventListener('visibilitychange', () => { void syncForeground(); });
-window.addEventListener('online', () => { void syncForeground(); });
-window.setInterval(syncForeground, 60000);
+window.addEventListener('dayledger-resume', () => { void syncForeground(true); });
+document.addEventListener('visibilitychange', () => { if(!document.hidden)void syncForeground(); });
+window.addEventListener('online', () => { void syncForeground(true); });
+window.setInterval(()=>syncForeground(), 60000);

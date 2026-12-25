@@ -1,7 +1,6 @@
 'use strict';
 
-let usageDraft = null;
-let autoUsage = false;
+let usageAccess = null;
 let autoUsageBusy = false;
 let lastUsageSync = 0;
 let usageNotice = '';
@@ -21,45 +20,62 @@ function cleanTrack(raw) {
 }
 
 function usageTracks(date) {
-  const devices = new Map(drive.tracks.get(date));
-  if (usageDraft?.date === date) devices.set(usageDraft.track.device, usageDraft.track);
-  return [...devices.values()].filter(track => track.intervals.length);
+  return [...(drive.tracks.get(date)?.values() || [])].filter(track => track.intervals.length);
 }
 
 function usageDuration(seconds) {
   return seconds < 60 ? seconds + 's' : dur(Math.round(seconds / 60)).trim();
 }
 
-function usageLanes(date) {
-  return usageTracks(date).map(track => {
-    const label = track.label + (usageDraft?.track === track ? ' · preview' : '');
-    return `<div class="usage-lane"><span>${esc(label)}${track.zone?' · '+esc(track.zone):''}</span>
+function usageLanes(tracks) {
+  return tracks.map(track => {
+    return `<div class="usage-lane"><span>${esc(track.label)}${track.zone?' · '+esc(track.zone):''}</span>
       <div class="strip usage-strip" aria-hidden="true">${track.intervals.map(item =>
         `<i style="left:${item.start / 14.4}%;width:${(item.end - item.start) / 14.4}%"></i>`).join('')}</div></div>`;
   }).join('');
 }
 
-function usageHistory(date) {
-  return usageTracks(date).flatMap(track => track.intervals.map(item => ({
-    start: item.start, html: `<div class="row usage-row"><span class="dot"></span>
+function intersectUsage(session, entry) {
+  const s = Math.max(session.start, entry.s), e = Math.min(session.end, entry.e);
+  return e > s ? {s,e} : null;
+}
+
+function usageHistory(tracks, entries) {
+  return tracks.flatMap(track => track.intervals.map(item => {
+    const activities = [...new Set(entries.filter(entry => intersectUsage(item, entry)).map(entry => entry.c))];
+    const {during,outside} = usageTotals(entries,[item]);
+    const description = !activities.length?'Outside logged activities':outside
+      ?usageDuration(during)+' during '+activities.join(', ')+' · '+usageDuration(outside)+' outside'
+      :'During '+activities.join(', ');
+    return {start: item.start, html: `<div class="row usage-row"><span class="dot"></span>
       <div class="m"><b>${esc(item.app)}</b>
-      <small>Phone usage · ${esc(track.label)} · ${fmtT(Math.floor(item.start))} – ${fmtT(Math.floor(item.end))}</small></div>
-      <div class="d">${usageDuration(item.seconds)}</div></div>`
-  })));
+      <small>Phone usage · ${esc(track.label)} · ${fmtT(Math.floor(item.start))} – ${fmtT(Math.floor(item.end))}</small>
+      <small class="usage-context">${esc(description)}</small></div>
+      <div class="d">${usageDuration(item.seconds)}</div></div>`};
+  }));
+}
+
+function usageDuring(entry, sessions) {
+  const overlaps = sessions.map(session => intersectUsage(session, entry)).filter(Boolean);
+  return Math.round(coveredMinutes(overlaps) * 60);
+}
+
+function usageTotals(entries, sessions) {
+  const union = coveredMinutes(sessions.map(session => ({s:session.start,e:session.end})));
+  const overlaps = sessions.flatMap(session => entries.map(entry => intersectUsage(session, entry)).filter(Boolean));
+  const during = coveredMinutes(overlaps);
+  return {during:Math.round(during*60),outside:Math.max(0,Math.round((union-during)*60))};
 }
 
 function phoneCard(date) {
-  const saved = phone[date], preview = usageDraft?.date === date ? usageDraft.track : null;
+  const saved = phone[date];
   const tracks = usageTracks(date);
   if (!android && !saved && !tracks.length) return '';
-  const label = preview ? 'Preview only. Save to include these app sessions in your Drive timeline.' : usageNotice;
+  const label = usageNotice || (android ? 'Phone usage syncs when you open the app with Usage Access and Drive connected.' : '');
   return `<div class="card"><h2>Phone usage</h2>
     ${android?`<div class="frow phone-controls">
-      <button class="btn" data-usage="preview">Preview this day</button>
-      <button class="btn" data-usage="settings">Usage Access</button>
-      ${preview?.intervals.length?'<button class="btn pri" data-usage="save">Save to Drive</button>':''}</div>
-      <label class="usage-toggle"><input type="checkbox" id="auto-usage" ${autoUsage?'checked':''}>
-        Sync today and yesterday while the app is open</label>`:''}
+      ${usageAccess!==true?'<button class="btn" data-usage="settings">Enable Usage Access</button>':''}
+      ${usageAccess!==false&&drive.ready?'<button class="btn" data-usage="sync">Sync this day</button>':''}</div>`:''}
     <div class="msg" id="usage-status" aria-live="polite">${esc(label)}</div>
     ${tracks.map(track=>`<div class="msg">${esc(track.label)} · ${usageDuration(track.intervals.reduce((n,item)=>n+item.seconds,0))}</div>`).join('')}
     ${saved&&!tracks.length?`<div class="msg">Earlier usage total: ${dur(pTot(date))}</div>
@@ -68,61 +84,74 @@ function phoneCard(date) {
 }
 
 async function usageAction(action) {
-  const date = key(cur);
-  const status = $('usage-status');
   try {
     if (action === 'settings') { await nativeCall('usageSettings'); return; }
-    if (action === 'preview') {
-      status.textContent = 'Reading Android usage…';
-      const track = cleanTrack(await nativeCall('usage',{date}));
-      if (!track) throw new Error('Android returned invalid usage data.');
-      if (key(cur) !== date || view !== 'day') return;
-      usageDraft = track.intervals.length ? {date,track} : null;
-      usageNotice = usageDraft ? '' : 'Android returned no app sessions for this date.';
-      render();
-    } else if (action === 'save' && usageDraft?.date === date) {
-      await commitDrive({type:'usage-track',date,track:usageDraft.track});
-      usageDraft = null;
-      usageNotice = 'Phone sessions saved to Drive.';
-      render();
-    }
-  } catch (error) { if ($('usage-status')) $('usage-status').textContent = error.message; }
+    if (action === 'sync') await autoSyncUsage({force:true,dates:[key(cur)]});
+  } catch (error) { setUsageNotice(error.message); }
 }
 
-async function setAutoUsage(enabled) {
-  autoUsage = enabled && !!android && drive.ready && !!drive.token;
-  usageNotice = autoUsage ? 'Auto-sync is on for this session.' :
-    (enabled ? 'Connect Google Drive before turning on usage sync.' : 'Auto-sync is off.');
-  lastUsageSync = 0;
-  render();
-  await autoSyncUsage();
+function setUsageNotice(message) {
+  usageNotice = message;
+  if ($('usage-status')) $('usage-status').textContent = message;
 }
 
-async function autoSyncUsage() {
-  if (!autoUsage || !drive.ready || !drive.token || drive.busy || autoUsageBusy || document.hidden
-      || Date.now() - lastUsageSync < 600000) return;
+function retainedTrack(previous, captured) {
+  if (!previous || previous.zone !== captured.zone || !captured.intervals.length) return captured;
+  // A date near Android's usage retention limit can return only its latest sessions.
+  const first = captured.intervals.reduce((earliest,item)=>Math.min(earliest,item.start),1440);
+  const retained = previous.intervals.filter(item => item.end <= first);
+  return {...captured,intervals:[...retained,...captured.intervals]};
+}
+
+async function autoSyncUsage({force=false,dates=null}={}) {
+  if (!android || drive.busy || autoUsageBusy || document.hidden
+      || (!force && Date.now() - lastUsageSync < 600000)) return;
   autoUsageBusy = true;
   lastUsageSync = Date.now();
-  const today = new Date(), yesterday = new Date(today);
-  yesterday.setDate(today.getDate() - 1);
+  const previousAccess = usageAccess;
+  const owner = drive.owner;
+  let found = false, saved = false;
   try {
-    for (const date of [key(yesterday),key(today)]) {
-      if (!autoUsage || document.hidden || drive.busy) break;
-      const track = cleanTrack(await nativeCall('usage',{date}));
-      if (!autoUsage || document.hidden || drive.busy) break;
-      if (!track?.intervals.length) continue;
-      if (JSON.stringify(track) === JSON.stringify(drive.tracks.get(date)?.get(track.device))) continue;
-      await commitDrive({type:'usage-track',date,track});
-      usageNotice = 'Phone sessions saved to Drive.';
-      render();
+    if (androidBridgeVersion >= 4) usageAccess = await nativeCall('usageAccess');
+    if (usageAccess === false && (androidBridgeVersion >= 4 || !force)) {
+      setUsageNotice('Enable Usage Access once to sync phone usage automatically.');
+      return;
     }
+    if (!drive.ready || !drive.token || drive.owner !== owner) {
+      setUsageNotice('Connect Google Drive to sync phone usage automatically.');
+      return;
+    }
+    if (navigator.onLine === false) {
+      setUsageNotice('Offline. Phone usage will sync when you reconnect.');
+      return;
+    }
+    const recentDates = dates || [0,1,2].map(offset=>{
+      const date = new Date();
+      date.setDate(date.getDate()-offset);
+      return key(date);
+    });
+    setUsageNotice('Checking Android phone usage…');
+    const canContinue=()=>!document.hidden&&drive.token&&drive.owner===owner&&!drive.busy;
+    for (const date of recentDates) {
+      if (!canContinue()) return;
+      const captured = cleanTrack(await nativeCall('usage',{date}));
+      if (!canContinue()) return;
+      usageAccess = true;
+      if (!captured?.intervals.length) continue;
+      found = true;
+      const previous = drive.tracks.get(date)?.get(captured.device);
+      const track = retainedTrack(previous,captured);
+      if (JSON.stringify(track) === JSON.stringify(previous)) continue;
+      await commitDrive({type:'usage-track',date,track});
+      saved = true;
+    }
+    setUsageNotice(saved?'Phone usage synced to Drive.':found?'Phone usage is up to date.':
+      dates?'Android returned no app sessions for this day.':'No recent phone usage reported by Android yet.');
   } catch (error) {
-    usageNotice = error.message;
-    if ($('usage-status')) $('usage-status').textContent = usageNotice;
-    if (/Usage Access/.test(error.message)) { autoUsage = false; render(); }
-  } finally { autoUsageBusy = false; }
+    if (/Usage Access/.test(error.message)) usageAccess = false;
+    setUsageNotice(error.message);
+  } finally {
+    autoUsageBusy = false;
+    if (saved || usageAccess !== previousAccess) render();
+  }
 }
-
-document.addEventListener('change', event => {
-  if (event.target.id === 'auto-usage') void setAutoUsage(event.target.checked);
-});

@@ -370,13 +370,18 @@ function dayTiles(t,coverage){
 }
 function dayView(k){
   const list=forDay(k),t=totals([k]),isT=k===key(new Date()),n=new Date(),nowM=n.getHours()*60+n.getMinutes();
+  const tracks=usageTracks(k),sessions=tracks.flatMap(track=>track.intervals);
+  const usage=sessions.length?usageTotals(list,sessions):null;
   const strip=list.map(e=>`<i title="${e.c}" style="left:${e.s/14.4}%;width:${(e.e-e.s)/14.4}%;background:${CATS[e.c]}"></i>`).join('')+(isT?`<u class="now" style="left:${nowM/14.4}%"></u>`:'');
-  const rows=list.map(e=>({start:e.s,html:`<div class="row${e.id===justAdded?' new':''}" data-edit="${e.id}"><div class="dot" style="background:${CATS[e.c]}"></div><div class="m"><b>${e.c}</b><small>${fmtR(e.s,e.e)}${e.n?' · '+esc(e.n):''}</small></div><div class="d">${dur(e.e-e.s)}</div><button class="x" data-del="${e.id}" aria-label="Delete">×</button></div>`}));
-  rows.push(...usageHistory(k));rows.sort((a,b)=>a.start-b.start);
+  const rows=list.map(e=>{
+    const during=usageDuring(e,sessions);
+    return {start:e.s,html:`<div class="row${e.id===justAdded?' new':''}" data-edit="${e.id}"><div class="dot" style="background:${CATS[e.c]}"></div><div class="m"><b>${e.c}</b><small>${fmtR(e.s,e.e)}${e.n?' · '+esc(e.n):''}</small>${during?`<small class="usage-context">${usageDuration(during)} of phone use during this activity</small>`:''}</div><div class="d">${dur(e.e-e.s)}</div><button class="x" data-del="${e.id}" aria-label="Delete">×</button></div>`};
+  });
+  rows.push(...usageHistory(tracks,list));rows.sort((a,b)=>a.start-b.start);
   const history=rows.map(row=>row.html).join('')||'<div class="empty">No entries yet. Add your first block above.</div>';
   return form(k)
     +`<div class="card"><div class="chd"><h2>${isT?'Today’s split':'Day split'}</h2></div>${donut(t)}${dayTiles(t,coveredMinutes(list))}</div>`
-    +`<div class="card"><div class="chd"><h2>Timeline &amp; history</h2><span class="cnt">${list.length?list.length+(list.length>1?' activity entries':' activity entry'):''}</span></div><div class="strip${freshDay?' in':''}">${strip}</div>${usageLanes(k)}<div class="scale"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span></div><div class="hlist" id="hlist">${history}</div></div>`
+    +`<div class="card"><div class="chd"><h2>Timeline &amp; history</h2><span class="cnt">${list.length?list.length+(list.length>1?' activity entries':' activity entry'):''}</span></div><div class="strip${freshDay?' in':''}">${strip}</div>${usageLanes(tracks)}<div class="scale"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span></div>${usage?`<div class="msg usage-context">Phone use: ${usageDuration(usage.during)} during activities · ${usageDuration(usage.outside)} outside activities</div>`:''}<div class="hlist" id="hlist">${history}</div></div>`
     +phoneCard(k);
 }
 /* a duration in two forms: one line ("1h 25m") for wide tables, two stacked lines (1h / 25m) for the narrow portrait table */
@@ -533,7 +538,7 @@ const THEMES=[
 ];
 let tmode=(()=>{let v=null;try{v=localStorage.getItem('dl_tmode')}catch(e){}return /^(clock|wheel)$/.test(v)?v:'wheel'})();
 let exportScope='day';
-const canDownloadExports=!android||Number(/\bDayLedgerAndroid\/(\d+)\b/.exec(navigator.userAgent)?.[1])>=3;
+const canDownloadExports=!android||androidBridgeVersion>=3;
 let exportInProgress=false;
 async function downloadFile(content,name,type){
   if(android){
@@ -685,3 +690,4 @@ document.addEventListener('touchend',e=>{
 
 render();
 preloadGoogle();
+if(android)void syncForeground(true);
