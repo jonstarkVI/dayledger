@@ -1,0 +1,91 @@
+.day-bars {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.day-bar {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) 4.25rem;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 7px 4px;
+  border: 0;
+  color: var(--ink);
+  background: transparent;
+  text-align: start;
+  font: inherit;
+  font-size: .82rem;
+  cursor: pointer;
+}
+
+.day-bar progress {
+  width: 100%;
+  accent-color: var(--acc);
+}
+
+.day-bar span:last-child {
+  text-align: end;
+}
+
+#voice-status, #usage-status, #msg {
+  overflow-wrap: anywhere;
+}
+
+.usage-lane {
+  margin-top: 7px;
+  color: var(--mut);
+  font-size: .75rem;
+  overflow-wrap: anywhere;
+}
+
+.usage-strip {
+  height: 10px;
+  margin-top: 4px;
+}
+
+.usage-strip i {
+  background: #2dd4bf;
+  min-width: 2px;
+  opacity: 1;
+}
+
+.usage-row {
+  cursor: default;
+}
+
+.usage-row .dot {
+  background: #2dd4bf;
+}
+
+.usage-row .m {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.usage-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 8px;
+}
+
+.usage-toggle input {
+  inline-size: 18px;
+  block-size: 18px;
+  flex: none;
+}
+
+.phone-controls {
+  flex-wrap: wrap;
+}
+
+.drive-cta {
+  margin: 0 0 12px;
+}
+
+.drive-cta button {
+  min-height: 44px;
+}

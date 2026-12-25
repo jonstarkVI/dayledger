@@ -3,7 +3,7 @@ dark:{Work:'#0A84FF',Classes:'#FFD60A',Study:'#BF5AF2',Exercise:'#30D158',Meals:
 aurora:{Work:'#5AA9FF',Classes:'#4FF0B4',Study:'#A78BFA',Exercise:'#7CFF6B',Meals:'#FFC15A',Sleep:'#6B7AA8',Commute:'#3CC7E8',Leisure:'#FF7ED1',Social:'#FF9A5C',"Social Media":'#FF4D6D',Chores:'#2DD4BF',Other:'#9AA7C0'},
 desert:{Work:'#4F6D7A',Classes:'#7A8F4E',Study:'#D49A4A',Exercise:'#5E8C61',Meals:'#E8B86D',Sleep:'#6E5A4E',Commute:'#A88B6B',Leisure:'#C06C84',Social:'#D9822B',"Social Media":'#B3261E',Chores:'#8C7A3F',Other:'#A8957F'}};
 PAL.beta=PAL.dark;
-const CATS={};
+const CATS=Object.create(null);
 let CN=[];
 let cats=[],pendDel=null,selNew=null,curPal='dark',newColor='#0A84FF';
 const SW=['#FF453A','#FF9F0A','#FFD60A','#30D158','#66D4CF','#0A84FF','#5E5CE6','#BF5AF2','#F472B6','#A3E635','#C79A6B','#8E8E93'];
@@ -12,13 +12,7 @@ function sanitizeCats(l){
   const seen=new Set(),a=l.filter(x=>x&&typeof x.n==='string').map(x=>({n:cleanName(x.n),c:x.c})).filter(x=>x.n&&!seen.has(x.n.toLowerCase())&&seen.add(x.n.toLowerCase()));
   a.forEach(x=>{if(!hexOk(x.c))delete x.c});return a;
 }
-function loadCats(){
-  try{const l=JSON.parse(localStorage.getItem('dl_cats'));if(Array.isArray(l))cats=sanitizeCats(l)}catch(e){}
-  if(!cats.length)cats=Object.keys(PAL.dark).map(n=>({n}));
-  if(!cats.some(x=>x.n==='Other'))cats.push({n:'Other'});
-}
-function saveCats(){track();let ok=true;try{localStorage.setItem('dl_cats',JSON.stringify(cats))}catch(e){ok=false}flagStorage(ok);return ok}
-const KID={};let kn=0;
+const KID=Object.create(null);let kn=0;
 const hexOk=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);
 function rebuildCats(){
   CN=cats.map(x=>x.n);Object.keys(CATS).forEach(k=>delete CATS[k]);
@@ -27,7 +21,7 @@ function rebuildCats(){
 }
 function paintCats(){
   const r=document.documentElement.style,pal=PAL[curPal]||PAL.dark;
-  cats.forEach(x=>r.setProperty('--'+KID[x.n],hexOk(x.c)?x.c:(pal[x.n]||'#8E8E93')));
+  cats.forEach(x=>r.setProperty('--'+KID[x.n],hexOk(x.c)?x.c:(Object.hasOwn(pal,x.n)?pal[x.n]:'#8E8E93')));
 }
 const defCat=()=>selNew&&CN.includes(selNew)?selNew:(CN.includes('Work')?'Work':CN[0]);
 function openCats(){closeCats();newColor=SW[5];pendDel=null;const d=document.createElement('div');d.id='cs';d.innerHTML='<div class="scrim" data-cx="close"></div><div class="sheet" id="csb"></div>';document.body.appendChild(d);renderSheet()}
@@ -38,18 +32,30 @@ function renderSheet(){
     return`<div class="crow"><i style="background:${CATS[x.n]}"></i><span class="cn">${x.n}<small>${k?k+(k>1?' entries':' entry'):'No entries'}</small></span>${x.n==='Other'?'<small class="mutl">Default</small>':`<button class="cdel" data-cdel="${i}">${pend?'Tap again: move '+k+' to Other':'Delete'}</button>`}</div>`}).join('');
   $('csb').innerHTML=`<div class="grab"></div><div class="shd"><b>Categories</b><button class="btn pri" data-cx="close">Done</button></div>${rows}<div class="cnew"><span class="lb">New category</span><input id="cn" maxlength="24" placeholder="e.g. Gym, Reading, Project" value="${esc(keep)}"><div class="sw">${SW.map(c=>`<button type="button" class="swb${c===newColor?' on':''}" data-cc="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')}</div><button class="btn pri" data-cx="add">Add category</button><div class="msg" id="cmsg"></div></div>`;
 }
-function addCat(){
-  const n=cleanName($('cn').value);if(!n){$('cmsg').textContent='Type a name first.';return}
+async function addCat(){
+  const input=$('cn'), n=cleanName(input.value);
+  if(!n){$('cmsg').textContent='Type a name first.';return}
   if(cats.some(x=>x.n.toLowerCase()===n.toLowerCase())){$('cmsg').textContent='That category already exists.';return}
-  cats.splice(cats.findIndex(x=>x.n==='Other'),0,{n,c:newColor});selNew=n;saveCats();rebuildCats();$('cn').value='';renderSheet();
+  try {
+    await commitDrive({type:'category',name:n,color:newColor});
+    selNew=n;
+    if ($('cn')) {$('cn').value='';renderSheet()}
+    render();
+  } catch (error) {if ($('cmsg')) $('cmsg').textContent=error.message}
 }
-function delCat(i){
-  const x=cats[i];if(!x||x.n==='Other')return;const k=entries.filter(e=>e.c===x.n).length;
-  if(k&&pendDel!==x.n){pendDel=x.n;return renderSheet()}
-  entries.forEach(e=>{if(e.c===x.n)e.c='Other'});cats.splice(i,1);if(selNew===x.n)selNew=null;pendDel=null;saveCats();persist();rebuildCats();renderSheet();
+async function delCat(i){
+  const category=cats[i];
+  if (!category || category.n==='Other') return;
+  if (pendDel!==category.n) {pendDel=category.n;renderSheet();return}
+  try {
+    await commitDrive({type:'remove-category',name:category.n});
+    if(selNew===category.n)selNew=null;
+    pendDel=null;
+    if ($('csb')) renderSheet();
+    render();
+  } catch (error) {if ($('cmsg')) $('cmsg').textContent=error.message}
 }
-const DL={save:async({filename,data})=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type:filename.endsWith('.json')?'application/json':'text/csv'}));a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}};
-let entries=[],phone={},view='day',cur=new Date(),editId=null,msg='',dbDoc=null,dl=DL,synced=false;
+let entries=[],phone={},view='day',cur=new Date(),editId=null,msg='';
 cur.setHours(12,0,0,0);
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
@@ -62,8 +68,8 @@ const hrs=m=>(m/60).toFixed(2);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(d,o)=>d.toLocaleDateString(undefined,o);
 const WH=36;
-const t12=m=>{const h=Math.floor(m/60);return{h:h%12||12,m:m%60,p:h>=12?1:0}};
-const fmtT=m=>{const t=t12(m);return t.h+':'+pad(t.m)+' '+(t.p?'PM':'AM')};
+const t12=m=>{const h=Math.floor(m/60)%24;return{h:h%12||12,m:m%60,p:h>=12?1:0}};
+const fmtT=m=>{if(m===1440)return'Midnight';const t=t12(m);return t.h+':'+pad(t.m)+' '+(t.p?'PM':'AM')};
 const fmtR=(s,e)=>{const a=t12(s),b=t12(e);return a.p===b.p?a.h+':'+pad(a.m)+' – '+fmtT(e):fmtT(s)+' – '+fmtT(e)};
 
 function days(sc){
@@ -73,73 +79,35 @@ function days(sc){
   const m=d.getMonth();d.setDate(1);while(d.getMonth()===m){out.push(key(d));d.setDate(d.getDate()+1)}return out;
 }
 const forDay=k=>entries.filter(e=>e.d===k).sort((a,b)=>a.s-b.s);
-function totals(ks){const t={};CN.forEach(c=>t[c]=0);entries.filter(e=>ks.includes(e.d)).forEach(e=>{t[CN.includes(e.c)?e.c:'Other']+=e.e-e.s});return t}
+function totals(ks){
+  const t=Object.create(null), dates=new Set(ks);
+  CN.forEach(c=>t[c]=0);
+  entries.forEach(e=>{if(dates.has(e.d))t[CN.includes(e.c)?e.c:'Other']+=e.e-e.s});
+  return t;
+}
+function coveredMinutes(list){
+  let total=0,end=0;
+  for(const entry of list.slice().sort((a,b)=>a.s-b.s)){
+    total+=Math.max(0,entry.e-Math.max(end,entry.s));
+    end=Math.max(end,entry.e);
+  }
+  return total;
+}
 const sum=t=>Object.values(t).reduce((a,b)=>a+b,0);
 
-let storageFail=false,loadWarn='';
-function flagStorage(ok){if(storageFail===ok){storageFail=!ok;if(typeof setSync==='function'&&$('sync'))setSync()}}
-function persist(){
-  track();   /* sync.js: stamps changed records, notes deletions, schedules the Drive upload */
-  let ok=true;
-  try{localStorage.setItem('daytracker',JSON.stringify(entries));localStorage.setItem('daytracker_phone',JSON.stringify(phone));saveSyncState()}catch(e){ok=false}
-  flagStorage(ok);return ok;
-}
-function stash(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}   /* keep unreadable data aside instead of overwriting it */
 function setSync(){
-  const el=$('sync');if(!el)return;
-  let b=null;try{b=localStorage.getItem('dl_lastbackup')}catch(e){}
-  let t='Stored on this device · no backup yet',cls='';
-  if(b){const full=b.length>10,d=new Date(full?b:b+'T00:00');
-    t=isNaN(d)?'Last backup: '+b:'Last backup: '+d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+(full?', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'');
-    const age=isNaN(d)?0:Math.floor((Date.now()-d)/864e5);
-    if(entries.length&&age>=7){t='Last backup was '+age+' days ago · save a new one in Settings';cls='warn'}}
-  else if(entries.length){t='Not backed up yet · save a backup in Settings';cls='warn'}
-  const cl=cloudLine(),tap=!!(cl&&cl.tap);
-  if(cl){t=cl.t;cls=cl.cls}   /* signed in: show cloud status instead of the backup reminder */
-  if(loadWarn){t=loadWarn;cls='warn'}
-  if(storageFail){t='Couldn’t save to this device. Save a backup now (Settings).';cls='bad'}
-  el.textContent=t;el.className='sync'+(cls?' '+cls:'')+(tap?' tap':'');
-}
-function loadStored(){
-  loadSyncState();
-  let raw=null,changed=false,catsChanged=false,rejected=[],list=[];
-  try{raw=localStorage.getItem('daytracker')}catch(e){}
-  if(raw){
-    try{const p=JSON.parse(raw);if(!Array.isArray(p))throw 0;list=p}
-    catch(e){stash('daytracker_unreadable_'+Date.now(),raw);loadWarn='Some saved entries couldn’t be read. A copy was kept aside.'}
-  }
-  const ids=new Set();
-  list.forEach(e=>{
-    const good=e&&typeof e==='object'&&typeof e.id==='string'&&e.id&&!ids.has(e.id)&&/^\d{4}-\d\d-\d\d$/.test(e.d)&&Number.isFinite(e.s)&&Number.isFinite(e.e)&&e.s>=0&&e.e<=1440&&e.e>e.s;
-    if(!good){rejected.push(e);return}
-    ids.add(e.id);
-    let c=typeof e.c==='string'?cleanName(e.c):'';
-    if(c&&!CN.includes(c)){   /* a category that exists on entries but not in the list: bring it back rather than lose it */
-      const m=cats.find(x=>x.n.toLowerCase()===c.toLowerCase());
-      if(m)c=m.n;else{cats.splice(cats.findIndex(x=>x.n==='Other'),0,{n:c});rebuildCats();catsChanged=true}
-    }
-    if(!c)c='Other';
-    if(c!==e.c)changed=true;
-    entries.push({id:e.id,d:e.d,s:e.s,e:e.e,c,n:String(e.n==null?'':e.n).slice(0,120),u:Number.isFinite(e.u)?e.u:0});
-  });
-  if(rejected.length){stash('daytracker_rejected_'+Date.now(),JSON.stringify(rejected));changed=true;loadWarn=rejected.length+(rejected.length>1?' saved entries were':' saved entry was')+' invalid and kept aside, not shown.'}
-  if(catsChanged)saveCats();
-  if(changed||catsChanged)persist();
-  try{const lp=localStorage.getItem('daytracker_phone');if(lp){const p=JSON.parse(lp);if(p&&typeof p==='object'&&!Array.isArray(p))phone=p}}catch(e){}
-}
-function init(){
-  loadStored();
-  snapSync();   /* from here on, edits are tracked for cloud sync */
-  setSync();render();syncStart();
-  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  const el=$('sync');
+  if(el) el.textContent=drive.message;
+  const cta=$('drive-cta');
+  if(cta)cta.hidden=!!(drive.ready&&drive.token);
 }
 
-function donut(t,cap){
+function donut(t){
   const tot=sum(t),R=48,C=2*Math.PI*R,cs=CN.filter(c=>t[c]);
   let off=0,segs='';
   cs.forEach((c,i)=>{const l=t[c]/tot*C,d=Math.max(.6,l-(cs.length>1?1.8:0));
     segs+=`<circle class="seg" r="${R}" cx="60" cy="60" transform="rotate(-90 60 60)" style="--i:${i};--C:${C.toFixed(2)};stroke:${CATS[c]};stroke-dasharray:${d.toFixed(2)} ${(C-d).toFixed(2)};stroke-dashoffset:${(-off).toFixed(2)}"/>`;off+=l});
-  const mid=tot?`<b>${dur(tot).trim()}</b><span>${cap?Math.round(tot/14.4)+'% '+cap:'logged'}</span>`:'<b>0m</b><span>Nothing logged yet</span>';
+  const mid=tot?`<b>${dur(tot).trim()}</b><span>logged</span>`:'<b>0m</b><span>Nothing logged yet</span>';
   const leg=cs.slice().sort((a,b)=>t[b]-t[a]).map(c=>`<div class="lg" data-cat="${c}" role="button" tabindex="0" aria-label="${c}, ${dur(t[c]).trim()}. Show sessions"><i style="background:${CATS[c]}"></i><span class="ln">${c}</span><span class="lt">${dur(t[c]).trim()}</span><span class="lp">${Math.round(t[c]/tot*100)}%</span></div>`).join('');
   return`<div class="donut"><div class="ringw"><svg viewBox="0 0 120 120" role="img" aria-label="Category split"><circle class="trk" r="${R}" cx="60" cy="60"/>${segs}</svg><div class="ringc">${mid}</div></div>${tot?`<div class="leg">${leg}</div><p class="lghint">Tap a category to see its sessions</p>`:''}</div>`;
 }
@@ -178,7 +146,7 @@ function openCat(c){
   document.body.appendChild(d);
 }
 function stats(ks,t){
-  const ph=ks.reduce((a,k)=>a+pTot(k),0),tot=sum(t),act=ks.filter(k=>forDay(k).length).length;
+  const tot=sum(t),act=ks.filter(k=>forDay(k).length).length;
   const top=CN.reduce((a,c)=>t[c]>t[a]?c:a,CN[0]);
   return`<div class="stats"><div><b>${dur(tot)||'0m'}</b><span>logged</span></div><div><b>${act}/${ks.length}</b><span>days with entries</span></div>${act?`<div><b>${dur(Math.round(tot/act))}</b><span>avg per active day</span></div>`:''}${tot?`<div><b>${top}</b><span>top category</span></div>`:''}${t['Social Media']?`<div><b>${dur(t['Social Media'])}</b><span>social media (procrastination)</span></div>`:''}</div>`;
 }
@@ -282,7 +250,7 @@ function clockPick(el,e){
   const r=el.querySelector('.clk-dial').getBoundingClientRect();
   let a=Math.atan2(e.clientX-(r.left+r.width/2),-(e.clientY-(r.top+r.height/2)))*180/Math.PI;if(a<0)a+=360;
   const w=el.dataset.w,fld=$(w==='s'?'fs':'fe'),before=fld.value,cur=tm(before),t=t12(cur),h=el.dataset.mode==='h';
-  setTimeVal(w,h?((Math.round(a/30)%12)+(t.p?12:0))*60+t.m:Math.floor(cur/60)*60+Math.round(a/6)%60,true);
+  setTimeVal(w,h?((Math.round(a/30)%12)+(t.p?12:0))*60+t.m:(Math.floor(cur/60)%24)*60+Math.round(a/6)%60,true);
   if(fld.value!==before&&(h||tm(fld.value)%5===0))tick(5);
 }
 const dialOf=e=>e.target.closest&&e.target.closest('.clk-dial');
@@ -353,9 +321,9 @@ function paintTimes(){
 }
 function setTimeVal(w,m,fromControl){
   const fs=$('fs'),fe=$('fe');if(!fs||!fe)return;
-  m=Math.max(0,Math.min(1439,Math.round(m)));
+  m=Math.max(0,Math.min(w==='e'?1440:1439,Math.round(m)));
   let s=tm(fs.value),e=tm(fe.value);
-  if(w==='s'){const d=e-s;s=m;if(d>0)e=Math.min(1439,m+d)}else e=m;   /* moving Start keeps the duration, like iOS Calendar */
+  if(w==='s'){const d=e-s;s=m;if(d>0)e=Math.min(1440,m+d)}else e=m;
   fs.value=hm(s);fe.value=hm(e);paintTimes();
   if(!fromControl)wheelSet(w,w==='s'?s:e,true);
   if(w==='s')wheelSet('e',e);
@@ -377,43 +345,39 @@ function timeRows(s,e){
 function form(k){
   const ex=editId&&entries.find(e=>e.id===editId);
   const list=forDay(k),last=list.length?list[list.length-1].e:540;
-  const s=ex?ex.s:Math.min(last,1438),e=ex?ex.e:Math.min(last+60,1439),c=ex?ex.c:defCat();
-  const fk=[k,editId||'',list.length,last,CN.join(','),defCat(),msg,tmode].join('|');
-  return`<div class="card" data-fk="${esc(fk)}"><h2>${ex?'Edit entry':'Add entry'}</h2>
+  const s=ex?ex.s:Math.min(last,1439),e=ex?ex.e:Math.min(last+60,1440),c=ex?ex.c:defCat();
+  const fk=JSON.stringify([k,ex,list.length,last,cats,defCat(),msg,tmode]);
+  return`<div class="card" data-fk="${esc(fk)}" data-fd="${esc(JSON.stringify([hm(s),hm(e),c,ex?.n||'']))}"><h2>${ex?'Edit entry':'Add entry'}</h2>
+    ${android?`<div class="frow"><button class="btn" id="voice">🎙 Speak entry</button></div>
+    <div class="msg" id="voice-status" aria-live="polite">Try “From 9 AM to 10 AM, category Study, note maths revision.”</div>`:''}
     ${timeRows(s,e)}
     <input type="hidden" id="fs" value="${hm(s)}"><input type="hidden" id="fe" value="${hm(e)}">
-    <div class="qlen"><div class="chips">${[[10,'10 min'],[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'1 hr'],[90,'1h 30m'],[120,'2 hr']].map(q=>`<button type="button" class="qchip" data-ql="${q[0]}">${q[1]}</button>`).join('')}</div></div>
+    <div class="qlen"><div class="chips">${[[10,'10 min'],[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'1 hr'],[90,'1h 30m'],[120,'2 hr']].map(q=>`<button type="button" class="qchip" data-ql="${q[0]}">${q[1]}</button>`).join('')}<button class="qchip" id="midnight">End at midnight</button></div></div>
     <div class="fld"><div class="lbrow"><span class="lb">Category</span><button type="button" class="link" data-cm>Manage</button></div><input type="hidden" id="fc" value="${esc(c)}"><div class="chips">${CN.map(n=>`<button type="button" class="chip${n===c?' on':''}" data-c="${n}" style="--cc:${CATS[n]}"><i></i>${n}</button>`).join('')}<button type="button" class="chip add" data-cm>+ New</button></div></div>
     <div class="fld"><span class="lb">Note</span><input id="fn" class="fin" maxlength="120" placeholder="Optional, e.g. course or lecture" value="${ex?esc(ex.n):''}"></div>
-    <div class="frow"><button class="btn pri" id="save">${ex?'Save changes':'Add entry'}</button>${ex?'<button class="btn" id="cancel">Cancel</button>':''}</div><div class="msg" id="msg">${esc(msg)}</div></div>`;
+    <div class="frow"><button class="btn pri" id="save">${ex?'Save changes':'Add entry'}</button>${ex?'<button class="btn" id="cancel">Cancel</button>':''}</div><div class="msg" id="msg" aria-live="polite">${esc(msg)}</div></div>`;
 }
 const pTot=k=>{const p=phone[k];return p?(p.t||(p.apps||[]).reduce((a,x)=>a+x.m,0)):0};
-const pSoc=k=>((phone[k]||{}).apps||[]).filter(x=>x.s).reduce((a,x)=>a+x.m,0);
-function phoneCard(k){
-  const p=phone[k]||{t:0,apps:[]},apps=p.apps||[],sm=totals([k])['Social Media'],ps=pSoc(k);
-  const list=apps.map((a,i)=>`<div class="row" style="cursor:default"><div class="m"><b>${esc(a.n)}</b><small>${a.s?'social / procrastination':'other'}</small></div><div class="d">${dur(a.m)}</div><button class="x" data-pdel="${i}" aria-label="Remove">×</button></div>`).join('');
-  return`<div class="card"><h2>Phone screen time</h2><div class="form">
-   <label>Total hours<input type="number" id="ph" min="0" max="24" value="${Math.floor((p.t||0)/60)}"></label>
-   <label>Total minutes<input type="number" id="pm" min="0" max="59" value="${(p.t||0)%60}"></label>
-   <label class="w" style="justify-content:flex-end"><button class="btn pri" id="psave">Save total</button></label></div>
-   <div class="form" style="margin-top:12px"><label class="w">App<input id="an" maxlength="40" placeholder="e.g. Instagram"></label><label>Minutes<input type="number" id="am" min="1" max="1440"></label><label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink);justify-content:flex-end"><input type="checkbox" id="as" style="width:auto"> Social</label></div>
-   <div style="margin-top:10px"><button class="btn" id="padd">+ Add app</button></div>
-   <div style="margin-top:8px">${list}</div>
-   ${(p.t||apps.length)?`<div class="msg">Phone total: ${dur(pTot(k))||'0m'}${ps||sm?` · social apps on phone ${dur(ps)||'0m'} vs Social Media logged here ${dur(sm)||'0m'}`:''}</div>`:'<div class="msg">Copy the numbers from Digital Wellbeing on your phone.</div>'}</div>`;
+function hasEntryDraft(){
+  const initial=$('fs')?.closest('[data-fd]')?.dataset.fd;
+  return initial && initial!==JSON.stringify(['fs','fe','fc','fn'].map(id=>$(id)?.value));
 }
-function dayTiles(t){
+function dayTiles(t,coverage){
   const tot=sum(t),top=CN.reduce((a,c)=>t[c]>t[a]?c:a,CN[0]);
-  const it=[['Top category',tot?top:'–'],['Unlogged',dur(1440-tot).trim()||'0m']];
+  const it=[['Top category',tot?top:'–'],['Unlogged',dur(1440-coverage).trim()]];
   if(t['Social Media'])it.push(['Social media',dur(t['Social Media']).trim()]);
   return`<div class="tiles">${it.map(x=>`<div class="tile"><b>${esc(x[1])}</b><span>${x[0]}</span></div>`).join('')}</div>`;
 }
 function dayView(k){
   const list=forDay(k),t=totals([k]),isT=k===key(new Date()),n=new Date(),nowM=n.getHours()*60+n.getMinutes();
   const strip=list.map(e=>`<i title="${e.c}" style="left:${e.s/14.4}%;width:${(e.e-e.s)/14.4}%;background:${CATS[e.c]}"></i>`).join('')+(isT?`<u class="now" style="left:${nowM/14.4}%"></u>`:'');
-  const rows=list.length?list.map(e=>`<div class="row${e.id===justAdded?' new':''}" data-edit="${e.id}"><div class="dot" style="background:${CATS[e.c]}"></div><div class="m"><b>${e.c}</b><small>${fmtR(e.s,e.e)}${e.n?' · '+esc(e.n):''}</small></div><div class="d">${dur(e.e-e.s)}</div><button class="x" data-del="${e.id}" aria-label="Delete">×</button></div>`).join(''):'<div class="empty">No entries yet. Add your first block above.</div>';
+  const rows=list.map(e=>({start:e.s,html:`<div class="row${e.id===justAdded?' new':''}" data-edit="${e.id}"><div class="dot" style="background:${CATS[e.c]}"></div><div class="m"><b>${e.c}</b><small>${fmtR(e.s,e.e)}${e.n?' · '+esc(e.n):''}</small></div><div class="d">${dur(e.e-e.s)}</div><button class="x" data-del="${e.id}" aria-label="Delete">×</button></div>`}));
+  rows.push(...usageHistory(k));rows.sort((a,b)=>a.start-b.start);
+  const history=rows.map(row=>row.html).join('')||'<div class="empty">No entries yet. Add your first block above.</div>';
   return form(k)
-    +`<div class="card"><div class="chd"><h2>${isT?'Today’s split':'Day split'}</h2></div>${donut(t,'of the day')}${dayTiles(t)}</div>`
-    +`<div class="card"><div class="chd"><h2>History</h2><span class="cnt">${list.length?list.length+(list.length>1?' entries':' entry'):''}</span></div><div class="strip${freshDay?' in':''}">${strip}</div><div class="scale"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span></div><div class="hlist" id="hlist">${rows}</div></div>`;
+    +`<div class="card"><div class="chd"><h2>${isT?'Today’s split':'Day split'}</h2></div>${donut(t)}${dayTiles(t,coveredMinutes(list))}</div>`
+    +`<div class="card"><div class="chd"><h2>Timeline &amp; history</h2><span class="cnt">${list.length?list.length+(list.length>1?' activity entries':' activity entry'):''}</span></div><div class="strip${freshDay?' in':''}">${strip}</div>${usageLanes(k)}<div class="scale"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span></div><div class="hlist" id="hlist">${history}</div></div>`
+    +phoneCard(k);
 }
 /* a duration in two forms: one line ("1h 25m") for wide tables, two stacked lines (1h / 25m) for the narrow portrait table */
 const dual=m=>{const h=Math.floor(m/60),r=m%60;return`<span class="pl">${dur(m).trim()}</span><span class="pc">${h?`<span>${h}h</span>`:''}${r||!h?`<span>${r}m</span>`:''}</span>`};
@@ -442,13 +406,23 @@ function openFs(){
 function closeFs(){const d=$('fso');if(d)d.remove();document.body.style.overflow=''}
 function weekView(ks){
   const t=totals(ks);
-  return`<div class="card"><h2>Week summary</h2>${stats(ks,t)}${donut(t)}</div>${tableCard(ks,t)}`;
+  return`<div class="card"><h2>Week summary</h2>${stats(ks,t)}${donut(t)}</div>${dailyBars(ks)}${tableCard(ks,t)}`;
 }
 function monthView(ks){
   const t=totals(ks),first=pk(ks[0]),off=(first.getDay()+6)%7,mx=Math.max(60,...ks.map(k=>sum(totals([k]))));
   let cells='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:11px;color:var(--mut)">'+['M','T','W','T','F','S','S'].map(x=>`<div>${x}</div>`).join('')+'</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:4px">'+'<div></div>'.repeat(off);
   ks.forEach(k=>{const m=sum(totals([k])),a=m?.2+.8*m/mx:0;cells+=`<div data-go="${k}" style="aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;border:1px solid var(--line);background:${m?`color-mix(in srgb,var(--acc) ${Math.round(a*100)}%,transparent)`:'transparent'}" title="${dur(m)}">${pk(k).getDate()}</div>`});
-  return`<div class="card"><h2>Activity calendar</h2>${cells}</div></div><div class="card"><h2>Month summary</h2>${stats(ks,t)}${donut(t)}</div>${tableCard(ks,t)}`;
+  return`<div class="card"><h2>Activity calendar</h2>${cells}</div></div><div class="card"><h2>Month summary</h2>${stats(ks,t)}${donut(t)}</div>${dailyBars(ks)}${tableCard(ks,t)}`;
+}
+function dailyBars(dates){
+  const daily=dates.map(date=>coveredMinutes(forDay(date)));
+  if(!daily.some(Boolean))return'';
+  const peak=Math.max(...daily);
+  const rows=dates.map((date,i)=>`<button class="day-bar" data-go="${date}">
+    <span>${fmt(pk(date),{weekday:'short',day:'numeric'})}</span>
+    <progress max="${peak}" value="${daily[i]}" aria-label="Time covered"></progress>
+    <span>${dur(daily[i]).trim()}</span></button>`);
+  return `<div class="card"><h2>Time covered by day</h2><div class="day-bars">${rows.join('')}</div></div>`;
 }
 
 const seenList=new WeakSet();
@@ -475,62 +449,53 @@ function render(){
   initForm();listScroll();justAdded=null;setSync();
 }
 
-function csv(rows){return'\ufeff'+rows.map(r=>r.map(v=>{v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n')}
-async function exportCsv(kind,sc){
-  sc=sc||view;const ks=days(sc),tag=sc==='day'?ks[0]:sc==='week'?ks[0]+'_to_'+ks[6]:ks[0].slice(0,7);
-  let rows;
-  if(kind==='phone'){
-    rows=[['Date','App','Minutes','Social / procrastination']];
-    ks.forEach(k=>{const p=phone[k];if(!p)return;(p.apps||[]).forEach(a=>rows.push([k,a.n,a.m,a.s?'yes':'no']));rows.push([k,'TOTAL',pTot(k),''])});
-  }else if(kind==='entries'){
-    rows=[['Date','Weekday','Start','End','Minutes','Hours','Category','Note']];
-    ks.forEach(k=>forDay(k).forEach(e=>rows.push([k,fmt(pk(k),{weekday:'long'}),hm(e.s),hm(e.e),e.e-e.s,hrs(e.e-e.s),e.c,e.n||''])));
-  }else{
-    rows=[['Date',...CN,'Total hours']];
-    ks.forEach(k=>{const t=totals([k]);rows.push([k,...CN.map(c=>hrs(t[c])),hrs(sum(t))])});
-    const t=totals(ks),tot=sum(t);
-    rows.push(['TOTAL',...CN.map(c=>hrs(t[c])),hrs(tot)]);
-    rows.push(['% OF LOGGED',...CN.map(c=>tot?(t[c]/tot*100).toFixed(1):'0'),'100']);
+let draftId=null;
+async function saveEntry(){
+  const s=tm($('fs').value),e=tm($('fe').value),date=key(cur);
+  const status=$('msg'),button=$('save');
+  if(!Number.isInteger(s)||!Number.isInteger(e)||s<0||e>1440||e<=s){
+    status.textContent='End time must be after start. Split overnight blocks at midnight.';return;
   }
-  const x=$('xmsg');
-  try{await dl.save({filename:`timetracker_${kind}_${sc}_${tag}.csv`,data:csv(rows)});x.textContent='Saved.'}
-  catch(e){x.textContent=e&&e.code==='declined'?'Download cancelled.':'Couldn’t save the file.'}
-}
-
-function saveEntry(quiet){
-  const s=tm($('fs').value||'00:00'),e=tm($('fe').value||'00:00'),k=key(cur);
-  if(!(e>s)){msg='End time must be after start time. Split overnight blocks (e.g. sleep) at midnight.';return render()}
-  const o=forDay(k).find(x=>x.id!==editId&&x.s<e&&x.e>s);
-  const rec={id:editId||Date.now().toString(36)+Math.random().toString(36).slice(2,6),d:k,s,e,c:$('fc').value,n:$('fn').value.trim()};
-  entries=entries.filter(x=>x.id!==editId);entries.push(rec);selNew=null;justAdded=rec.id;
-  msg=o?`Saved. Note: overlaps with ${o.c} (${hm(o.s)}–${hm(o.e)}).`:'Saved.';editId=null;if(!persist())msg='Couldn’t save to this device (storage full or blocked). Save a backup in Settings.';if(quiet){const m=$('msg');if(m)m.textContent=msg;return true}render();
-}
-let saving=false;
-async function celebrateSave(b){
-  if(saving)return;
-  const valid=tm($('fe').value||'00:00')>tm($('fs').value||'00:00');
-  if(!valid||editId)return saveEntry();
-  saving=true;
-  const label=b.textContent,bg=b.style.background,col=b.style.color,tr=b.style.transition;
-  saveEntry(true);render();b=$('save')||b;
-  b.style.transition='background .35s ease,color .35s ease,transform .35s cubic-bezier(.3,1.4,.5,1)';
-  b.style.background='#30d158';b.style.color='#06210f';b.style.transform='scale(1.04)';b.textContent='✓ Added';
-  setTimeout(()=>{b.style.transform=''},180);
-  setTimeout(()=>{b.style.background=bg;b.style.color=col;b.textContent=label;setTimeout(()=>{b.style.transition=tr;saving=false},360)},1100);
+  const overlap=forDay(date).find(x=>x.id!==editId&&x.s<e&&x.e>s);
+  const id=editId || (draftId?.date===date ? draftId.id : crypto.randomUUID());
+  if(!editId)draftId={date,id};
+  const record={id,d:date,s,e,c:$('fc').value,n:$('fn').value.trim().slice(0,120)};
+  if(!CN.includes(record.c)){status.textContent='Choose a category.';return}
+  button.disabled=true;
+  status.textContent='Saving to Drive…';
+  try{
+    await commitDrive({type:'entry',entry:record});
+    selNew=null;justAdded=id;draftId=null;
+    if(view==='day'&&key(cur)===date){
+      editId=null;
+      msg=overlap?`Saved to Drive. This overlaps with ${overlap.c}.`:'Saved to Drive.';
+    }
+    render();
+  }catch(error){if(status.isConnected)status.textContent=error.message}
+  finally{button.disabled=false}
 }
 function move(n){
   if(view==='month'){cur.setDate(1);cur.setMonth(cur.getMonth()+n)}else cur.setDate(cur.getDate()+(view==='week'?7*n:n));
   editId=null;msg='';render();
 }
-document.addEventListener('click',ev=>{
+document.addEventListener('click',async ev=>{
   const t=ev.target;
-  if(t.id==='save')return celebrateSave(t);
+  if(t.id==='save')return saveEntry();
+  if(t.id==='voice')return fillFromVoice(t);
+  if(t.id==='midnight')return setTimeVal('e',1440);
   if(t.id==='cancel'){editId=null;msg='';return render()}
   const del=t.closest('[data-del]');
   if(del){
-    const id=del.dataset.del,row=del.closest('.row');if(row&&row.classList.contains('out'))return;
-    const go=()=>{entries=entries.filter(x=>x.id!==id);if(editId===id)editId=null;msg='Deleted.';persist();render()};
-    if(row&&!matchMedia('(prefers-reduced-motion:reduce)').matches){row.classList.add('out');setTimeout(go,230)}else go();
+    const id=del.dataset.del,status=$('msg');
+    if(del.dataset.confirm!=='true'){
+      del.dataset.confirm='true';del.textContent='Delete?';
+      del.setAttribute('aria-label','Confirm delete');
+      return;
+    }
+    del.disabled=true;
+    try{await commitDrive({type:'delete',entryId:id});msg='Deleted from Day Ledger.';render()}
+    catch(error){if(status?.isConnected)status.textContent=error.message}
+    finally{del.disabled=false}
     return;
   }
   const ed=t.closest('[data-edit]');
@@ -540,7 +505,7 @@ document.addEventListener('click',ev=>{
   if(ce){const e=entries.find(x=>x.id===ce.dataset.cedit);if(!e)return closeCat();closeCat();cur=pk(e.d);view='day';editId=e.id;msg='';render();return window.scrollTo({top:0,behavior:'smooth'})}
   const lgc=t.closest('[data-cat]');if(lgc)return openCat(lgc.dataset.cat);
   const go=t.closest('[data-go]');
-  if(go){closeFs();closeCat();cur=pk(go.dataset.go);view='day';return render()}
+  if(go){closeFs();closeCat();cur=pk(go.dataset.go);view='day';editId=null;msg='';return render()}
   if(t.closest('[data-fs]'))return openFs();
   if(t.closest('[data-fsx]'))return closeFs();
   if(t.closest('[data-fsr]')){const f=$('fso');f.classList.toggle('rot');f.querySelector('[data-fsr]').textContent=fsrLabel(f);return}
@@ -548,101 +513,93 @@ document.addEventListener('click',ev=>{
   const cx=t.closest('[data-cx]');if(cx){if(cx.dataset.cx==='add')return addCat();closeCats();return render()}
   const cd=t.closest('[data-cdel]');if(cd)return delCat(+cd.dataset.cdel);
   const cc=t.closest('[data-cc]');if(cc){newColor=cc.dataset.cc;return renderSheet()}
-  const bk=t.closest('[data-b]');if(bk){const b=bk.dataset.b;return b==='save'?doBackup():b==='share'?shareBackup():$('rf').click()}
   const ql=t.closest&&t.closest('[data-ql]');if(ql){const f=$('fs');if(f&&f.value){setTimeVal('e',tm(f.value)+Number(ql.dataset.ql));bump('te')}return}
   const tr=t.closest('[data-tr]');if(tr)return openTime(tr.dataset.tr);
   const tpx=t.closest('[data-tpx]');if(tpx)return tpx.dataset.tpx==='set'?setTime():cancelTime();
   const ch=t.closest('[data-c]');if(ch){$('fc').value=ch.dataset.c;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===ch));return}
-  if(t.id==='psave'){const k=key(cur),p=phone[k]||{t:0,apps:[]};p.t=(+$('ph').value||0)*60+(+$('pm').value||0);phone[k]=p;persist();return render()}
-  if(t.id==='padd'){const n=$('an').value.trim(),m=Math.round(+$('am').value);if(!n||!(m>0))return;const k=key(cur),p=phone[k]||{t:0,apps:[]};p.apps=p.apps||[];p.apps.push({n,m,s:$('as').checked});phone[k]=p;persist();return render()}
-  const pd=t.closest('[data-pdel]');if(pd){const k=key(cur);phone[k].apps.splice(+pd.dataset.pdel,1);persist();return render()}
+  const usage=t.closest('[data-usage]');if(usage)return usageAction(usage.dataset.usage);
   const ac=t.closest('[data-acct]');if(ac)return acctAction(ac.dataset.acct);
-  if(t.closest('#gear'))return openSettings();
+  const backup=t.closest('[data-import]');if(backup)return restoreBackup(backup.dataset.import);
+  const exportChoice=t.closest('[data-export-scope]');
+  if(exportChoice){exportScope=exportChoice.dataset.exportScope;return renderSettings()}
+  const csvButton=t.closest('[data-export]');if(csvButton)return exportCsv(csvButton.dataset.export);
+  if(t.closest('#gear,#connect-drive'))return openSettings();
   if(t.closest('[data-sx]'))return closeSettings();
   const th=t.closest('[data-th]');if(th)return setPal(th.dataset.th);
   const tmb=t.closest('[data-tm]');if(tmb)return setTmode(tmb.dataset.tm);
-  const scb=t.closest('[data-sc]');if(scb){xscope=scb.dataset.sc;return renderSettings()}
   const ckm=t.closest('[data-ckm]');if(ckm)return clockMode(ckm.closest('.clk'),ckm.dataset.ckm);
   const apb=t.closest('[data-apv]');
   if(apb){const w=apb.dataset.apw,c0=tm($(w==='s'?'fs':'fe').value),p=+apb.dataset.apv;if(t12(c0).p!==p)setTimeVal(w,c0+(p?720:-720));return}
-  const x=t.closest('[data-x]');if(x)return exportCsv(x.dataset.x,xscope);
   const v=t.closest('#tabs button');if(v){view=v.dataset.v;editId=null;msg='';render()}
 });
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('today').onclick=()=>{cur=new Date();cur.setHours(12,0,0,0);editId=null;msg='';render()};
-let tmode=(()=>{let v=null;try{v=localStorage.getItem('dl_tmode')}catch(e){}return/^(clock|wheel)$/.test(v)?v:'wheel'})(),xscope='day';
-const THEMES=[['dark','Dark','linear-gradient(135deg,#3a3a42,#0a0a0c)'],['aurora','Aurora','linear-gradient(135deg,#3B1E8A,#4FF0B4)'],['desert','Desert','linear-gradient(135deg,#F4D6A0,#B5674D)'],['beta','Beta','#000']];
-const ICO={dl:'<svg class="si" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>',ul:'<svg class="si" viewBox="0 0 24 24"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 19h14"/></svg>'};
-function scopeLabel(sc){
-  const ks=days(sc),a=pk(ks[0]),b=pk(ks[ks.length-1]);
-  return sc==='day'?fmt(a,{weekday:'short',day:'numeric',month:'short'}):sc==='week'?fmt(a,{day:'numeric',month:'short'})+' – '+fmt(b,{day:'numeric',month:'short'}):fmt(a,{month:'long',year:'numeric'});
+const THEMES=[
+  ['dark','Dark','linear-gradient(135deg,#3a3a42,#0a0a0c)'],
+  ['aurora','Aurora','linear-gradient(135deg,#3B1E8A,#4FF0B4)'],
+  ['desert','Desert','linear-gradient(135deg,#D49A4A,#4F6D7A)'],
+  ['beta','Beta','#000']
+];
+let tmode=(()=>{let v=null;try{v=localStorage.getItem('dl_tmode')}catch(e){}return /^(clock|wheel)$/.test(v)?v:'wheel'})();
+let exportScope='day';
+function exportCsv(kind){
+  const dates=days(exportScope);
+  const rows=kind==='entries'
+    ? [['Date','Start','End','Minutes','Category','Note'],
+      ...dates.flatMap(date=>forDay(date).map(e=>[date,hm(e.s),hm(e.e),e.e-e.s,e.c,e.n]))]
+    : [['Date',...CN,'Total hours'],
+      ...dates.map(date=>{
+        const t=totals([date]);return [date,...CN.map(category=>hrs(t[category])),hrs(sum(t))];
+      })];
+  const cell=value=>{
+    let text=String(value);
+    if(typeof value==='string' && /^[\s]*[=+@-]/.test(text))text="'"+text;
+    return /[",\r\n]/.test(text)?'"'+text.replace(/"/g,'""')+'"':text;
+  };
+  const file=new Blob(['\uFEFF',rows.map(row=>row.map(cell).join(',')).join('\r\n')],{type:'text/csv'});
+  const url=URL.createObjectURL(file),link=document.createElement('a');
+  link.href=url;link.download='dayledger_'+kind+'_'+exportScope+'_'+dates[0]+'.csv';
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function setTmode(m){tmode=m;try{localStorage.setItem('dl_tmode',m)}catch(e){}renderSettings();render()}
 function openSettings(){
-  closeSettings();xscope=view;S.mode='main';S.pending=null;S.confirmWipe=false;S.msg='';acctPreload();
+  closeSettings();
+  exportScope=view;
+  preloadGoogle();
   const d=document.createElement('div');d.id='st';
   d.innerHTML='<div class="scrim" data-sx="close"></div><div class="sheet" id="stb"></div>';
   document.body.appendChild(d);renderSettings();
 }
 function closeSettings(){const d=$('st');if(d)d.remove()}
 function renderSettings(){
-  const sb=$('stb');if(!sb)return;const top=sb.scrollTop;
-  const seg=(attr,cur,items)=>`<div class="segm">${items.map(x=>`<button type="button" class="${x[0]===cur?'on':''}" ${attr}="${x[0]}">${x[1]}</button>`).join('')}</div>`;
-  const hints={clock:'Opens a small round clock. Pick the hour, then the minutes.',wheel:'Opens small scroll wheels. Drag or flick; the numbers cycle round.'};
-  const lbl=scopeLabel(xscope);
+  const sb=$('stb');if(!sb)return;
+  const top=sb.scrollTop;
   sb.innerHTML=`<div class="grab"></div><div class="shd"><b>Settings</b><button type="button" class="link" data-sx="close">Done</button></div>
-  ${acctHTML()}
-  <div class="sgh">Theme</div>
-  <div class="themes">${THEMES.map(x=>`<button type="button" class="th${x[0]===curPal?' on':''}" data-th="${x[0]}"><i style="background:${x[2]}">${x[0]==='beta'?'β':''}</i><span>${x[1]}</span></button>`).join('')}</div>
-  <div class="sgh">Time entry</div>
-  ${seg('data-tm',tmode,[['clock','Clock'],['wheel','Wheel']])}<div class="shint">${hints[tmode]}</div>
-  <div class="sgh">Export CSV</div>
-  ${seg('data-sc',xscope,[['day','Day'],['week','Week'],['month','Month']])}
-  <div class="slist"><button type="button" class="srow" data-x="entries"><span>Entries<small>${lbl}</small></span>${ICO.dl}</button><button type="button" class="srow" data-x="summary"><span>Summary by category<small>${lbl}</small></span>${ICO.dl}</button></div>
-  <div class="msg" id="xmsg"></div>
-  <div class="sgh">Backup &amp; restore</div>
-  <div class="slist"><button type="button" class="srow" data-b="save"><span>Save backup<small>One file with all entries and categories</small></span>${ICO.dl}</button>${shareable('{}')?`<button type="button" class="srow" data-b="share"><span>Share backup<small>Send to Drive, email or another app</small></span>${ICO.ul}</button>`:''}<button type="button" class="srow" data-b="load"><span>Restore from backup<small>Adds entries that aren’t on this phone yet</small></span>${ICO.ul}</button></div>
-  <input type="file" id="rf" accept=".json,application/json" hidden>
-  <div class="msg" id="bmsg">Your data lives only on this phone. Save a backup now and then (to Drive, or send it to yourself).</div>`;
+    ${acctHTML()}
+    <div class="sgh">Import existing entries</div>
+    <div class="slist"><button class="srow" data-import="pick">Choose Day Ledger JSON</button>
+    ${hasLocalBackup()?'<button class="srow" data-import="local">Review entries from this browser</button>':''}
+    ${backupDraft?'<button class="srow" data-import="save">Import into Google Drive</button>':''}</div>
+    <div class="msg" id="import-status" aria-live="polite">${esc(backupNotice)}</div>
+    ${android?'':`<div class="sgh">Export CSV</div>
+    <div class="segm">${['day','week','month'].map(scope=>`<button type="button" class="${scope===exportScope?'on':''}" data-export-scope="${scope}">${scope[0].toUpperCase()+scope.slice(1)}</button>`).join('')}</div>
+    <div class="slist"><button class="srow" data-export="entries">Entries CSV</button><button class="srow" data-export="summary">Category summary CSV</button></div>`}
+    <div class="sgh">Theme</div>
+    <div class="themes">${THEMES.map(x=>`<button type="button" class="th${x[0]===curPal?' on':''}" data-th="${x[0]}"><i style="background:${x[2]}"></i><span>${x[1]}</span></button>`).join('')}</div>
+    <div class="sgh">Time entry</div>
+    <div class="segm">${['clock','wheel'].map(mode=>`<button type="button" class="${tmode===mode?'on':''}" data-tm="${mode}">${mode==='clock'?'Clock':'Wheel'}</button>`).join('')}</div>`;
   sb.scrollTop=top;
 }
 function setPal(p){
-  curPal=PAL[p]?p:'dark';
+  curPal=Object.hasOwn(PAL,p)?p:'dark';
   document.documentElement.dataset.pal=curPal;
   try{localStorage.setItem('dl_pal',curPal)}catch(e){}
   rebuildCats();
   document.querySelectorAll('.th').forEach(b=>b.classList.toggle('on',b.dataset.th===curPal));
 }
-loadCats();setPal((()=>{let p=null;try{p=localStorage.getItem('dl_pal')}catch(e){}return PAL[p]?p:'dark'})());
-const backupJSON=()=>JSON.stringify({app:'dayledger',v:2,saved:new Date().toISOString(),entries,phone,cats});
-const backupName=()=>`dayledger_backup_${key(new Date())}.json`;
-const shareable=data=>{try{const f=new File([data],backupName(),{type:'application/json'});return navigator.canShare&&navigator.canShare({files:[f]})?f:null}catch(e){return null}};
-function stampBackup(){try{localStorage.setItem('dl_lastbackup',new Date().toISOString())}catch(e){}setSync()}
-async function doBackup(){
-  const m=$('bmsg'),n=entries.length;
-  try{
-    await DL.save({filename:backupName(),data:backupJSON()});stampBackup();
-    if(m)m.textContent='Backup started ('+n+(n===1?' entry':' entries')+'). Open your Downloads and check that '+backupName()+' is there. If it isn’t, use Share backup.';
-  }catch(e){if(m)m.textContent='Couldn’t create the backup file. Try Share backup instead.'}
-}
-async function shareBackup(){
-  const m=$('bmsg'),f=shareable(backupJSON());
-  if(!f){if(m)m.textContent='Sharing files isn’t available here. Use Save backup.';return}
-  try{await navigator.share({files:[f],title:'Day Ledger backup'});stampBackup();if(m)m.textContent='Backup shared. Make sure you chose somewhere safe, like Drive.'}
-  catch(e){if(m)m.textContent=e&&e.name==='AbortError'?'Share cancelled. No backup was made.':'Couldn’t share the backup. Try Save backup instead.'}
-}
-document.addEventListener('change',async ev=>{
-  if(ev.target.id!=='rf')return;const f=ev.target.files[0];if(!f)return;
-  try{
-    const j=JSON.parse(await f.text());if(!j||!Array.isArray(j.entries))throw 0;
-    (Array.isArray(j.cats)?j.cats:[]).forEach(x=>{if(!x||typeof x.n!=='string')return;const n=cleanName(x.n);if(!n||cats.some(c=>c.n.toLowerCase()===n.toLowerCase()))return;const o={n};if(typeof x.c==='string'&&/^#[0-9a-f]{6}$/i.test(x.c))o.c=x.c;else if(!PAL.dark[n])o.c='#8E8E93';cats.splice(cats.findIndex(c=>c.n==='Other'),0,o)});
-    saveCats();rebuildCats();
-    const have=new Set(entries.map(e=>e.id));let n=0;
-    j.entries.forEach(e=>{if(e&&typeof e.id==='string'&&!have.has(e.id)&&typeof e.s==='number'&&typeof e.e==='number'&&e.e>e.s&&/^\d{4}-\d\d-\d\d$/.test(e.d)){entries.push({id:e.id,d:e.d,s:e.s,e:e.e,c:CN.includes(e.c)?e.c:'Other',n:String(e.n||'').slice(0,120)});n++}});
-    if(j.phone&&typeof j.phone==='object')Object.keys(j.phone).forEach(k=>{const p=j.phone[k];if(!/^\d{4}-\d\d-\d\d$/.test(k)||phone[k]||!p||typeof p!=='object')return;phone[k]={t:Math.max(0,Math.round(+p.t)||0),apps:(Array.isArray(p.apps)?p.apps:[]).filter(a=>a&&typeof a.n==='string'&&+a.m>0).map(a=>({n:a.n.slice(0,40),m:Math.round(+a.m),s:!!a.s}))}});
-    persist();render();$('bmsg').textContent='Restored '+n+' new entries.';
-  }catch(err){$('bmsg').textContent='That file isn’t a Day Ledger backup.'}
-});
+cats=Object.keys(PAL.dark).map(n=>({n}));
+setPal((()=>{let p=null;try{p=localStorage.getItem('dl_pal')}catch(e){}return Object.hasOwn(PAL,p)?p:'dark'})());
 addEventListener('resize',()=>{const d=$('fso');if(d&&innerWidth>innerHeight)d.classList.remove('rot')});
 const wcolOf=e=>e.target.closest&&e.target.closest('.wcol');
 document.addEventListener('pointerdown',e=>{
@@ -680,5 +637,5 @@ document.addEventListener('touchend',e=>{
   view=V[i];editId=null;msg='';render();try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}
 },{passive:true});
 
-init();
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+render();
+preloadGoogle();
