@@ -15,7 +15,7 @@ function loadCats(){
   if(!cats.length)cats=Object.keys(PAL.dark).map(n=>({n}));
   if(!cats.some(x=>x.n==='Other'))cats.push({n:'Other'});
 }
-function saveCats(){let ok=true;try{localStorage.setItem('dl_cats',JSON.stringify(cats))}catch(e){ok=false}flagStorage(ok);return ok}
+function saveCats(){let ok=true;try{if(typeof track==='function'){track();saveSyncState()}localStorage.setItem('dl_cats',JSON.stringify(cats))}catch(e){ok=false}flagStorage(ok);return ok}
 const KID={};let kn=0;
 const hexOk=c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c);
 function rebuildCats(){
@@ -78,7 +78,7 @@ let storageFail=false,loadWarn='';
 function flagStorage(ok){if(storageFail===ok){storageFail=!ok;if(typeof setSync==='function'&&$('sync'))setSync()}}
 function persist(){
   let ok=true;
-  try{localStorage.setItem('daytracker',JSON.stringify(entries));localStorage.setItem('daytracker_phone',JSON.stringify(phone))}catch(e){ok=false}
+  try{if(typeof track==='function'){track();saveSyncState()}localStorage.setItem('daytracker',JSON.stringify(entries));localStorage.setItem('daytracker_phone',JSON.stringify(phone))}catch(e){ok=false}
   flagStorage(ok);return ok;
 }
 function stash(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}   /* keep unreadable data aside instead of overwriting it */
@@ -93,13 +93,14 @@ function setSync(){
   else if(entries.length){t='Not backed up yet · save a backup in Settings';cls='warn'}
   if(loadWarn){t=loadWarn;cls='warn'}
   if(storageFail){t='Couldn’t save to this device. Save a backup now (Settings).';cls='bad'}
+  const cl=typeof cloudLine==='function'&&cloudLine();if(cl&&!loadWarn&&!storageFail){t=cl.t;cls=cl.cls}
   el.textContent=t;el.className='sync'+(cls?' '+cls:'');
 }
 function cleanPhone(p){
   const out={};if(!p||typeof p!=='object'||Array.isArray(p))return out;
   const min=v=>Math.max(0,Math.min(1440,Math.round(+v)||0));
   Object.keys(p).forEach(k=>{const d=p[k];if(!/^\d{4}-\d\d-\d\d$/.test(k)||!d||typeof d!=='object')return;
-    out[k]={t:min(d.t),apps:(Array.isArray(d.apps)?d.apps:[]).filter(a=>a&&typeof a.n==='string'&&+a.m>0).map(a=>({n:a.n.slice(0,40),m:min(a.m),s:!!a.s}))}});
+    out[k]={t:min(d.t),apps:(Array.isArray(d.apps)?d.apps:[]).filter(a=>a&&typeof a.n==='string'&&+a.m>0).map(a=>({n:a.n.slice(0,40),m:min(a.m),s:!!a.s}))};if(Number.isFinite(d.u))out[k].u=d.u});
   return out;
 }
 function loadStored(){
@@ -121,7 +122,7 @@ function loadStored(){
     }
     if(!c)c='Other';
     if(c!==e.c)changed=true;
-    entries.push({id:e.id,d:e.d,s:e.s,e:e.e,c,n:String(e.n==null?'':e.n).slice(0,120)});
+    entries.push({id:e.id,d:e.d,s:e.s,e:e.e,c,n:String(e.n==null?'':e.n).slice(0,120),u:Number.isFinite(e.u)?e.u:0});
   });
   if(rejected.length){stash('daytracker_rejected_'+Date.now(),JSON.stringify(rejected));changed=true;loadWarn=rejected.length+(rejected.length>1?' saved entries were':' saved entry was')+' invalid and kept aside, not shown.'}
   if(catsChanged)saveCats();
@@ -129,8 +130,9 @@ function loadStored(){
   try{const lp=localStorage.getItem('daytracker_phone');if(lp){const p=JSON.parse(lp);phone=cleanPhone(p);if(JSON.stringify(phone)!==JSON.stringify(p))stash('daytracker_phone_rejected_'+Date.now(),lp)}}catch(e){}
 }
 function init(){
-  loadStored();
-  setSync();render();
+  loadSyncState();loadStored();
+  if(entries.some(e=>!e.u)){entries.forEach(e=>{if(!e.u)e.u=Date.now()});persist()}   /* this device's copy wins the first merge */
+  snapSync();setSync();render();syncStart();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
 

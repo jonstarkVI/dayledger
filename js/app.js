@@ -25,6 +25,7 @@ function move(n){
 document.addEventListener('click',ev=>{
   const t=ev.target;
   if(t.id==='save')return celebrateSave(t);
+  const ac=t.closest('[data-acct]');if(ac)return acctAction(ac.dataset.acct);
   if(t.id==='cancel'){editId=null;msg='';return render()}
   const del=t.closest('[data-del]');
   if(del){
@@ -81,7 +82,7 @@ function openSettings(){
   closeSettings();xscope=view;
   const d=document.createElement('div');d.id='st';
   d.innerHTML='<div class="scrim" data-sx="close"></div><div class="sheet" id="stb"></div>';
-  document.body.appendChild(d);renderSettings();
+  document.body.appendChild(d);renderSettings();acctPreload();
 }
 function closeSettings(){const d=$('st');if(d)d.remove()}
 function renderSettings(){
@@ -94,6 +95,7 @@ function renderSettings(){
   <div class="themes">${THEMES.map(x=>`<button type="button" class="th${x[0]===curPal?' on':''}" data-th="${x[0]}"><i style="background:${x[2]}">${x[0]==='beta'?'β':''}</i><span>${x[1]}</span></button>`).join('')}</div>
   <div class="sgh">Time entry</div>
   ${seg('data-tm',tmode,[['clock','Clock'],['wheel','Wheel']])}<div class="shint">${hints[tmode]}</div>
+  ${acctHTML()}
   <div class="sgh">Export CSV</div>
   ${seg('data-sc',xscope,[['day','Day'],['week','Week'],['month','Month']])}
   <div class="slist"><button type="button" class="srow" data-x="entries"><span>Entries<small>${lbl}</small></span>${ICO.dl}</button><button type="button" class="srow" data-x="summary"><span>Summary by category<small>${lbl}</small></span>${ICO.dl}</button><button type="button" class="srow" data-x="phone"><span>Phone screen time<small>${lbl}</small></span>${ICO.dl}</button></div>
@@ -218,7 +220,7 @@ addEventListener('popstate',()=>{
 /* another tab or window saved: reload so this one can't overwrite it */
 addEventListener('storage',e=>{
   if(storageFail||(e.key&&!['daytracker','daytracker_phone','dl_cats'].includes(e.key)))return;
-  cats=[];loadCats();rebuildCats();entries=[];phone={};loadStored();
+  cats=[];loadCats();rebuildCats();entries=[];phone={};loadStored();loadSyncState();snapSync();
   if(editId&&!entries.some(x=>x.id===editId))editId=null;
   render();if($('cs'))renderSheet();
 });

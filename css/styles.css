@@ -490,3 +490,6 @@ button:focus:not(:focus-visible),.clk-dial:focus{outline:none}
 :root[data-pal="desert"]{--acc:#9A5440;--mut:#6b4c3b}
 :root[data-pal="dark"] .btn.pri{background:#0071E3;border-color:#0071E3}
 :root[data-pal="beta"] .btn.pri{background:#1567E0;border-color:#1567E0}
+
+.srow.dng{color:#ff453a}
+#sync{cursor:pointer}
