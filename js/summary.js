@@ -1,9 +1,9 @@
-function donut(t,cap){
+function donut(t,cap,used){
   const tot=sum(t),R=48,C=2*Math.PI*R,cs=CN.filter(c=>t[c]);
   let off=0,segs='';
   cs.forEach((c,i)=>{const l=t[c]/tot*C,d=Math.max(.6,l-(cs.length>1?1.8:0));
     segs+=`<circle class="seg" r="${R}" cx="60" cy="60" transform="rotate(-90 60 60)" style="--i:${i};--C:${C.toFixed(2)};stroke:${CATS[c]};stroke-dasharray:${d.toFixed(2)} ${(C-d).toFixed(2)};stroke-dashoffset:${(-off).toFixed(2)}"/>`;off+=l});
-  const mid=tot?`<b>${dur(tot).trim()}</b><span>${cap?Math.round(tot/14.4)+'% '+cap:'logged'}</span>`:'<b>0m</b><span>Nothing logged yet</span>';
+  const mid=tot?`<b>${dur(tot).trim()}</b><span>${cap?Math.round((used??tot)/14.4)+'% '+cap:'logged'}</span>`:'<b>0m</b><span>Nothing logged yet</span>';
   const leg=cs.slice().sort((a,b)=>t[b]-t[a]).map(c=>`<div class="lg" data-cat="${c}" role="button" tabindex="0" aria-label="${c}, ${dur(t[c]).trim()}. Show sessions"><i style="background:${CATS[c]}"></i><span class="ln">${c}</span><span class="lt">${dur(t[c]).trim()}</span><span class="lp">${Math.round(t[c]/tot*100)}%</span></div>`).join('');
   return`<div class="donut"><div class="ringw"><svg viewBox="0 0 120 120" role="img" aria-label="Category split"><circle class="trk" r="${R}" cx="60" cy="60"/>${segs}</svg><div class="ringc">${mid}</div></div>${tot?`<div class="leg">${leg}</div><p class="lghint">Tap a category to see its sessions</p>`:''}</div>`;
 }

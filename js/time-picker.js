@@ -16,6 +16,7 @@ function colDraw(c){
     el.style.transform='translateY('+(dist*WH)+'px) scale('+(1-Math.min(a,3)*.06)+')';
     el.style.opacity=Math.max(.08,1-a*.4);
   }
+  c.setAttribute('aria-valuetext',colLabel(c,modn(base,n)));
 }
 function colStop(c){if(c._a){cancelAnimationFrame(c._a);c._a=0}}
 function colMove(c,p,silent){
@@ -57,7 +58,7 @@ const clockHTML=w=>{
   const ticks=Array.from({length:60},(_,i)=>`<i class="tk${i%5?'':' mj'}" style="--r:${i*6}deg"></i>`).join('');
   return`<div class="clk" data-w="${w}" data-mode="h" data-sky="day" style="--ang:0deg;--wang:0deg">
     <div class="ckhead"><button type="button" class="ckh" data-ckm="h"></button><b>:</b><button type="button" class="ckm" data-ckm="m"></button><span class="ap" data-ap="${w}"><button type="button" data-apw="${w}" data-apv="0">AM</button><button type="button" data-apw="${w}" data-apv="1">PM</button></span></div>
-    <div class="clk-dial"><i class="sky dawn"></i><i class="sky day"></i><i class="sky dusk"></i><i class="sky night"></i><div class="arc"></div>${ticks}${face('fh',hrs)}${face('fm',mins)}<div class="skyc">${SUN}${MOON}<span class="skyl"></span></div><div class="clk-hand"><i class="knob"><span></span></i></div><b class="clk-dot"></b></div></div>`;
+    <div class="clk-dial" tabindex="0" role="group" aria-label="Clock. Arrow keys change the selected hour or minute"><i class="sky dawn"></i><i class="sky day"></i><i class="sky dusk"></i><i class="sky night"></i><div class="arc"></div>${ticks}${face('fh',hrs)}${face('fm',mins)}<div class="skyc">${SUN}${MOON}<span class="skyl"></span></div><div class="clk-hand"><i class="knob"><span></span></i></div><b class="clk-dot"></b></div></div>`;
 };
 const clkEl=w=>document.querySelector('.clk[data-w="'+w+'"]');
 function clockApply(el){
@@ -116,6 +117,11 @@ function dialEnd(e){
 }
 document.addEventListener('pointerup',dialEnd);document.addEventListener('pointercancel',dialEnd);
 
+document.addEventListener('keydown',e=>{
+  const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(!d||!e.target.matches)return;
+  if(e.target.matches('.wcol')){e.preventDefault();const c=e.target;colStop(c);colMove(c,Math.round(c._p)+(c.dataset.col==='p'?-d:d))}
+  else if(e.target.matches('.clk-dial')){e.preventDefault();const el=e.target.closest('.clk'),w=el.dataset.w;setTimeVal(w,tm($(w==='s'?'fs':'fe').value)+d*(el.dataset.mode==='h'?60:1))}
+});
 /* ---------- the small time box ---------- */
 let tsnap=null;
 function openTime(w){
@@ -183,7 +189,7 @@ function initForm(){
   card.dataset.ready='1';paintTimes();
 }
 const wheelHTML=w=>{
-  const c=(k,n,l)=>`<div class="wcol" data-col="${k}" data-n="${n}" data-loop="${l}">${'<div class="wi"></div>'.repeat(7)}</div>`;
+  const c=(k,n,l)=>`<div class="wcol" tabindex="0" role="spinbutton" aria-label="${{h:'Hour',m:'Minute',p:'AM or PM'}[k]}" data-col="${k}" data-n="${n}" data-loop="${l}">${'<div class="wi"></div>'.repeat(7)}</div>`;
   return`<div class="wheel" data-w="${w}"><div class="wsel"></div>${c('h',12,1)}${c('m',60,1)}${c('p',2,0)}</div>`;
 };
 const SAME='Start and end are the same';

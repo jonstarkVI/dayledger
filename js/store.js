@@ -95,6 +95,13 @@ function setSync(){
   if(storageFail){t='Couldn’t save to this device. Save a backup now (Settings).';cls='bad'}
   el.textContent=t;el.className='sync'+(cls?' '+cls:'');
 }
+function cleanPhone(p){
+  const out={};if(!p||typeof p!=='object'||Array.isArray(p))return out;
+  const min=v=>Math.max(0,Math.min(1440,Math.round(+v)||0));
+  Object.keys(p).forEach(k=>{const d=p[k];if(!/^\d{4}-\d\d-\d\d$/.test(k)||!d||typeof d!=='object')return;
+    out[k]={t:min(d.t),apps:(Array.isArray(d.apps)?d.apps:[]).filter(a=>a&&typeof a.n==='string'&&+a.m>0).map(a=>({n:a.n.slice(0,40),m:min(a.m),s:!!a.s}))}});
+  return out;
+}
 function loadStored(){
   let raw=null,changed=false,catsChanged=false,rejected=[],list=[];
   try{raw=localStorage.getItem('daytracker')}catch(e){}
@@ -119,7 +126,7 @@ function loadStored(){
   if(rejected.length){stash('daytracker_rejected_'+Date.now(),JSON.stringify(rejected));changed=true;loadWarn=rejected.length+(rejected.length>1?' saved entries were':' saved entry was')+' invalid and kept aside, not shown.'}
   if(catsChanged)saveCats();
   if(changed||catsChanged)persist();
-  try{const lp=localStorage.getItem('daytracker_phone');if(lp){const p=JSON.parse(lp);if(p&&typeof p==='object'&&!Array.isArray(p))phone=p}}catch(e){}
+  try{const lp=localStorage.getItem('daytracker_phone');if(lp){const p=JSON.parse(lp);phone=cleanPhone(p);if(JSON.stringify(phone)!==JSON.stringify(p))stash('daytracker_phone_rejected_'+Date.now(),lp)}}catch(e){}
 }
 function init(){
   loadStored();

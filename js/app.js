@@ -189,8 +189,22 @@ document.addEventListener('visibilitychange',()=>{
 function closeTop(){
   if($('tp'))cancelTime();else if($('cds'))closeCat();else if($('cs')){closeCats();render()}else if($('st'))closeSettings();else if($('fso'))closeFs();
 }
-let pushed=false,skipPop=0;
+let pushed=false,skipPop=0,stack=[];
+/* keep keyboard and screen reader focus inside the top panel, then give it back */
+function syncFocus(){
+  const open=[...document.body.children].filter(x=>['st','cs','cds','fso','tp'].includes(x.id)),top=open[open.length-1];
+  [...document.body.children].forEach(x=>{if(x.tagName!=='SCRIPT'&&x.id!=='toast')x.inert=!!top&&x!==top});
+  const closed=stack.filter(s=>!open.includes(s.el));stack=stack.filter(s=>open.includes(s.el));
+  if(top&&!stack.some(s=>s.el===top)){
+    stack.push({el:top,from:closed.length?closed[0].from:document.activeElement});
+    const panel=top.querySelector('.sheet,.tpbox')||top;panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.tabIndex=-1;panel.focus({preventScroll:true});
+  }else if(closed.length){
+    const f=closed[0].from,back=f&&(f.isConnected?f:f.id&&$(f.id));
+    if(back&&back.focus)back.focus({preventScroll:true});
+  }
+}
 const syncBack=()=>{
+  syncFocus();
   const open=['tp','cds','cs','st','fso'].some(id=>$(id));
   if(open&&!pushed){pushed=true;history.pushState({overlay:1},'')}
   else if(!open&&pushed){pushed=false;skipPop++;history.back()}
@@ -200,6 +214,13 @@ addEventListener('popstate',()=>{
   if(skipPop){skipPop--;return}
   if(!pushed)return;
   pushed=false;closeTop();syncBack();
+});
+/* another tab or window saved: reload so this one can't overwrite it */
+addEventListener('storage',e=>{
+  if(storageFail||(e.key&&!['daytracker','daytracker_phone','dl_cats'].includes(e.key)))return;
+  cats=[];loadCats();rebuildCats();entries=[];phone={};loadStored();
+  if(editId&&!entries.some(x=>x.id===editId))editId=null;
+  render();if($('cs'))renderSheet();
 });
 init();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
