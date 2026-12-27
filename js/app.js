@@ -103,7 +103,7 @@ function renderSettings(){
   <div class="sgh">Backup &amp; restore</div>
   <div class="slist"><button type="button" class="srow" data-b="save"><span>Save backup<small>One file with all entries and categories</small></span>${ICO.dl}</button>${shareable('{}')?`<button type="button" class="srow" data-b="share"><span>Share backup<small>Send to Drive, email or another app</small></span>${ICO.ul}</button>`:''}<button type="button" class="srow" data-b="load"><span>Restore from backup<small>Adds entries that aren’t on this phone yet</small></span>${ICO.ul}</button></div>
   <input type="file" id="rf" accept=".json,application/json" hidden>
-  <div class="msg" id="bmsg">Your data lives only on this phone. Save a backup now and then (to Drive, or send it to yourself).</div>`;
+  <div class="msg" id="bmsg">${meta.signed?'Your data is on this phone and syncs to your Google Drive. A backup file is an extra copy.':'Your data is stored only on this phone. Save a backup now and then (to Drive, or send it to yourself).'}</div>`;
   sb.scrollTop=top;
 }
 function setPal(p){

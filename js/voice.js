@@ -6,7 +6,8 @@ const ALSO={study:'studying studied revision homework',sleep:'slept sleeping nap
 /* now = minutes since midnight; formStart = the start time already in the form */
 function parseSpeech(said,categories,now,formStart){
   let text=said.toLowerCase().replace(/\b([ap])\.\s?m\.?/g,'$1m').replace(/[,;!?]|\.(?!\d)/g,' ')
-    .replace(new RegExp('\\b('+Object.keys(NUMS).join('|')+')\\b','g'),w=>NUMS[w])
+    .replace(/\b(twenty|thirty|forty|fifty)[ -](one|two|three|four|five|six|seven|eight|nine)\b/g,(_,t,u)=>NUMS[t]+NUMS[u])
+    .replace(new RegExp('(?<!\\bone on )\\b('+Object.keys(NUMS).join('|')+')\\b(?! on one\\b)','g'),w=>NUMS[w])
     .replace(/\bhalf an hour\b/g,'30 minutes').replace(/\b(\d+) and a half hours?\b/g,'$1.5 hours').replace(/\ban hour and a half\b/g,'90 minutes').replace(/\ban hour\b/g,'1 hour')
     .replace(/\b(till|until|to) now\b/g,'$1 '+hm(now).replace(/^(\d)/,'0$1').slice(-5)).replace(/\s+/g,' ').trim();
   const out={};let rest=text,guessed=false;
