@@ -81,7 +81,7 @@ function track(){
 }
 
 /* ---------- the data file ---------- */
-const payload=()=>({app:'dayledger',v:3,journal:true,saved:new Date().toISOString(),entries,phone,cats,cu,tomb});
+const payload=()=>({app:'dayledger',v:3,journal:!!meta.journalDone,saved:new Date().toISOString(),entries,phone,cats,cu,tomb});
 /* a stable text form, so "did anything differ?" is a string comparison */
 const canon=d=>JSON.stringify([
   d.entries.map(e=>[e.id,e.d,e.s,e.e,e.c,e.n,e.u||0]).sort((a,b)=>a[0]<b[0]?-1:1),
@@ -245,10 +245,11 @@ async function importJournal(){
   do{const q=encodeURIComponent("trashed=false and name contains '"+JOURNAL+"'");
     const j=await(await must(await gfetch(API+'?spaces=appDataFolder&pageSize=1000&fields=nextPageToken,files(id,name,createdTime,appProperties)&q='+q+(page?'&pageToken='+page:'')))).json();
     files.push(...(j.files||[]));page=j.nextPageToken||''}while(page);
-  if(!files.length)return;
+  if(!files.length)return true;
   const main=await findFile();let base=null;
   try{if(main){const t=await readFile(main);if(t)base=JSON.parse(t)}
-    if(base&&base.journal)return;
+    if(base&&base.journal)return true;
+    let skipped=0,why='';
     const R=cleanRemote(base||{entries:[]});
     const E=new Map(R.entries.map(e=>[e.id,e])),C=new Map((R.cats||[]).map(c=>[c.n.toLowerCase(),c])),gone=new Set(Object.keys(R.tomb));
     const apply=(op,at)=>{
@@ -263,16 +264,20 @@ async function importJournal(){
     files.sort((a,b)=>a.createdTime.localeCompare(b.createdTime)||a.id.localeCompare(b.id));
     for(const f of files){
       let op=null;const a=f.appProperties||{};
-      if(a.op00){try{const s=Object.keys(a).filter(k=>/^op\d\d$/.test(k)).sort().map(k=>a[k]).join('');op=JSON.parse(s)}catch(e){}}
-      if(!op||!op.type){const t=await readFile(f.id);if(!t)continue;op=JSON.parse(t)}
-      apply(op,Date.parse(f.createdTime)||1);
+      if(a.op00){try{const s=Object.keys(a).filter(k=>/^op\d\d$/.test(k)).sort().map(k=>a[k]).join('');op=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0))))}catch(e){}}
+      try{
+        if(!op||!op.type){const t=await readFile(f.id);if(!t)continue;op=JSON.parse(t)}
+        apply(op,Date.parse(f.createdTime)||1);
+      }catch(e){if(e instanceof SyncErr&&e.k!=='drive')throw e;skipped++;why=String(e&&e.message||'unexpected format')}
     }
     mergeData({entries:[...E.values()],phone:R.phone,cats:C.size?[...C.values()]:null,cu:R.cu||(C.size?1:0),tomb:R.tomb});
     showMerged();
-  }catch(e){if(e instanceof SyncErr)throw e;console.error(e);throw new SyncErr('data','Older Drive records couldn’t be read, so nothing was uploaded.')}
+    if(skipped)S.msg=skipped+' older Drive record(s) couldn’t be read ('+why+'). They are still in Drive.';
+    return !skipped;
+  }catch(e){if(e instanceof SyncErr)throw e;console.error(e);throw new SyncErr('data','Older Drive records couldn’t be read, so nothing was uploaded. Reason: '+(e&&e.message||'unexpected format'))}
 }
 async function syncOnce(force){
-  if(!meta.journalDone){await importJournal();meta.journalDone=true}
+  if(!meta.journalDone)meta.journalDone=await importJournal();
   let id=meta.fileId||await findFile();
   for(let n=0;n<3;n++){
     if(!id){   /* first-time user (or the file was deleted): create it from this device's data */
@@ -289,8 +294,8 @@ async function syncOnce(force){
     if(txt===undefined){id=null;meta.fileId=null;continue}
     meta.fileId=id;
     let remote;
-    try{remote=cleanRemote(JSON.parse(txt))}
-    catch(e){throw new SyncErr('data','The file in Google Drive couldn’t be read, so nothing was changed.')}
+    try{const body=txt.replace(/^\uFEFF/,'').trim();remote=cleanRemote(body?JSON.parse(body):{entries:[]})}
+    catch(e){throw new SyncErr('data','The file in Google Drive couldn’t be read, so nothing was changed. Reason: '+(e&&e.message||'unexpected format'))}
     const before=canon(payload());
     mergeData(remote);
     const after=payload(),ca=canon(after);
@@ -388,8 +393,8 @@ async function finishSignIn(u,wipe){
   meta.owner=u.sub;meta.email=u.email;meta.signed=true;saveMeta();
   S.pending=null;S.mode='main';S.msg='Signed in. Syncing…';setState('syncing');
   await syncNow();
-  if(S.state==='idle')S.msg=S.firstTime?'All set. Your data is now backed up to your Google Drive.':'Signed in. Your data is in sync with Google Drive.';
-  else S.msg='';
+  if(S.state==='idle'&&!/older Drive/.test(S.msg))S.msg=S.firstTime?'All set. Your data is now backed up to your Google Drive.':'Signed in. Your data is in sync with Google Drive.';
+  else if(S.state!=='idle')S.msg='';
   renderAcct();
 }
 function wipeLocal(){
