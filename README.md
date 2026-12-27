@@ -1,27 +1,41 @@
-# Day Ledger
+# Day Ledger: setup guide
 
-This static website is the shared UI for desktop and mobile browsers and for the Android app, which opens https://dayplanner365.pages.dev/ directly.
+## 1. Put it on GitHub
+1. Create a free account at github.com, then click New repository. Name it `dayledger`, leave it Public, and click Create.
+2. Click "uploading an existing file", drag in EVERYTHING from this folder (index.html, sw.js, manifest.webmanifest, and the css, js, fonts and icons folders), and click Commit changes.
 
-## Connect both clients to the same Drive
+## 2. Link Netlify to GitHub (auto-updates)
+1. Sign up at netlify.com with your GitHub account.
+2. Add new site, then Import an existing project, then GitHub, then pick `dayledger`.
+3. Leave the build command empty and set Publish directory to `/`. Click Deploy.
+4. You get a link like https://something.netlify.app. Open it in Chrome on your phone to test.
+   Tip: Site configuration > Change site name to make the link nicer. Pick it once and keep it, because your data belongs to this address.
 
-Keep the website's existing Web OAuth client, its authorized production origin, and the Drive API in the same Google Cloud project. Register an Android OAuth client for `com.dayledger.android` and the exact APK signing certificate's SHA-1 in that project. Browser sign-in uses Google Identity Services. A reload reuses the current tab’s unexpired Drive grant from sessionStorage and checks the Drive account before reading data. Disconnect clears the grant. An expired or revoked grant needs a new user interaction. The Android app uses Google Play services and passes its short-lived access token to the top-level Day Ledger page. Both clients request `drive.appdata` and read and write the same hidden Drive journal.
+## 3. Make the APK
+1. Go to pwabuilder.com and paste your Netlify link.
+2. Click Package for stores, then Android, and keep the defaults. Choose "Other Android / sideload" if it asks for a store.
+3. Download the zip. Inside is a signed .apk (keep the signing key file safe, you need it for future rebuilds).
+4. Copy the .apk to your phone, open it, and allow "install unknown apps" when asked.
 
-Sign in with the same Google account on each device. **Refresh from Drive** pulls changes on demand. Connected clients also refresh when active. Saved changes require an internet connection. Drive keeps older versions in an append-only journal and the app marks deletions there. Local storage holds preferences, plus any existing data created by an older version. New activity data is held in memory until it is saved to Drive.
+## 4. Updating later
+Edit/replace the changed files on GitHub (Add file > Upload files, or open a file and click the pencil), then Commit.
+Netlify redeploys in about a minute. Open the app with internet, then reopen it once, and you have the new version.
+If an update seems stuck, raise the number in `const V='dl-v18'` at the top of sw.js (e.g. to `dl-v19`).
+When you add a new file to the app, also add it to the `FILES` list in sw.js, or it will not work offline.
+No APK rebuild is needed.
 
-## Migration
+## Moving to Vercel (optional)
+No file changes are needed. Import the GitHub repo in Vercel, set Framework Preset to "Other", leave the build command empty and the output directory blank.
+The new address is a different site as far as the phone is concerned, so before switching: Save backup on the old address, then Restore on the new one.
+An APK made for the old address keeps opening the old address. Rebuild it with PWABuilder using the new link, and make sure `.well-known/assetlinks.json` matches the new APK's package name and signing key.
 
-The shared app reads the existing `dayledger.json` Drive snapshot as a baseline. New writes use the shared journal. If older data is only in a browser, connect the intended Google account and choose **Settings → Review entries from this browser**, then confirm **Import into Google Drive**. You can also import a Day Ledger JSON backup. Legacy duplicate IDs, invalid rows and deleted entries are skipped. Keep the old local data or backup until you verify recovery from another device.
+## Your data
+Stored on the phone only. Use Settings (gear icon) > Backup & restore > Save backup now and then.
+The line under the title warns you when a backup is overdue (7+ days) or when the phone refuses to save. After "Save backup", open Downloads and check the file is really there. "Share backup" (where the phone supports it) lets you send it straight to Drive or email.
+Uninstalling the app or clearing its data erases it.
 
-The new `sw.js` retires the old cache-first worker. Refresh a tab or reopen an installed older PWA after the update if it still shows the old screens. Deploy the entire folder together.
-
-## Android app usage
-
-Grant Android Usage Access once and connect Google Drive. On opening the app, Day Ledger checks today and the previous two days and saves changed phone sessions automatically. **Sync this day** checks an older selected date when Android still has those events. Version 0.4 also attempts to reconnect silently to the same Drive account. If Google requires sign-in, reconnect in Settings.
-
-Tap an activity row to edit it. Tap the Focus and Phone line to inspect its phone sessions. The thin strip shows app groups with at least two minutes of actual usage. Repeat opens within two minutes are grouped per app and device. Focus subtracts all measured phone time, including brief opens. Accepting a suggested gap creates an editable Other entry rounded to minutes. When manual blocks overlap, the earlier start gets shared minutes in reports, with entry ID breaking ties. Each activity also shows the unique phone time within its start and end times. Those overlays do not change the duration of manually logged activity, and overlapping reports from multiple phones count once in the combined total. Android retains its own foreground history while Day Ledger is closed. The app reads it when you return, so split-screen usage and Android's retention limits can produce differences from Digital Wellbeing. Saved sessions are available on other devices through the same Drive account.
-
-Voice entry uses Android's on-device English recognition on compatible Android 12+ devices. Speak both times and an existing category, review the draft and tap **Add entry**.
-
-## Verify before release
-
-Connect the same Google account on Android and in a separate browser profile. Save on Android, refresh in the browser, then edit in the browser and refresh in Android. Verify a phone session inside a Class block stays visible without changing class totals. Test a device with permissions denied, an offline save, and migration from a local-data browser. OAuth registration must use a stable production signing key for a public release.
+## Files
+- `index.html`: page markup only
+- `css/styles.css`: all styling; each theme only changes colours
+- `js/app.js`: all app logic
+- `sw.js`: offline cache (bump the version on every release)
