@@ -479,3 +479,9 @@ button:focus:not(:focus-visible),.clk-dial:focus{outline:none}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;align-items:center;gap:20px;padding:4px 10px 4px 20px;border-radius:999px;background:var(--ink);color:var(--solid);font-weight:600;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 #toast button{min-height:44px;min-width:60px;border:0;background:none;color:inherit;font:800 15px var(--font);text-decoration:underline;cursor:pointer}
+
+.phone summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;cursor:pointer;list-style:none}
+.phone summary::-webkit-details-marker{display:none}
+.phone summary h2{margin:0}
+.phone summary .cnt{color:var(--acc);font-weight:700}
+.phone[open] summary{margin-bottom:10px}

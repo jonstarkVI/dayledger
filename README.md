@@ -20,7 +20,7 @@
 ## 4. Updating later
 Edit/replace the changed files on GitHub (Add file > Upload files, or open a file and click the pencil), then Commit.
 Netlify redeploys in about a minute. Open the app with internet, then reopen it once, and you have the new version.
-If an update seems stuck, raise the number in `const V='dl-v18'` at the top of sw.js (e.g. to `dl-v19`).
+If an update seems stuck, raise the number in `const V='dl-v20'` at the top of sw.js (e.g. to `dl-v21`).
 When you add a new file to the app, also add it to the `FILES` list in sw.js, or it will not work offline.
 No APK rebuild is needed.
 
@@ -37,5 +37,10 @@ Uninstalling the app or clearing its data erases it.
 ## Files
 - `index.html`: page markup only
 - `css/styles.css`: all styling; each theme only changes colours
-- `js/app.js`: all app logic
+- `js/store.js`: categories, state, saving and loading
+- `js/summary.js`: donut chart, category details, stats
+- `js/time-picker.js`: clock and wheel
+- `js/views.js`: Day, Week and Month screens
+- `js/entries.js`: saving entries, CSV export
+- `js/app.js`: taps, settings, backup, startup (scripts load in the order listed in index.html)
 - `sw.js`: offline cache (bump the version on every release)
