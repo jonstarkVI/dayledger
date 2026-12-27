@@ -493,3 +493,14 @@ button:focus:not(:focus-visible),.clk-dial:focus{outline:none}
 
 .srow.dng{color:#ff453a}
 #sync{cursor:pointer}
+
+.ahd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.ahd h2{margin:0}
+.mic{width:48px;height:48px;flex:none;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#fff;background:linear-gradient(135deg,#0A84FF,#BF5AF2);box-shadow:0 6px 18px rgba(94,92,230,.4)}
+.mic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.mic.on{background:linear-gradient(135deg,#FF453A,#FF7ED1);animation:micp 1.2s ease-out infinite}
+@keyframes micp{from{box-shadow:0 0 0 0 rgba(255,69,110,.6)}to{box-shadow:0 0 0 16px rgba(255,69,110,0)}}
+#voice-status:empty{display:none}
+#voice-status{margin:0 0 10px}
+.flash{animation:vflash .9s ease}
+@keyframes vflash{30%{box-shadow:0 0 0 5px color-mix(in srgb,#BF5AF2 55%,transparent)}}

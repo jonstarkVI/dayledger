@@ -3,12 +3,12 @@ function form(k){
   const list=forDay(k),last=list.length?list[list.length-1].e:540;
   const s=ex?ex.s:Math.min(last,1380),e=(ex?ex.e:s+60)%1440,c=ex?ex.c:defCat();
   const fk=[k,editId||'',list.length,last,CN.join(','),defCat(),msg,tmode].join('|');
-  return`<div class="card" data-fk="${esc(fk)}" data-dk="${k}|${editId||''}" data-s0="${hm(s)}" data-e0="${hm(e)}" data-c0="${esc(c)}"><h2>${ex?'Edit entry':'Add entry'}</h2>
+  return`<div class="card" data-fk="${esc(fk)}" data-dk="${k}|${editId||''}" data-s0="${hm(s)}" data-e0="${hm(e)}" data-c0="${esc(c)}"><div class="ahd"><h2>${ex?'Edit entry':'Add entry'}</h2><button type="button" class="mic" data-mic aria-label="Speak your entry"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div><div class="msg" id="voice-status" aria-live="polite"></div>
     ${timeRows(s,e)}
     <input type="hidden" id="fs" value="${hm(s)}"><input type="hidden" id="fe" value="${hm(e)}">
     <div class="qlen"><div class="chips">${[[10,'10 min'],[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'1 hr'],[90,'1h 30m'],[120,'2 hr']].map(q=>`<button type="button" class="qchip" data-ql="${q[0]}">${q[1]}</button>`).join('')}</div></div>
     <div class="fld"><div class="lbrow"><span class="lb">Category</span><button type="button" class="link" data-cm>Manage</button></div><input type="hidden" id="fc" value="${esc(c)}"><div class="chips">${CN.map(n=>`<button type="button" class="chip${n===c?' on':''}" data-c="${n}" style="--cc:${CATS[n]}"><i></i>${n}</button>`).join('')}<button type="button" class="chip add" data-cm>+ New</button></div></div>
-    <div class="fld"><div class="lbrow"><span class="lb">Note</span><button type="button" class="link" data-mic>🎤 Speak</button></div><input id="fn" class="fin" maxlength="120" placeholder="Optional, e.g. course or lecture" value="${ex?esc(ex.n):''}"><div class="msg" id="voice-status" aria-live="polite"></div></div>
+    <div class="fld"><span class="lb">Note</span><input id="fn" class="fin" maxlength="120" placeholder="Optional, e.g. course or lecture" value="${ex?esc(ex.n):''}"></div>
     <div class="frow"><button class="btn pri" id="save">${ex?'Save changes':'Add entry'}</button>${ex?'<button class="btn" id="cancel">Cancel</button>':''}</div><div class="msg" id="msg">${esc(msg)}</div></div>`;
 }
 const pTot=k=>{const p=phone[k];return p?(p.t||(p.apps||[]).reduce((a,x)=>a+x.m,0)):0};
@@ -41,7 +41,7 @@ function dayView(k){
   return form(k)
     +`<div class="card"><div class="chd"><h2>${isT?'Today’s split':'Day split'}</h2></div>${donut(t,'of the day',covered(k))}${dayTiles(t,k)}</div>`
     +`<div class="card"><div class="chd"><h2>History</h2><span class="cnt">${list.length?list.length+(list.length>1?' entries':' entry'):''}</span></div><div class="strip${freshDay?' in':''}">${strip}</div><div class="scale"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span></div><div class="hlist" id="hlist">${rows}</div></div>`
-    +phoneCard(k);
+    ;
 }
 /* a duration in two forms: one line ("1h 25m") for wide tables, two stacked lines (1h / 25m) for the narrow portrait table */
 const dual=m=>{const h=Math.floor(m/60),r=m%60;return`<span class="pl">${dur(m).trim()}</span><span class="pc">${h?`<span>${h}h</span>`:''}${r||!h?`<span>${r}m</span>`:''}</span>`};
