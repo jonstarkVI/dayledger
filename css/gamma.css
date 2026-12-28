@@ -60,3 +60,28 @@
 .ehist{position:relative;max-height:330px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .ehist::-webkit-scrollbar{display:none}
 .ehist>.esw{flex:none}
+
+/* compact entry sheet */
+#esb{position:fixed;padding:8px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+#esb .grab{margin:0 auto 8px}
+#esb>.link{position:absolute;top:22px;right:12px;margin:0;width:40px;height:40px;padding:0;font-size:28px;line-height:1;text-decoration:none;color:var(--mut)}
+#esb .ahd{margin:0 0 10px;padding-right:44px}
+#esb .ahd h2{margin-right:auto}
+#esb .mic{width:40px;height:40px;box-shadow:none}
+#esb .msg:empty{display:none}
+#esb .tgrp{display:grid;grid-template-columns:1fr 1fr;margin-bottom:12px}
+#esb .trow{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:0;padding:8px 12px;border-top:0}
+#esb .trow .tv{background:none;padding:0;font-size:20px}
+#esb .trow+.trow{border-left:1px solid var(--ln)}
+#esb .trow.static{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center;border-left:0;border-top:1px solid var(--ln);padding:6px 12px}
+#esb .trow.static .tv{font-size:15px}
+#esb .fld{gap:6px;margin-bottom:10px}
+#esb .lbrow{justify-content:flex-end;min-height:0}
+#esb .lbrow .lb,#esb .fld>.lb{display:none}
+#esb .chip{min-height:40px;padding:6px 12px;white-space:nowrap}
+#esb.few .chips:has(.chip[data-c]){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+#esb.few .chip{flex:none}
+#esb .fin{min-height:44px;padding-block:8px}
+#esb .frow{margin:0}
+#esb .frow .btn{min-height:48px}
+#esb .edel{margin-top:8px}

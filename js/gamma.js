@@ -61,7 +61,7 @@ addEventListener('scroll',gamScroll,{passive:true});
 function closeSheet(){const d=$('es');if(d)d.remove();editId=null;msg=''}
 function fillSheet(){
   const k=key(cur),ex=editId&&entries.find(e=>e.id===editId),b=$('esb');
-  b.innerHTML='<div class="grab"></div>'+form(k)+(ex?`<button type="button" class="btn edel" data-del="${ex.id}">Delete entry</button>`:'')+'<button type="button" class="link" data-esx>Close</button>';
+  b.innerHTML='<div class="grab"></div>'+form(k)+(ex?`<button type="button" class="btn edel" data-del="${ex.id}">Delete entry</button>`:'')+'<button type="button" class="link" data-esx aria-label="Close">×</button>';
   b.dataset.cats=CN.join('|');initForm();
   /* show the five most used categories (plus the selected one), the rest behind More */
   const n={};entries.forEach(e=>n[e.c]=(n[e.c]||0)+1);
