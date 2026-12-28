@@ -108,3 +108,17 @@
 .ewk{padding-top:4px}
 #etoday{display:none}
 :root[data-pal="gamma"] #etoday:not([hidden]){display:block;position:fixed;z-index:40;right:12px;bottom:calc(82px + env(safe-area-inset-bottom,0px));min-height:44px;padding:0 16px;border:1px solid var(--acc);border-radius:22px;background:var(--card);color:var(--ink);font:700 14px var(--font);cursor:pointer}
+
+/* Week and Month polish */
+:root[data-pal="gamma"] .donut .ringc b{font-size:24px}
+:root[data-pal="gamma"] .edonut .ringc b{font-size:17px}
+:root[data-pal="gamma"] .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+:root[data-pal="gamma"] .stats>div{background:var(--field);border-radius:14px;padding:10px 12px;min-width:0}
+:root[data-pal="gamma"] .stats>div b{font-size:22px}
+:root[data-pal="gamma"] .stats>div.wide{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;background:color-mix(in srgb,#FF7D7D 16%,transparent)}
+:root[data-pal="gamma"] .gday.now{outline:2px solid var(--ink);outline-offset:1px}
+:root[data-pal="gamma"] .card .tbl.more{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+:root[data-pal="gamma"] .gday.h1{background:color-mix(in srgb,var(--acc) 18%,transparent)!important}
+:root[data-pal="gamma"] .gday.h2{background:color-mix(in srgb,var(--acc) 36%,transparent)!important}
+:root[data-pal="gamma"] .gday.h3{background:color-mix(in srgb,var(--acc) 66%,transparent)!important;color:var(--onacc);font-weight:700}
+:root[data-pal="gamma"] .gday.h4{background:color-mix(in srgb,var(--acc) 95%,transparent)!important;color:var(--onacc);font-weight:700}

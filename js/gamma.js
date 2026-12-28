@@ -67,7 +67,7 @@ function gamAfterRender(){
     ebar.innerHTML=`<b>${$('label').textContent}</b><div class="eb">${cs.map(c=>`<i style="flex:${t[c]};background:${CATS[c]}"></i>`).join('')}</div><div class="ep">${cs.slice(0,5).map(c=>`<span><i style="background:${CATS[c]}"></i>${Math.round(t[c]/tot*100)}%</span>`).join('')}</div>`;
   }
   if(gam()&&view==='day')gamMotion();else gDay='';
-  gamScroll();gamRefresh();
+  gamPolish();gamScroll();gamRefresh();
 }
 addEventListener('scroll',gamScroll,{passive:true});
 
@@ -155,3 +155,16 @@ function swipeEnd(e){
 }
 document.addEventListener('pointerup',swipeEnd);document.addEventListener('pointercancel',swipeEnd);
 document.addEventListener('click',e=>{if(e.timeStamp-swiped<250&&e.target.closest&&e.target.closest('.esw,.ewk')){e.stopPropagation();e.preventDefault()}},true);
+
+/* Week and Month polish (Gamma only) */
+function gamPolish(){
+  if(!gam())return;
+  document.querySelectorAll('#app .stats>div').forEach(d=>d.classList.toggle('wide',d.querySelector('span').textContent==='social media'));
+  if(view==='month')document.querySelectorAll('#app [role=button][data-go]:not(.lg)').forEach(c=>{
+    const m=sum(totals([c.dataset.go])),lv=m?Math.min(4,1+Math.floor(m/360)):0;   /* steps at 6h, 12h, 18h */
+    c.classList.add('gday','h'+lv);c.classList.toggle('now',c.dataset.go===key(new Date()));
+  });
+  document.querySelectorAll('#app .card .tbl').forEach(t=>{
+    const f=()=>t.classList.toggle('more',t.scrollWidth-t.clientWidth-t.scrollLeft>4);t.onscroll=f;requestAnimationFrame(f);
+  });
+}
