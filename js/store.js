@@ -175,3 +175,4 @@ function init(){
   snapSync();setSync();render();syncStart();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
+

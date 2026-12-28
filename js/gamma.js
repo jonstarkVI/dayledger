@@ -24,21 +24,12 @@ function gamDial(k,list){
 document.addEventListener('keydown',e=>{
   if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.dial [role=button]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
 });
-function gamTimeline(k,list){
-  const isT=k===key(new Date()),past=isT?nowMin():(k<key(new Date())?1440:0),pc=m=>(m/14.4).toFixed(2)+'%';
-  let gaps='',end=0;
-  list.concat({s:past,e:past}).forEach(e=>{const to=Math.min(e.s,past);if(to-end>=30)gaps+=`<button type="button" class="egap" data-gs="${end}" data-ge="${to}" style="left:${pc(end)};width:${pc(to-end)}" aria-label="Empty ${fmtR(end,to)}. Add entry"></button>`;end=Math.max(end,e.e)});
-  let drawn=0;   /* overlapping entries are trimmed so colours never paint over each other */
-  const blocks=list.map(e=>{const s=Math.max(e.s,drawn);drawn=Math.max(drawn,e.e);return e.e>s?`<i style="left:${pc(s)};width:${pc(e.e-s)};background:${CATS[e.c]}"></i>`:''}).join('');
-  return`<div class="card"><div class="chd"><h2>Timeline</h2><span class="cnt">${isT?'Now '+fmtT(past):''}</span></div><div class="etl"><span class="epast" style="width:${pc(past)}"></span>${blocks}${gaps}${isT?`<u style="left:${pc(past)}"></u>`:''}</div><div class="scale"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span></div></div>`;
-}
 const PEN='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
 function gamDay(k){
   const list=forDay(k),t=totals([k]);
   const rows=list.map(e=>`<div class="esw" data-id="${e.id}"><span class="el">Repeat</span><span class="er">Delete</span><div class="erow${e.id===justAdded?' new':''}"><i style="background:${CATS[e.c]}"></i><div><b>${e.c}</b><small>${fmtR(e.s,e.e)}${e.n?' · '+esc(e.n):''}</small></div><span>${dur(e.e-e.s)}</span><button type="button" data-edit="${e.id}" aria-label="Edit ${e.c}">${PEN}</button></div></div>`).join('')||'<div class="empty">No entries yet. Tap + to add one.</div>';
   return gamWeek(k)
     +`<div class="card edonut">${donut(t).replace(/<svg[\s\S]*?<\/svg>/,()=>gamDial(k,list))}</div>`
-    +gamTimeline(k,list)
     +`<div class="card${freshDay?' fresh':''}"><div class="chd"><h2>History</h2><span class="cnt">${list.length?list.length+(list.length>1?' entries':' entry'):''}</span></div><div class="ehist" id="hlist">${rows}</div></div>`;
 }
 
