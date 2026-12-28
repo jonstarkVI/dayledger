@@ -1,7 +1,7 @@
 const PAL={
 beta:{Work:'#0A84FF',Classes:'#FFD60A',Study:'#BF5AF2',Exercise:'#30D158',Meals:'#FF9F0A',Sleep:'#5E5CE6',Commute:'#66D4CF',Leisure:'#F472B6',Social:'#C79A6B',"Social Media":'#FF453A',Chores:'#A3E635',Other:'#8E8E93'},
 aurora:{Work:'#5AA9FF',Classes:'#4FF0B4',Study:'#A78BFA',Exercise:'#7CFF6B',Meals:'#FFC15A',Sleep:'#6B7AA8',Commute:'#3CC7E8',Leisure:'#FF7ED1',Social:'#FF9A5C',"Social Media":'#FF4D6D',Chores:'#2DD4BF',Other:'#9AA7C0'},
-gamma:{Work:'#6EA8FF',Classes:'#F2CF66',Study:'#B794F6',Exercise:'#6FD59A',Meals:'#FFA266',Sleep:'#8C8FF0',Commute:'#6AD3D8',Leisure:'#F58FC2',Social:'#D3AC85',"Social Media":'#FF7D7D',Chores:'#B5D56A',Other:'#A6A9C4'}};
+gamma:{Work:'#6EA8FF',Classes:'#F2CF66',Study:'#B794F6',Exercise:'#6FD59A',Meals:'#FFA266',Sleep:'#7670E8',Commute:'#6AD3D8',Leisure:'#F58FC2',Social:'#D3AC85',"Social Media":'#FF7D7D',Chores:'#B5D56A',Other:'#A6A9C4'}};
 const CATS={};
 let CN=[];
 let cats=[],pendDel=null,selNew=null,curPal='gamma',newColor='#0A84FF';
@@ -22,24 +22,65 @@ function rebuildCats(){
   cats.forEach(x=>{if(!(x.n in KID))KID[x.n]='k'+(kn++);CATS[x.n]='var(--'+KID[x.n]+')'});
   paintCats();
 }
+const SHOWN={};let editCat=null;
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const gap=(a,b)=>{const x=rgb(a),y=rgb(b),m=(x[0]+y[0])/2,r=x[0]-y[0],g=x[1]-y[1],bl=x[2]-y[2];return Math.sqrt((2+m/256)*r*r+4*g*g+(2+(255-m)/256)*bl*bl)};
+const clash=(c,skip)=>Object.keys(SHOWN).find(n=>n!==skip&&gap(c,SHOWN[n])<60);
+const hsl=(h,s,l)=>'#'+[0,8,4].map(n=>{const k=(n+h/30)%12;return Math.round(255*(l-s*Math.min(l,1-l)*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')}).join('');
+function freeColors(n,skip){
+  const out=[],ok=c=>!clash(c,skip)&&!out.some(o=>gap(o,c)<60);
+  SW.forEach(c=>{if(out.length<n&&ok(c))out.push(c)});
+  for(let i=0;out.length<n&&i<200;i++){const c=hsl(i*137.5%360,.7,[.62,.45,.76][i%3]);if(ok(c))out.push(c)}
+  return out;
+}
+/* chosen colours go first; a default that looks like one already in use is swapped */
 function paintCats(){
   const r=document.documentElement.style,pal=PAL[curPal]||PAL.gamma;
-  cats.forEach(x=>r.setProperty('--'+KID[x.n],hexOk(x.c)?x.c:(pal[x.n]||'#8E8E93')));
+  Object.keys(SHOWN).forEach(k=>delete SHOWN[k]);
+  cats.slice().sort((a,b)=>hexOk(b.c)-hexOk(a.c)).forEach(x=>{
+    let c=(hexOk(x.c)?x.c:(pal[x.n]||'#8E8E93')).toLowerCase();
+    if(clash(c))c=(freeColors(1)[0]||c).toLowerCase();
+    SHOWN[x.n]=c;r.setProperty('--'+KID[x.n],c);
+  });
 }
 const defCat=()=>selNew&&CN.includes(selNew)?selNew:(CN.includes('Work')?'Work':CN[0]);
-function openCats(){closeCats();newColor=SW[5];pendDel=null;const d=document.createElement('div');d.id='cs';d.innerHTML='<div class="scrim" data-cx="close"></div><div class="sheet" id="csb"></div>';document.body.appendChild(d);renderSheet()}
-function closeCats(){const d=$('cs');if(d)d.remove();pendDel=null}
+const TRASH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
+const onColor=h=>{const[r,g,b]=rgb(h);return(r*299+g*587+b*114)/1000>125?'#10130c':'#fff'};
+function openCats(){closeCats();editCat=null;pendDel=null;newColor=freeColors(1)[0];const d=document.createElement('div');d.id='cs';d.innerHTML='<div class="scrim" data-cx="close"></div><div class="sheet" id="csb"></div>';document.body.appendChild(d);renderSheet()}
+function closeCats(){const d=$('cs');if(d)d.remove();pendDel=null;editCat=null}
 function renderSheet(){
   const keep=$('cn')?$('cn').value:'';
+  if(editCat&&!CN.includes(editCat))editCat=null;
   const rows=cats.map((x,i)=>{const k=entries.filter(e=>e.c===x.n).length,pend=pendDel===x.n;
-    return`<div class="crow" style="--cc:${CATS[x.n]}"><i style="background:${CATS[x.n]}"></i><span class="cname">${x.n}<small>${k?k+(k>1?' entries':' entry'):'No entries'}</small></span>${x.n==='Other'?'<small class="mutl">Default</small>':`<button class="cdel" data-cdel="${i}">${pend?'Tap again: move '+k+' to Other':'Delete'}</button>`}</div>`}).join('');
-  $('csb').innerHTML=`<div class="grab"></div><div class="shd"><b>Categories</b><button class="btn pri" data-cx="close">Done</button></div><div class="cgrid">${rows}</div><div class="cnew"><span class="lb">New category</span><input id="cn" maxlength="24" placeholder="e.g. Gym, Reading, Project" value="${esc(keep)}"><div class="sw">${SW.map(c=>`<button type="button" class="swb${c===newColor?' on':''}" data-cc="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')}</div><button class="btn pri" data-cx="add">Add category</button><div class="msg" id="cmsg"></div></div>`;
+    return`<div class="crow${editCat===x.n?' sel':''}" style="background:${SHOWN[x.n]};color:${onColor(SHOWN[x.n])}"><button type="button" class="cname" data-cpick="${i}" aria-label="Change colour of ${x.n}">${pend?'Move '+k+' to Other?':x.n}</button>${x.n==='Other'?'':`<button type="button" class="cdel" data-cdel="${i}" aria-label="${pend?'Confirm delete':'Delete'} ${x.n}">${TRASH}</button>`}</div>`}).join('');
+  const sw=freeColors(10,editCat).map(c=>c.toLowerCase());
+  $('csb').innerHTML=`<div class="grab"></div><div class="shd"><b>Categories</b><button class="btn pri" data-cx="close">Done</button></div><div class="cgrid">${rows}</div><div class="msg">Tap a name to change its colour.</div><div class="cnew"><span class="lb">${editCat?'Colour for '+editCat:'New category'}</span>${editCat?'':`<input id="cn" maxlength="24" placeholder="e.g. Gym, Reading, Project" value="${esc(keep)}">`}<div class="sw">${sw.map(c=>`<button type="button" class="swb${c===newColor.toLowerCase()?' on':''}" data-cc="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')}</div><div class="cpick"><input type="color" id="cpk" value="${newColor.toLowerCase()}" aria-label="Colour picker"><input id="chx" maxlength="7" value="${newColor.toUpperCase()}" aria-label="Hex code" autocomplete="off" spellcheck="false"></div><button class="btn pri" data-cx="add">${editCat?'Save colour':'Add category'}</button>${editCat?'<button type="button" class="btn" data-cback>Cancel</button>':''}<div class="msg" id="cmsg"></div></div>`;
 }
 function addCat(){
-  const n=cleanName($('cn').value);if(!n){$('cmsg').textContent='Type a name first.';return}
-  if(cats.some(x=>x.n.toLowerCase()===n.toLowerCase())){$('cmsg').textContent='That category already exists.';return}
-  cats.splice(cats.findIndex(x=>x.n==='Other'),0,{n,c:newColor});selNew=n;saveCats();rebuildCats();$('cn').value='';renderSheet();
+  const say=t=>{$('cmsg').textContent=t},typed=$('chx').value.trim().replace(/^#?/,'#');
+  if(!hexOk(typed))return say('Enter a 6-digit hex code, such as #3A86FF.');
+  const used=clash(typed,editCat);
+  if(used)return say('Too close to '+used+'. Pick another colour.');
+  if(editCat){cats.find(x=>x.n===editCat).c=typed.toLowerCase();editCat=null}
+  else{
+    const n=cleanName($('cn').value);if(!n)return say('Type a name first.');
+    if(cats.some(x=>x.n.toLowerCase()===n.toLowerCase()))return say('That category already exists.');
+    cats.splice(cats.findIndex(x=>x.n==='Other'),0,{n,c:typed.toLowerCase()});selNew=n;$('cn').value='';
+  }
+  saveCats();rebuildCats();newColor=freeColors(1)[0];renderSheet();
 }
+document.addEventListener('click',e=>{
+  const p=e.target.closest&&e.target.closest('[data-cpick]');
+  if(p){editCat=cats[+p.dataset.cpick].n;pendDel=null;newColor=SHOWN[editCat];renderSheet();return $('chx').scrollIntoView({block:'center'})}
+  if(e.target.closest&&e.target.closest('[data-cback]')){editCat=null;newColor=freeColors(1)[0];renderSheet()}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;if(t.id!=='cpk'&&t.id!=='chx')return;
+  const v=t.value.trim().replace(/^#?/,'#').toLowerCase();if(!hexOk(v))return;
+  newColor=v;$(t.id==='cpk'?'chx':'cpk').value=t.id==='cpk'?v.toUpperCase():v;
+  document.querySelectorAll('#csb .swb').forEach(b=>b.classList.toggle('on',b.dataset.cc===v));
+  const u=clash(v,editCat);$('cmsg').textContent=u?'Too close to '+u+'. Pick another colour.':'';
+});
 function delCat(i){
   const x=cats[i];if(!x||x.n==='Other')return;const k=entries.filter(e=>e.c===x.n).length;
   if(k&&pendDel!==x.n){pendDel=x.n;return renderSheet()}
