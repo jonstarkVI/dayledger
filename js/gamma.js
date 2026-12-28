@@ -30,7 +30,8 @@ function gamDay(k){
   const rows=list.map(e=>`<div class="esw" data-id="${e.id}"><span class="el">Repeat</span><span class="er">Delete</span><div class="erow${e.id===justAdded?' new':''}"><i style="background:${CATS[e.c]}"></i><div><b>${e.c}</b><small>${fmtR(e.s,e.e)}${e.n?' · '+esc(e.n):''}</small></div><span>${dur(e.e-e.s)}</span><button type="button" data-edit="${e.id}" aria-label="Edit ${e.c}">${PEN}</button></div></div>`).join('')||'<div class="empty">No entries yet. Tap + to add one.</div>';
   return gamWeek(k)
     +`<div class="card edonut">${donut(t).replace(/<svg[\s\S]*?<\/svg>/,()=>gamDial(k,list))}</div>`
-    +`<div class="card${freshDay?' fresh':''}"><div class="chd"><h2>History</h2><span class="cnt">${list.length?list.length+(list.length>1?' entries':' entry'):''}</span></div><div class="ehist" id="hlist">${rows}</div></div>`;
+    +`<div class="card${freshDay?' fresh':''}"><div class="chd"><h2>History</h2><span class="cnt">${list.length?list.length+(list.length>1?' entries':' entry'):''}</span></div><div class="ehist" id="hlist">${rows}</div></div>`
+    +phoneCard(k);
 }
 
 /* ---------- slim category bar that replaces the donut after scrolling ---------- */
@@ -74,7 +75,15 @@ function gamViewName(){
   }
   gView=gam()?view:'';
 }
+/* + and the view marks step aside while scrolling down, so they never sit on what you're reading */
+let gY=0;
+addEventListener('scroll',()=>{const y=scrollY;if(Math.abs(y-gY)<8)return;document.body.classList.toggle('dock-away',gam()&&y>gY&&y>60);gY=y},{passive:true});
+function gamDates(){
+  const now=key(new Date());document.body.classList.toggle('efuture',gam()&&key(cur)>now);
+  if(gam())document.querySelectorAll('.ewk [data-go]').forEach(b=>b.classList.toggle('fut',b.dataset.go>now));
+}
 function gamAfterRender(){
+  document.body.classList.remove('dock-away');gamDates();
   gamExtras();
   gamViewName();
   todayBtn.hidden=!(gam()&&view==='day'&&key(cur)!==key(new Date()));

@@ -60,7 +60,7 @@ function tableCard(ks,t){
   const h=tableHTML(ks,t);if(!h)return'';
   return`<div class="card"><div class="chd"><h2>Day-by-day table</h2><button class="btn sm" data-fs>⤢ Full screen</button></div>${h}<div class="msg">Tap a row to open that day. Shading marks your busiest day for each category.</div></div>`;
 }
-const fsrLabel=f=>f.classList.contains('rot')?'▯ Portrait':'⟳ Landscape';
+const fsrLabel=f=>f.classList.contains('rot')?'⟳ Portrait':'⟳ Landscape';
 function openFs(){
   const ks=days(),tt=totals(ks),h=tableHTML(ks,tt);if(!h)return;closeFs();
   const d=document.createElement('div');d.id='fso';d.className='fsov';
@@ -75,7 +75,7 @@ function weekView(ks){
 }
 function monthView(ks){
   const t=totals(ks),first=pk(ks[0]),off=(first.getDay()+6)%7,mx=Math.max(60,...ks.map(k=>sum(totals([k]))));
-  let cells='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:11px;color:var(--mut)">'+['M','T','W','T','F','S','S'].map(x=>`<div>${x}</div>`).join('')+'</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:4px">'+'<div></div>'.repeat(off);
+  let cells='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:11px;color:var(--mut)">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div>${x}</div>`).join('')+'</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:4px">'+'<div></div>'.repeat(off);
   ks.forEach(k=>{const m=sum(totals([k])),a=m?.15+.4*Math.min(1,m/mx):0;cells+=`<div data-go="${k}" role="button" tabindex="0" aria-label="${fmt(pk(k),{day:'numeric',month:'long'})}, ${dur(m)}" style="aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;border:1px solid var(--line);background:${m?`color-mix(in srgb,var(--acc) ${Math.round(a*100)}%,transparent)`:'transparent'}" title="${dur(m)}">${pk(k).getDate()}</div>`});
   return`<div class="card"><h2>Activity calendar</h2>${cells}</div></div><div class="card"><h2>Month summary</h2>${stats(ks,t)}${donut(t)}</div>${tableCard(ks,t)}`;
 }

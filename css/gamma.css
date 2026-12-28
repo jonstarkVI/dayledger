@@ -290,3 +290,28 @@ body[data-sky=night]{--sky:rgba(95,105,255,.38)}body[data-sky=dawn]{--sky:rgba(2
 @keyframes glive{to{opacity:.45}}
 @media (prefers-reduced-motion:reduce){:root[data-pal="gamma"] .dial .dlive{animation:none}}
 @media (max-width:359px){#tbar.dock .tpick button{width:46px;height:46px;font-size:9px}}
+/* consistency pass */
+:root[data-pal="gamma"] .edonut .ringc b{font-size:30px}
+:root[data-pal="gamma"] #tbar.dock .trun span{font-size:26px}
+:root[data-pal="gamma"] .dock-away #efab,:root[data-pal="gamma"] .dock-away #tabs{opacity:0;pointer-events:none}
+:root[data-pal="gamma"] #efab,:root[data-pal="gamma"] #tabs{transition:opacity .2s}
+:root[data-pal="gamma"] .wrap{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+:root[data-pal="gamma"] #app .card .donut .leg .lg[data-cat] .lp{display:none}
+:root[data-pal="gamma"] #tbar.dock .tpick button{width:58px}
+:root[data-pal="gamma"] #tbar.dock .tpick button span,:root[data-pal="gamma"] #app .donut .leg .ln{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.1;text-align:center}
+:root[data-pal="gamma"] #tabs button{flex-direction:column;gap:4px;width:48px;font-size:10px;font-weight:700;color:var(--mut)}
+:root[data-pal="gamma"] #tabs button.on{color:var(--ink)}
+:root[data-pal="gamma"] #tabs::before{top:4px;bottom:6px}
+:root[data-pal="gamma"] .ewk .fut{opacity:.4}
+:root[data-pal="gamma"] .efuture #tbar{display:none}
+:root[data-pal="gamma"] .shd b{font-size:24px}
+:root[data-pal="gamma"] #stb .shd .link,:root[data-pal="gamma"] #csb .shd .btn{min-height:40px;padding:0 18px;font-size:14px}
+:root[data-pal="gamma"] #toast{background:#1B201E;color:var(--ink);border:1.5px solid var(--acc)}
+:root[data-pal="gamma"] #toast button{color:var(--acc)}
+:root[data-pal="gamma"] .mic:not(.on){background:var(--tint);border:1.5px solid var(--acc);color:var(--ink)}
+:root[data-pal="gamma"] .mic{border-radius:var(--r)}
+:root[data-pal="gamma"] #esb .chip[data-c]{border-radius:var(--r)}
+:root[data-pal="gamma"] #stb .segm+.slist{display:flex;flex-direction:column}
+:root[data-pal="gamma"] #stb .segm+.slist .srow{flex-direction:row;justify-content:space-between;padding:10px 14px;text-align:left;font-size:15px}
+:root[data-pal="gamma"] :is(.lt,.ringc b) small{font-size:1em;opacity:1;color:inherit}
+:root[data-pal="gamma"] :is(.cnew .lb,.tbl th,.tbl th *){text-transform:none;letter-spacing:0}
