@@ -70,8 +70,8 @@ function gamLegend(){
   const rows=leg.querySelectorAll('.lg');let b=leg.querySelector('.emore');
   if(rows.length<=6){if(b)b.remove();return}
   if(!b){b=document.createElement('button');b.type='button';b.className='emore';b.onclick=()=>{gMore=!gMore;gamLegend()};leg.appendChild(b)}
-  rows.forEach((r,i)=>r.hidden=!gMore&&i>=5);
-  b.textContent=gMore?'Show less':'+'+(rows.length-5)+' more';
+  rows.forEach((r,i)=>r.hidden=!gMore&&i>=6);
+  b.textContent=gMore?'Show less':'+'+(rows.length-6)+' more';
 }
 function gamAfterRender(){
   todayBtn.hidden=!(gam()&&view==='day'&&key(cur)!==key(new Date()));

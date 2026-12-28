@@ -170,3 +170,10 @@
 :root[data-pal="gamma"] .edonut .leg .lg[data-cat]{min-height:46px;padding:0 12px;gap:8px;border-radius:23px;background:#1B201E}
 :root[data-pal="gamma"] .edonut .leg .lp{display:none}
 :root[data-pal="gamma"] .edonut .emore{grid-column:1/-1;text-align:center}
+
+/* category cards: three in a row, duration under the name */
+:root[data-pal="gamma"] .edonut .leg{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+:root[data-pal="gamma"] .edonut .leg .lg[data-cat]{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;column-gap:6px;row-gap:2px;min-height:52px;padding:6px 8px;border-radius:14px}
+:root[data-pal="gamma"] .edonut .leg .lg[hidden]{display:none}
+:root[data-pal="gamma"] .edonut .leg .ln{margin:0;font-size:12px;color:var(--mut)}
+:root[data-pal="gamma"] .edonut .leg .lt{grid-column:1/-1;margin:0;font-size:16px;font-weight:800}
