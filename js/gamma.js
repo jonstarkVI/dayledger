@@ -86,6 +86,7 @@ function gamAfterRender(){
   }
   if(gam()&&view==='day')gamMotion();else gDay='';
   gamPolish();gamUnits();gamScroll();gamRefresh();
+  if(typeof drawTimer==='function')drawTimer();
 }
 addEventListener('scroll',gamScroll,{passive:true});
 

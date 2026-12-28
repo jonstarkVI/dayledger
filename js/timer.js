@@ -9,10 +9,33 @@ function topCats(){
 const clock=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 function drawTimer(){
   const t=running();bar.hidden=view!=='day';
+  /* Gamma: the timer lives inside the dial (corners and centre), so it takes no height */
+  const app=document.getElementById('app'),ring=gam()&&view==='day'?app.querySelector('.edonut .ringw'):null;
+  if(ring){if(bar.parentNode!==ring)ring.appendChild(bar)}else if(bar.nextElementSibling!==app)app.before(bar);
+  bar.classList.toggle('dock',!!ring);
+  if(ring)return drawDock(t);
   const top=t&&t.end?`<div class="trun" style="--cc:${CATS[t.c]}"><div><b>${esc(t.c)}</b><small>Not saved yet</small></div><button type="button" data-tdrop aria-label="Discard">×</button><button type="button" data-topen>Add note</button></div>`
     :t?`<div class="trun" style="--cc:${CATS[t.c]}"><div><b>${esc(t.c)}</b><span id="tclock">${clock(Date.now()-t.t)}</span></div><button type="button" data-tdrop aria-label="Discard timer">×</button><button type="button" data-tstop>Stop</button></div>`
     :'<p class="msg">What are you doing right now?</p>';
   bar.innerHTML=top+`<div class="tpick">${topCats().filter(c=>!t||c!==t.c).map(c=>`<button type="button" data-tgo="${esc(c)}" style="--cc:${CATS[c]}">${esc(c)}</button>`).join('')}</div>`;
+}
+function drawDock(t){
+  const mid=!t?'':`<div class="trun" style="--cc:${CATS[t.c]}"><b>${esc(t.c)}</b>`+(t.end
+    ?'<small>Not saved yet</small><div><button type="button" data-topen>Add note</button>'
+    :`<span id="tclock">${clock(Date.now()-t.t)}</span><div><button type="button" data-tstop>Stop</button>`)
+    +`<button type="button" data-tdrop aria-label="Discard timer">×</button></div></div>`;
+  const short=c=>c==='Social Media'?'Media':c;
+  bar.innerHTML=mid+`<div class="tpick">${topCats().map(c=>`<button type="button" data-tgo="${esc(c)}" class="${t&&t.c===c?'on':''}" style="--cc:${CATS[c]}" aria-pressed="${!!(t&&t.c===c)}" aria-label="${t&&t.c===c?esc(c)+' timer running':'Start '+esc(c)+' timer'}"><i style="background:${CATS[c]}"></i><span>${esc(short(c))}</span></button>`).join('')}</div>`;
+  liveArc();
+}
+/* the running timer grows on the ring, from its start time to now */
+function liveArc(){
+  const svg=document.querySelector('#app .edonut .dial');if(!svg)return;
+  const t=running(),now=new Date();let a=svg.querySelector('.dlive');
+  if(!t||t.end||key(cur)!==key(now)){if(a)a.remove();return}
+  const st=new Date(t.t),s=key(st)===key(now)?st.getHours()*60+st.getMinutes():0,len=Math.max(6,nowMin()-s);
+  if(!a){a=document.createElementNS('http://www.w3.org/2000/svg','circle');Object.entries({class:'dlive',r:50,cx:60,cy:60,pathLength:1440,transform:'rotate(-90 60 60)'}).forEach(x=>a.setAttribute(...x));svg.appendChild(a)}
+  a.style.stroke=CATS[t.c];a.setAttribute('stroke-dasharray',`${len} ${1440-len}`);a.setAttribute('stroke-dashoffset',-s);
 }
 /* Stop: open Add entry already filled in; the note is optional. Kept until saved or discarded. */
 function openTimer(t){
@@ -48,9 +71,9 @@ bar.addEventListener('click',ev=>{
   if('tdrop' in b.dataset)return clearTimer();
   if(t&&'topen' in b.dataset)return openTimer(t);
   if(t&&'tstop' in b.dataset){t.end=Math.min(Math.max(Date.now(),t.t+60000),t.t+1439*60000);setRun(t);drawTimer();return openTimer(t)}
-  if(b.dataset.tgo){if(t){saveTimer(t);msg=''}setRun({c:b.dataset.tgo,t:Date.now()});cur=new Date();render();drawTimer()}
+  if(b.dataset.tgo){if(t&&!t.end&&t.c===b.dataset.tgo)return;if(t){saveTimer(t);msg=''}setRun({c:b.dataset.tgo,t:Date.now()});cur=new Date();render();drawTimer()}
 });
 new MutationObserver(()=>{bar.hidden=view!=='day'}).observe(document.getElementById('app'),{childList:true,subtree:true});
-setInterval(()=>{const t=running(),el=document.getElementById('tclock');if(t&&el)el.textContent=clock(Date.now()-t.t)},1000);
+setInterval(()=>{const t=running(),el=document.getElementById('tclock');if(t&&el)el.textContent=clock(Date.now()-t.t);if(gam())liveArc()},1000);
 addEventListener('storage',e=>{if(e.key===TK)drawTimer()});
 drawTimer();
