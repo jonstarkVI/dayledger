@@ -95,7 +95,7 @@ function fillSheet(){
   /* show the five most used categories (plus the selected one), the rest behind More */
   const n={};entries.forEach(e=>n[e.c]=(n[e.c]||0)+1);
   const top=CN.slice().sort((a,b)=>(n[b]||0)-(n[a]||0)).slice(0,5),chips=[...b.querySelectorAll('.chip[data-c]')];
-  chips.forEach(c=>{c.classList.toggle('xtra',!top.includes(c.dataset.c));if(typeof onColor==='function')c.style.color=onColor(SHOWN[c.dataset.c])});
+  chips.forEach(c=>{c.classList.toggle('xtra',!top.includes(c.dataset.c));});
   if(chips.length>5){
     const m=document.createElement('button');m.type='button';m.className='chip';m.textContent='More';
     m.onclick=()=>{b.classList.remove('few');m.remove()};
