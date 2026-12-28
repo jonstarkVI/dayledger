@@ -4,7 +4,7 @@ const NUMS={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:1
 /* everyday words that point to a category, used only if that category exists */
 const ALSO={study:'studying studied revision homework',sleep:'slept sleeping nap',exercise:'gym workout run running walk yoga exercising',meals:'lunch dinner breakfast eating ate meal',work:'working worked office',classes:'class lecture',commute:'commuting travel travelling bus train drive driving',leisure:'movie gaming relaxing',social:'friends party','social media':'instagram youtube reels whatsapp scrolling',chores:'cleaning laundry cooking'};
 /* now = minutes since midnight; formStart = the start time already in the form */
-function parseSpeech(said,categories,now,formStart){
+function parseSpeech(said,categories,now,formStart,learned){
   let text=said.toLowerCase().replace(/\b([ap])\.\s?m\.?/g,'$1m').replace(/[,;!?]|\.(?!\d)/g,' ')
     .replace(/\b(twenty|thirty|forty|fifty)[ -](one|two|three|four|five|six|seven|eight|nine)\b/g,(_,t,u)=>NUMS[t]+NUMS[u])
     .replace(new RegExp('(?<!\\bone on )\\b('+Object.keys(NUMS).join('|')+')\\b(?! on one\\b)','g'),w=>NUMS[w])
@@ -46,7 +46,7 @@ function parseSpeech(said,categories,now,formStart){
   const has=w=>(' '+rest+' ').includes(' '+w+' ');
   let cat=[...categories].sort((a,b)=>b.length-a.length).find(c=>has(c.toLowerCase()));
   if(cat)rest=(' '+rest+' ').replace(' '+cat.toLowerCase()+' ',' ').trim();
-  else cat=categories.find(c=>(ALSO[c.toLowerCase()]||'').split(' ').some(w=>w&&has(w)));
+  else cat=(learned&&learned(rest))||categories.find(c=>(ALSO[c.toLowerCase()]||'').split(' ').some(w=>w&&has(w)));
   if(cat)out.category=cat;
   const marked=/\bnotes? (.+)$/.exec(rest);
   const note=(marked?marked[1]:rest.replace(/^(?:(?:please|add|log|record|i|was|did|had|an?|entry|category|for|of)\b ?)+/,'').replace(/(?: (?:category|for|from|at|of|and))+$/,'')).trim();
@@ -54,6 +54,76 @@ function parseSpeech(said,categories,now,formStart){
   out.guessed=guessed;
   return out;
 }
+/* "yesterday", "day before yesterday", "on Monday", "last Friday" */
+function spokenDay(said,today){
+  const names=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+  const m=/\b(?:(day before yesterday)|(yesterday)|(today)|(?:(on|last) )?(sunday|monday|tuesday|wednesday|thursday|friday|saturday))\b/i.exec(said);
+  if(!m)return{day:null,text:said};
+  const d=pk(today);let back=m[1]?2:m[2]?1:0;
+  if(m[5]){back=(d.getDay()-names.indexOf(m[5].toLowerCase())+7)%7;if(!back&&/last/i.test(m[4]||''))back=7}
+  d.setDate(d.getDate()-back);
+  return{day:key(d),text:(said.slice(0,m.index)+said.slice(m.index+m[0].length)).replace(/\s+/g,' ').trim()};
+}
+/* "study 9 to 11 then gym 5 to 6" becomes two parts; a part with no time stays joined to its neighbour */
+function splitSpeech(text){
+  const timed=/\d|\b(noon|midnight|hour|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/i,out=[];let wait='';
+  text.split(/\b(?:and then|then|after that)\b|[,;]| and (?!a half|(?:\d+|fifteen|twenty|thirty|forty five|forty|fifty) ?min)/i).map(x=>x.trim()).filter(Boolean).forEach(p=>{
+    if(timed.test(p)){out.push((wait+p).trim());wait=''}else wait+=p+' and ';
+  });
+  if(wait){const w=wait.replace(/ and $/,'');if(out.length)out[out.length-1]+=' '+w;else out.push(w)}
+  return out;
+}
+/* learns words from your own notes: used twice or more, mostly under one category */
+function learnedCategory(text){
+  const skip=new Set('the a an and or of for to from at on in with my was did had i am pm'.split(' ')),seen={};
+  entries.forEach(e=>new Set((e.n||'').toLowerCase().match(/[\p{L}\p{M}\p{N}]{2,}/gu)||[]).forEach(w=>{if(skip.has(w)||/^\d+$/.test(w))return;const c=seen[w]||(seen[w]={});c[e.c]=(c[e.c]||0)+1}));
+  let best=null,score=1;
+  (text.match(/[\p{L}\p{M}\p{N}]{2,}/gu)||[]).forEach(w=>{const c=seen[w];if(!c)return;const all=Object.values(c).reduce((a,b)=>a+b,0);Object.keys(c).forEach(k=>{if(CN.includes(k)&&c[k]>score&&c[k]/all>=.7){best=k;score=c[k]}})});
+  return best;
+}
+/* several entries, or another day: show them first, save only on tap */
+let plan=[];
+function showPlan(){
+  const el=$('voice-status');if(!el)return;
+  if(!plan.length){el.textContent='';return}
+  el.innerHTML=plan.map((p,i)=>{const hit=forDay(p.d).find(x=>x.s<(p.e>p.s?p.e:1440)&&x.e>p.s);
+    return`<div class="vrow"><div><b>${esc(p.c)}</b><small>${fmt(pk(p.d),{weekday:'short',day:'numeric',month:'short'})} · ${fmtR(p.s,p.e)}${p.n?' · '+esc(p.n):''}${p.guessed?' · check AM/PM':''}${hit?' · overlaps '+esc(hit.c):''}</small></div><button type="button" data-vrm="${i}" aria-label="Remove">×</button></div>`}).join('')
+    +`<button type="button" class="btn pri" data-vadd>Add ${plan.length>1?plan.length+' entries':'entry'}</button>`;
+}
+function addPlan(){
+  if(!plan.length)return;
+  const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6),first=plan[0].d;
+  plan.forEach(p=>{const e=p.e||1440,next=pk(p.d);next.setDate(next.getDate()+1);
+    (e>p.s?[[p.d,p.s,e]]:[[p.d,p.s,1440],[key(next),0,e]]).forEach(([d,a,b])=>entries.push({id:id(),d,s:a,e:b,c:p.c,n:p.n}))});
+  plan=[];const ok=persist();if($('es'))closeSheet();cur=pk(first);view='day';msg=ok?'Saved.':'Couldn’t save to this device.';render();msg='';
+}
+/* returns true when it has handled the sentence itself */
+function planSpeech(said){
+  const n=new Date(),today=key(n),now=n.getHours()*60+n.getMinutes(),sd=spokenDay(said,today),parts=splitSpeech(sd.text),d=sd.day||key(cur);
+  if(parts.length<2&&d===key(cur))return false;
+  if(editId){voiceSay('Finish editing first, then add new entries by voice.');return true}
+  let from=tm($('fs').value);const list=[];
+  for(const part of parts){
+    const r=parseSpeech(part,CN,d<today?1440:now,from,learnedCategory);
+    if(r.error||r.start==null){voiceSay('Heard “'+said+'”. '+(r.error||'Please say a time for “'+part+'”.'));return true}
+    if(list.length&&r.guessed&&r.start<from&&r.start+720<(d<today?1440:now)){r.start+=720;r.end=(r.end+720)%1440}   /* "then" means later in the day */
+    list.push({d,s:r.start,e:r.end,c:r.category||defCat(),n:r.note||'',guessed:r.guessed});from=r.end;
+  }
+  plan=list;showPlan();return true;
+}
+document.addEventListener('click',e=>{
+  const rm=e.target.closest('[data-vrm]');if(rm){plan.splice(+rm.dataset.vrm,1);return showPlan()}
+  if(e.target.closest('[data-vadd]'))addPlan();
+});
+/* hold the + button to open the sheet already listening */
+(()=>{
+  const f=$('efab');if(!f)return;let timer=0,held=false,until=0;
+  const end=()=>{clearTimeout(timer);if(held){held=false;until=Date.now()+600}};
+  f.addEventListener('pointerdown',()=>{held=false;timer=setTimeout(()=>{held=true;editId=null;msg='';openSheet();try{navigator.vibrate&&navigator.vibrate(20)}catch(_){}startVoice()},500)});
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>f.addEventListener(t,end));
+  f.addEventListener('contextmenu',e=>e.preventDefault());
+  document.addEventListener('click',e=>{if(held||Date.now()<until){until=0;e.stopPropagation();e.preventDefault()}},true);
+})();
 let listening=null;
 const voiceSay=t=>{const el=$('voice-status');if(el)el.textContent=t};
 function startVoice(){
@@ -66,7 +136,8 @@ function startVoice(){
     if(!$('fs'))return;
     const all=[...e.results],said=all.map(x=>x[0].transcript).join('').trim();
     if(!all[all.length-1].isFinal)return voiceSay('“'+said+'…”');   /* words appear as you speak */
-    const n=new Date(),d=parseSpeech(said,CN,n.getHours()*60+n.getMinutes(),tm($('fs').value));
+    plan=[];if(planSpeech(said))return;
+    const n=new Date(),d=parseSpeech(spokenDay(said,key(n)).text,CN,n.getHours()*60+n.getMinutes(),tm($('fs').value),learnedCategory);
     if(d.error)return voiceSay('Heard “'+said+'”. '+d.error);
     const filled=[];
     if(d.start!=null){$('fs').value=hm(d.start);$('fe').value=hm(d.end);paintTimes();filled.push(fmtT(d.start)+' – '+fmtT(d.end));bump('ts');bump('te')}
