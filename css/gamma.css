@@ -223,3 +223,10 @@ body[data-sky=night]{--sky:rgba(95,105,255,.38)}body[data-sky=dawn]{--sky:rgba(2
 #ewel .btn{width:100%;min-height:48px}
 @keyframes ewin{from{opacity:0;stroke-width:2}}
 @media (prefers-reduced-motion:reduce){#ewel circle{animation:none}}
+/* category tiles: percentage in the bottom right corner */
+:root[data-pal="gamma"] #app .edonut .donut .leg .lg[data-cat]{position:relative}
+:root[data-pal="gamma"] #app .edonut .donut .leg .lg .lp{display:block;position:absolute;right:10px;bottom:8px;min-width:0;font-size:12px;font-weight:700;color:var(--mut)}
+@media (max-width:359px){
+:root[data-pal="gamma"] #app .edonut .donut .leg .lg .lt{font-size:13px}
+:root[data-pal="gamma"] #app .edonut .donut .leg .lg .lp{right:6px;font-size:10px}
+}
