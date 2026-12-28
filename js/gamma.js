@@ -84,6 +84,7 @@ function gamViewName(){
   gView=gam()?view:'';
 }
 function gamAfterRender(){
+  gamExtras();
   gamViewName();
   todayBtn.hidden=!(gam()&&view==='day'&&key(cur)!==key(new Date()));
   if(gam())gamLegend();
@@ -180,15 +181,15 @@ function swipeEnd(e){
   if(sh&&ok&&dy>90&&dy>Math.abs(dx)*1.4)closeSheet();
 }
 document.addEventListener('pointerup',swipeEnd);document.addEventListener('pointercancel',swipeEnd);
-document.addEventListener('click',e=>{if(e.timeStamp-swiped<250&&e.target.closest&&e.target.closest('.esw,.ewk')){e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('click',e=>{if(e.timeStamp-swiped<250&&e.target.closest&&e.target.closest('.esw,.ewk,.dial')){e.stopPropagation();e.preventDefault()}},true);
 
 /* Week and Month polish (Gamma only) */
 function gamPolish(){
   if(!gam())return;
   document.querySelectorAll('#app .stats>div').forEach(d=>d.classList.toggle('wide',d.querySelector('span').textContent==='social media'));
   if(view==='month')document.querySelectorAll('#app [role=button][data-go]:not(.lg)').forEach(c=>{
-    const m=sum(totals([c.dataset.go])),lv=m?Math.min(4,1+Math.floor(m/360)):0;   /* steps at 6h, 12h, 18h */
-    c.classList.add('gday','h'+lv);c.classList.toggle('now',c.dataset.go===key(new Date()));
+    
+    c.classList.add('gday');gamTile(c);c.classList.toggle('now',c.dataset.go===key(new Date()));
   });
   document.querySelectorAll('#app .card .tbl').forEach(t=>{
     const f=()=>t.classList.toggle('more',t.scrollWidth-t.clientWidth-t.scrollLeft>4);t.onscroll=f;requestAnimationFrame(f);
@@ -202,3 +203,63 @@ function gamUnits(){
     if(!el.querySelector('small')&&/^[\dhm ]+$/.test(el.textContent))el.innerHTML=el.textContent.replace(/(\d)([hm])/g,'$1<small class="u">$2</small>');
   });
 }
+
+
+/* ---------- living sky, welcome, draw your day, mosaic, liquid dial ---------- */
+function gamSky(){const h=new Date().getHours();document.body.dataset.sky=h<5||h>=20?'night':h<8?'dawn':h<17?'day':'dusk'}
+setInterval(gamSky,300000);
+function gamTile(c){
+  const t=totals([c.dataset.go]),m=sum(t);let at=0;
+  if(!m){c.style.background='rgba(255,255,255,.05)';return}
+  const stops=CN.filter(n=>t[n]).sort((a,b)=>t[b]-t[a]).map(n=>{const from=at;at+=t[n]/m*100;return`${CATS[n]} ${from.toFixed(1)}% ${at.toFixed(1)}%`});
+  c.style.background=`linear-gradient(160deg,${stops.join(',')})`;c.classList.add('tile');
+}
+function gamExtras(){
+  if(!gam())return;
+  gamSky();
+  if(view==='day'&&!gCalm())document.querySelectorAll('.dial .dseg').forEach((el,i)=>{
+    if(!freshDay&&el.dataset.edit!==justAdded)return;
+    el.animate([{strokeDasharray:'0 1440'},{strokeDasharray:el.getAttribute('stroke-dasharray')}],{duration:750,delay:freshDay?i*70:0,easing:'cubic-bezier(.3,1.2,.4,1)',fill:'backwards'});
+  });
+  gamWelcome();
+}
+function gamWelcome(){
+  let seen=true;try{seen=!!localStorage.getItem('dl_welcomed')}catch(e){}
+  if(seen||entries.length||$('ewel'))return;
+  const day=[['Sleep',0,420],['Meals',450,500],['Commute',510,560],['Work',570,780],['Meals',790,840],['Study',870,1040],['Exercise',1080,1150],['Leisure',1200,1340]];
+  const d=document.createElement('dialog');d.id='ewel';
+  d.innerHTML=`<h2>See where your day goes</h2><svg class="dial" viewBox="0 0 120 120" aria-hidden="true">${day.map((x,i)=>`<circle r="50" cx="60" cy="60" pathLength="1440" transform="rotate(-90 60 60)" stroke="${PAL.gamma[x[0]]}" stroke-dasharray="${x[2]-x[1]} ${1440-x[2]+x[1]}" stroke-dashoffset="${-x[1]}" style="animation-delay:${i*160}ms"/>`).join('')}</svg><p>This is a sample day. Yours starts empty: drag around the dial or tap + to add time.</p><button type="button" class="btn pri" autofocus>Start my day</button>`;
+  d.querySelector('button').onclick=()=>d.close();
+  d.addEventListener('close',()=>{try{localStorage.setItem('dl_welcomed','1')}catch(e){}d.remove()});
+  document.body.appendChild(d);d.showModal();
+}
+
+/* drag around the ring to mark a block of time, snapped to 5 minutes */
+let drawing=null;
+function dialPos(svg,e){
+  const r=svg.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+  return{rad:Math.hypot(x,y)/r.width*120,min:(Math.atan2(x,-y)/(2*Math.PI)*1440+1440)%1440};
+}
+const drawRange=d=>{const span=Math.round(Math.abs(d.sum)/5)*5,s=(Math.round((d.sum<0?d.start+d.sum:d.start)/5)*5+1440)%1440;return{s,e:s+span,span}};
+document.addEventListener('pointerdown',e=>{
+  const svg=gam()&&e.isPrimary&&e.button<=0&&e.target.closest&&e.target.closest('#app .dial');if(!svg)return;
+  const p=dialPos(svg,e);if(p.rad<41||p.rad>60)return;
+  drawing={svg,id:e.pointerId,start:p.min,last:p.min,sum:0,on:false,arc:null};
+});
+document.addEventListener('pointermove',e=>{
+  const d=drawing;if(!d||e.pointerId!==d.id)return;
+  const m=dialPos(d.svg,e).min;d.sum=Math.max(-1435,Math.min(1435,d.sum+((m-d.last+2160)%1440-720)));d.last=m;
+  if(!d.on&&Math.abs(d.sum)<15)return;
+  d.on=true;
+  if(!d.arc){d.arc=document.createElementNS('http://www.w3.org/2000/svg','circle');Object.entries({class:'ddraw',r:50,cx:60,cy:60,pathLength:1440,transform:'rotate(-90 60 60)'}).forEach(a=>d.arc.setAttribute(...a));d.svg.appendChild(d.arc)}
+  const g=drawRange(d);d.arc.setAttribute('stroke-dasharray',`${g.span} ${1440-g.span}`);d.arc.setAttribute('stroke-dashoffset',-g.s);
+  clearTimeout(gViewT);vname.textContent=fmtR(g.s,g.e%1440);vname.classList.add('show');
+});
+function drawEnd(e){
+  const d=drawing;if(!d||e.pointerId!==d.id)return;drawing=null;
+  if(!d.on)return;
+  d.arc.remove();vname.classList.remove('show');swiped=e.timeStamp;
+  const g=drawRange(d);if(e.type==='pointerup'&&g.span){editId=null;msg='';openSheet({s:g.s,e:g.e})}
+}
+document.addEventListener('pointerup',drawEnd);document.addEventListener('pointercancel',drawEnd);
+document.addEventListener('touchmove',e=>{if(drawing)e.preventDefault()},{passive:false});

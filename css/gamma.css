@@ -206,3 +206,20 @@
 #evname{display:none}
 :root[data-pal="gamma"] #evname{display:block;position:fixed;z-index:41;left:50%;bottom:calc(46px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:6px 16px;border-radius:999px;background:var(--ink);color:#101312;font:800 13px var(--font);pointer-events:none;opacity:0;transition:opacity .2s}
 :root[data-pal="gamma"] #evname.show{opacity:1}
+
+/* living sky behind the dial */
+:root[data-pal="gamma"] .edonut .ringw{position:relative;isolation:isolate}
+:root[data-pal="gamma"] .edonut .ringw::before{content:"";position:absolute;inset:-9%;z-index:-1;border-radius:50%;pointer-events:none;background:radial-gradient(circle,var(--sky) 0,transparent 68%)}
+body[data-sky=night]{--sky:rgba(95,105,255,.38)}body[data-sky=dawn]{--sky:rgba(255,150,130,.4)}body[data-sky=day]{--sky:rgba(110,190,255,.32)}body[data-sky=dusk]{--sky:rgba(225,110,170,.4)}
+:root[data-pal="gamma"] .dial .ddraw{stroke:var(--acc);stroke-width:16;pointer-events:none}
+/* month mosaic */
+:root[data-pal="gamma"] #app .gday.tile{color:#10130c!important;font-weight:800;text-shadow:0 0 4px rgba(255,255,255,.7);border-color:transparent!important}
+/* welcome preview */
+#ewel{width:min(88vw,340px);padding:24px;border:0;border-radius:28px;background:#1B201E;color:var(--ink);text-align:center}
+#ewel::backdrop{background:rgba(5,7,6,.86)}
+#ewel h2{margin:0 0 14px;font-size:22px}#ewel p{color:var(--mut);font-size:14px}
+#ewel svg{display:block;width:200px;margin:0 auto}
+#ewel circle{fill:none;stroke-width:13;animation:ewin .6s ease-out both}
+#ewel .btn{width:100%;min-height:48px}
+@keyframes ewin{from{opacity:0;stroke-width:2}}
+@media (prefers-reduced-motion:reduce){#ewel circle{animation:none}}

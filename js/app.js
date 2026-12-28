@@ -175,7 +175,7 @@ document.addEventListener('wheel',e=>{
 },{passive:false});
 document.addEventListener('wchange',e=>{const w=e.target.closest('.wheel').dataset.w;setTimeVal(w,wheelRead(w),true)});
 let tx=0,ty=0,tt=0,tok=false;
-document.addEventListener('touchstart',e=>{const p=e.touches[0];tx=p.clientX;ty=p.clientY;tt=Date.now();tok=e.touches.length===1&&!e.target.closest('.tbl,.esw,.ewk,input,.sheet,.scrim,.fsov,.wheel,.clk')&&tx>24&&tx<innerWidth-24},{passive:true});
+document.addEventListener('touchstart',e=>{const p=e.touches[0];tx=p.clientX;ty=p.clientY;tt=Date.now();tok=e.touches.length===1&&!e.target.closest('.tbl,.esw,.ewk,input,.sheet,.scrim,.fsov,.wheel,.clk,.dial circle')&&tx>24&&tx<innerWidth-24},{passive:true});
 document.addEventListener('touchend',e=>{
   if(!tok)return;tok=false;const p=e.changedTouches[0],dx=p.clientX-tx,dy=p.clientY-ty;
   if(Date.now()-tt>700||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6)return;
