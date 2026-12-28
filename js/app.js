@@ -24,9 +24,9 @@ function move(n){
 }
 document.addEventListener('click',ev=>{
   const t=ev.target;
-  if(t.id==='save')return celebrateSave(t);
+  if(t.id==='save')return $('es')?gamSave():celebrateSave(t);
   const ac=t.closest('[data-acct]');if(ac)return acctAction(ac.dataset.acct);
-  if(t.id==='cancel'){editId=null;msg='';return render()}
+  if(t.id==='cancel'){if($('es'))closeSheet();editId=null;msg='';return render()}
   const del=t.closest('[data-del]');
   if(del){
     const id=del.dataset.del,row=del.closest('.row');if(row&&row.classList.contains('out'))return;
@@ -35,10 +35,10 @@ document.addEventListener('click',ev=>{
     return;
   }
   const ed=t.closest('[data-edit]');
-  if(ed){editId=ed.dataset.edit;msg='';render();return window.scrollTo({top:0,behavior:'smooth'})}
+  if(ed){editId=ed.dataset.edit;msg='';if(gam())return openSheet();render();return window.scrollTo({top:0,behavior:'smooth'})}
   const cdx=t.closest('[data-cdx]');if(cdx)return closeCat();
   const ce=t.closest('[data-cedit]');
-  if(ce){const e=entries.find(x=>x.id===ce.dataset.cedit);if(!e)return closeCat();closeCat();cur=pk(e.d);view='day';editId=e.id;msg='';render();return window.scrollTo({top:0,behavior:'smooth'})}
+  if(ce){const e=entries.find(x=>x.id===ce.dataset.cedit);if(!e)return closeCat();closeCat();cur=pk(e.d);view='day';editId=e.id;msg='';render();if(gam())return openSheet();return window.scrollTo({top:0,behavior:'smooth'})}
   const lgc=t.closest('[data-cat]');if(lgc)return openCat(lgc.dataset.cat);
   const go=t.closest('[data-go]');
   if(go){closeFs();closeCat();cur=pk(go.dataset.go);view='day';return render()}
@@ -71,7 +71,7 @@ document.addEventListener('click',ev=>{
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('today').onclick=()=>{cur=new Date();cur.setHours(12,0,0,0);editId=null;msg='';render()};
 let tmode=(()=>{let v=null;try{v=localStorage.getItem('dl_tmode')}catch(e){}return/^(clock|wheel)$/.test(v)?v:'wheel'})(),xscope='day';
-const THEMES=[['dark','Dark','linear-gradient(135deg,#3a3a42,#0a0a0c)'],['aurora','Aurora','linear-gradient(135deg,#3B1E8A,#4FF0B4)'],['desert','Desert','linear-gradient(135deg,#F4D6A0,#B5674D)'],['beta','Beta','#000']];
+const THEMES=[['gamma','Gamma','linear-gradient(135deg,#8FA2FF,#232542)'],['aurora','Aurora','linear-gradient(135deg,#3B1E8A,#4FF0B4)'],['beta','Beta','#000']];
 const ICO={dl:'<svg class="si" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>',ul:'<svg class="si" viewBox="0 0 24 24"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 19h14"/></svg>'};
 function scopeLabel(sc){
   const ks=days(sc),a=pk(ks[0]),b=pk(ks[ks.length-1]);
@@ -107,14 +107,16 @@ function renderSettings(){
   sb.scrollTop=top;
 }
 function setPal(p){
-  curPal=PAL[p]?p:'dark';
+  curPal=PAL[p]?p:'gamma';
+  if($('es'))closeSheet();
   document.documentElement.dataset.pal=curPal;
-  const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content={dark:'#0A0A0C',aurora:'#0B1033',desert:'#FFF5E1',beta:'#09090B'}[curPal];
+  const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content={gamma:'#232542',aurora:'#0B1033',beta:'#09090B'}[curPal];
   try{localStorage.setItem('dl_pal',curPal)}catch(e){}
   rebuildCats();
   document.querySelectorAll('.th').forEach(b=>b.classList.toggle('on',b.dataset.th===curPal));
+  if($('app').children.length)render();
 }
-loadCats();setPal((()=>{let p=null;try{p=localStorage.getItem('dl_pal')}catch(e){}return PAL[p]?p:'dark'})());
+loadCats();setPal((()=>{let p=null;try{p=localStorage.getItem('dl_pal')}catch(e){}return PAL[p]?p:'gamma'})());
 const backupJSON=()=>JSON.stringify({app:'dayledger',v:2,saved:new Date().toISOString(),entries,phone,cats});
 const backupName=()=>`dayledger_backup_${key(new Date())}.json`;
 const shareable=data=>{try{const f=new File([data],backupName(),{type:'application/json'});return navigator.canShare&&navigator.canShare({files:[f]})?f:null}catch(e){return null}};
@@ -136,7 +138,7 @@ document.addEventListener('change',async ev=>{
   if(ev.target.id!=='rf')return;const f=ev.target.files[0];if(!f)return;
   try{
     const j=JSON.parse(await f.text());if(!j||!Array.isArray(j.entries))throw 0;
-    (Array.isArray(j.cats)?j.cats:[]).forEach(x=>{if(!x||typeof x.n!=='string')return;const n=cleanName(x.n);if(!n||cats.some(c=>c.n.toLowerCase()===n.toLowerCase()))return;const o={n};if(typeof x.c==='string'&&/^#[0-9a-f]{6}$/i.test(x.c))o.c=x.c;else if(!PAL.dark[n])o.c='#8E8E93';cats.splice(cats.findIndex(c=>c.n==='Other'),0,o)});
+    (Array.isArray(j.cats)?j.cats:[]).forEach(x=>{if(!x||typeof x.n!=='string')return;const n=cleanName(x.n);if(!n||cats.some(c=>c.n.toLowerCase()===n.toLowerCase()))return;const o={n};if(typeof x.c==='string'&&/^#[0-9a-f]{6}$/i.test(x.c))o.c=x.c;else if(!PAL.beta[n])o.c='#8E8E93';cats.splice(cats.findIndex(c=>c.n==='Other'),0,o)});
     saveCats();rebuildCats();
     const have=new Set(entries.map(e=>e.id));   /* also blocks repeats inside one file */let n=0;
     j.entries.forEach(e=>{if(e&&typeof e.id==='string'&&/^[\w-]{1,64}$/.test(e.id)&&!have.has(e.id)&&Number.isFinite(e.s)&&Number.isFinite(e.e)&&e.s>=0&&e.e<=1440&&e.e>e.s&&/^\d{4}-\d\d-\d\d$/.test(e.d)){entries.push({id:e.id,d:e.d,s:e.s,e:e.e,c:CN.find(x=>x.toLowerCase()===cleanName(e.c).toLowerCase())||'Other',n:String(e.n||'').slice(0,120)});have.add(e.id);n++}});
@@ -173,7 +175,7 @@ document.addEventListener('wheel',e=>{
 },{passive:false});
 document.addEventListener('wchange',e=>{const w=e.target.closest('.wheel').dataset.w;setTimeVal(w,wheelRead(w),true)});
 let tx=0,ty=0,tt=0,tok=false;
-document.addEventListener('touchstart',e=>{const p=e.touches[0];tx=p.clientX;ty=p.clientY;tt=Date.now();tok=e.touches.length===1&&!e.target.closest('.tbl,input,.sheet,.scrim,.fsov,.wheel,.clk')&&tx>24&&tx<innerWidth-24},{passive:true});
+document.addEventListener('touchstart',e=>{const p=e.touches[0];tx=p.clientX;ty=p.clientY;tt=Date.now();tok=e.touches.length===1&&!e.target.closest('.tbl,.esw,.ewk,input,.sheet,.scrim,.fsov,.wheel,.clk')&&tx>24&&tx<innerWidth-24},{passive:true});
 document.addEventListener('touchend',e=>{
   if(!tok)return;tok=false;const p=e.changedTouches[0],dx=p.clientX-tx,dy=p.clientY-ty;
   if(Date.now()-tt>700||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6)return;
@@ -189,12 +191,12 @@ document.addEventListener('visibilitychange',()=>{
 });
 /* ---------- overlays: Android Back and Escape close the top one ---------- */
 function closeTop(){
-  if($('tp'))cancelTime();else if($('cds'))closeCat();else if($('cs')){closeCats();render()}else if($('st'))closeSettings();else if($('fso'))closeFs();
+  if($('tp'))cancelTime();else if($('cds'))closeCat();else if($('cs')){closeCats();render()}else if($('es'))closeSheet();else if($('st'))closeSettings();else if($('fso'))closeFs();
 }
 let pushed=false,skipPop=0,stack=[];
 /* keep keyboard and screen reader focus inside the top panel, then give it back */
 function syncFocus(){
-  const open=[...document.body.children].filter(x=>['st','cs','cds','fso','tp'].includes(x.id)),top=open[open.length-1];
+  const open=[...document.body.children].filter(x=>['es','st','cs','cds','fso','tp'].includes(x.id)),top=open[open.length-1];
   [...document.body.children].forEach(x=>{if(x.tagName!=='SCRIPT'&&x.id!=='toast')x.inert=!!top&&x!==top});
   const closed=stack.filter(s=>!open.includes(s.el));stack=stack.filter(s=>open.includes(s.el));
   if(top&&!stack.some(s=>s.el===top)){
@@ -207,7 +209,7 @@ function syncFocus(){
 }
 const syncBack=()=>{
   syncFocus();
-  const open=['tp','cds','cs','st','fso'].some(id=>$(id));
+  const open=['tp','cds','cs','es','st','fso'].some(id=>$(id));
   if(open&&!pushed){pushed=true;history.pushState({overlay:1},'')}
   else if(!open&&pushed){pushed=false;skipPop++;history.back()}
 };

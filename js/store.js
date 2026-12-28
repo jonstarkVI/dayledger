@@ -1,18 +1,17 @@
 const PAL={
-dark:{Work:'#0A84FF',Classes:'#FFD60A',Study:'#BF5AF2',Exercise:'#30D158',Meals:'#FF9F0A',Sleep:'#5E5CE6',Commute:'#66D4CF',Leisure:'#F472B6',Social:'#C79A6B',"Social Media":'#FF453A',Chores:'#A3E635',Other:'#8E8E93'},
+beta:{Work:'#0A84FF',Classes:'#FFD60A',Study:'#BF5AF2',Exercise:'#30D158',Meals:'#FF9F0A',Sleep:'#5E5CE6',Commute:'#66D4CF',Leisure:'#F472B6',Social:'#C79A6B',"Social Media":'#FF453A',Chores:'#A3E635',Other:'#8E8E93'},
 aurora:{Work:'#5AA9FF',Classes:'#4FF0B4',Study:'#A78BFA',Exercise:'#7CFF6B',Meals:'#FFC15A',Sleep:'#6B7AA8',Commute:'#3CC7E8',Leisure:'#FF7ED1',Social:'#FF9A5C',"Social Media":'#FF4D6D',Chores:'#2DD4BF',Other:'#9AA7C0'},
-desert:{Work:'#4F6D7A',Classes:'#7A8F4E',Study:'#D49A4A',Exercise:'#5E8C61',Meals:'#E8B86D',Sleep:'#6E5A4E',Commute:'#A88B6B',Leisure:'#C06C84',Social:'#D9822B',"Social Media":'#B3261E',Chores:'#8C7A3F',Other:'#A8957F'}};
-PAL.beta=PAL.dark;
+gamma:{Work:'#6EA8FF',Classes:'#F2CF66',Study:'#B794F6',Exercise:'#6FD59A',Meals:'#FFA266',Sleep:'#8C8FF0',Commute:'#6AD3D8',Leisure:'#F58FC2',Social:'#D3AC85',"Social Media":'#FF7D7D',Chores:'#B5D56A',Other:'#A6A9C4'}};
 const CATS={};
 let CN=[];
-let cats=[],pendDel=null,selNew=null,curPal='dark',newColor='#0A84FF';
+let cats=[],pendDel=null,selNew=null,curPal='gamma',newColor='#0A84FF';
 const SW=['#FF453A','#FF9F0A','#FFD60A','#30D158','#66D4CF','#0A84FF','#5E5CE6','#BF5AF2','#F472B6','#A3E635','#C79A6B','#8E8E93'];
 const cleanName=v=>String(v).replace(/[<>&"'`]/g,'').trim().slice(0,24);
 function loadCats(){
   try{const l=JSON.parse(localStorage.getItem('dl_cats'));if(Array.isArray(l)){const seen=new Set();
     cats=l.filter(x=>x&&typeof x.n==='string').map(x=>({n:cleanName(x.n),c:x.c})).filter(x=>x.n&&!seen.has(x.n.toLowerCase())&&seen.add(x.n.toLowerCase()));
     cats.forEach(x=>{if(!hexOk(x.c))delete x.c})}}catch(e){}
-  if(!cats.length)cats=Object.keys(PAL.dark).map(n=>({n}));
+  if(!cats.length)cats=Object.keys(PAL.beta).map(n=>({n}));
   if(!cats.some(x=>x.n==='Other'))cats.push({n:'Other'});
 }
 function saveCats(){let ok=true;try{if(typeof track==='function'){track();saveSyncState()}localStorage.setItem('dl_cats',JSON.stringify(cats))}catch(e){ok=false}flagStorage(ok);return ok}
@@ -24,7 +23,7 @@ function rebuildCats(){
   paintCats();
 }
 function paintCats(){
-  const r=document.documentElement.style,pal=PAL[curPal]||PAL.dark;
+  const r=document.documentElement.style,pal=PAL[curPal]||PAL.gamma;
   cats.forEach(x=>r.setProperty('--'+KID[x.n],hexOk(x.c)?x.c:(pal[x.n]||'#8E8E93')));
 }
 const defCat=()=>selNew&&CN.includes(selNew)?selNew:(CN.includes('Work')?'Work':CN[0]);

@@ -35,6 +35,7 @@ function dayTiles(t,k){
   return`<div class="tiles">${it.map(x=>`<div class="tile"><b>${esc(x[1])}</b><span>${x[0]}</span></div>`).join('')}</div>`;
 }
 function dayView(k){
+  if(gam())return gamDay(k);
   const list=forDay(k),t=totals([k]),isT=k===key(new Date()),n=new Date(),nowM=n.getHours()*60+n.getMinutes();
   const strip=list.map(e=>`<i title="${e.c}" style="left:${e.s/14.4}%;width:${(e.e-e.s)/14.4}%;background:${CATS[e.c]}"></i>`).join('')+(isT?`<u class="now" style="left:${nowM/14.4}%"></u>`:'');
   const rows=list.length?list.map(e=>`<div class="row${e.id===justAdded?' new':''}" data-edit="${e.id}"><div class="dot" style="background:${CATS[e.c]}"></div><div class="m"><b>${e.c}</b><small>${fmtR(e.s,e.e)}${e.n?' · '+esc(e.n):''}</small></div><div class="d">${dur(e.e-e.s)}</div><button class="x" data-del="${e.id}" aria-label="Delete">×</button></div>`).join(''):'<div class="empty">No entries yet. Add your first block above.</div>';
@@ -103,7 +104,7 @@ function render(){
   }else host.innerHTML=html;
   $('today').classList.toggle('ontoday',ks.includes(key(new Date())));
   lastView=['day','week','month'].indexOf(view);
-  initForm();restoreDraft(draft);listScroll();justAdded=null;setSync();
+  initForm();restoreDraft(draft);listScroll();gamAfterRender();justAdded=null;setSync();
 }
 
 function restoreDraft(d){

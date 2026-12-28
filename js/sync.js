@@ -399,7 +399,7 @@ async function finishSignIn(u,wipe){
 }
 function wipeLocal(){
   entries=[];phone={};tomb={};cu=0;
-  cats=Object.keys(PAL.dark).map(n=>({n}));selNew=null;
+  cats=Object.keys(PAL.beta).map(n=>({n}));selNew=null;
   ['dl_lastbackup'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
   rebuildCats();snapSync();persist();saveCats();render();
 }

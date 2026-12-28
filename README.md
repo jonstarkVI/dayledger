@@ -35,5 +35,6 @@ Uninstalling the app or clearing its data erases it.
 - `js/entries.js`: saving entries, CSV export
 - `js/sync.js`: Google sign-in and Drive sync
 - `js/voice.js`: voice entry
+- `js/gamma.js`, `css/gamma.css`: the Gamma theme (its Day screen, entry sheet and swipes)
 - `js/app.js`: taps, settings, backup, startup (scripts load in the order listed in index.html)
 - `sw.js`: offline cache (bump the version on every release)
