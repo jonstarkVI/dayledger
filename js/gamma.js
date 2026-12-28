@@ -66,7 +66,7 @@ let gMore=false;
 const todayBtn=document.createElement('button');todayBtn.id='etoday';todayBtn.type='button';todayBtn.textContent='Today';document.body.appendChild(todayBtn);
 todayBtn.onclick=()=>{cur=new Date();render()};
 function gamLegend(){
-  const leg=document.querySelector('.edonut .leg');if(!leg)return;
+  const leg=document.querySelector('#app .donut .leg');if(!leg)return;
   const rows=leg.querySelectorAll('.lg');let b=leg.querySelector('.emore');
   if(rows.length<=6){if(b)b.remove();return}
   if(!b){b=document.createElement('button');b.type='button';b.className='emore';b.onclick=()=>{gMore=!gMore;gamLegend()};leg.appendChild(b)}
@@ -75,7 +75,7 @@ function gamLegend(){
 }
 function gamAfterRender(){
   todayBtn.hidden=!(gam()&&view==='day'&&key(cur)!==key(new Date()));
-  if(gam()&&view==='day')gamLegend();
+  if(gam())gamLegend();
   document.body.classList.toggle('eday',gam()&&view==='day');
   if(gam()&&view==='day'){
     const t=totals([key(cur)]),tot=sum(t),cs=CN.filter(c=>t[c]).sort((a,b)=>t[b]-t[a]);
@@ -95,7 +95,7 @@ function fillSheet(){
   /* show the five most used categories (plus the selected one), the rest behind More */
   const n={};entries.forEach(e=>n[e.c]=(n[e.c]||0)+1);
   const top=CN.slice().sort((a,b)=>(n[b]||0)-(n[a]||0)).slice(0,5),chips=[...b.querySelectorAll('.chip[data-c]')];
-  chips.forEach(c=>c.classList.toggle('xtra',!top.includes(c.dataset.c)));
+  chips.forEach(c=>{c.classList.toggle('xtra',!top.includes(c.dataset.c));if(typeof onColor==='function')c.style.color=onColor(SHOWN[c.dataset.c])});
   if(chips.length>5){
     const m=document.createElement('button');m.type='button';m.className='chip';m.textContent='More';
     m.onclick=()=>{b.classList.remove('few');m.remove()};

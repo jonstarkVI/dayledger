@@ -172,8 +172,23 @@
 :root[data-pal="gamma"] .edonut .emore{grid-column:1/-1;text-align:center}
 
 /* category cards: three in a row, duration under the name */
-:root[data-pal="gamma"] .edonut .leg{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-:root[data-pal="gamma"] .edonut .leg .lg[data-cat]{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;column-gap:6px;row-gap:2px;min-height:52px;padding:6px 8px;border-radius:14px}
-:root[data-pal="gamma"] .edonut .leg .lg[hidden]{display:none}
-:root[data-pal="gamma"] .edonut .leg .ln{margin:0;font-size:12px;color:var(--mut)}
-:root[data-pal="gamma"] .edonut .leg .lt{grid-column:1/-1;margin:0;font-size:16px;font-weight:800}
+:root[data-pal="gamma"] #app .donut .leg{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+:root[data-pal="gamma"] #app .donut .leg .lg[data-cat]{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;column-gap:6px;row-gap:2px;min-height:52px;padding:6px 8px;border-radius:14px}
+:root[data-pal="gamma"] #app .donut .leg .lg[hidden]{display:none}
+:root[data-pal="gamma"] #app .donut .leg .ln{margin:0;font-size:12px;color:var(--mut)}
+:root[data-pal="gamma"] #app .donut .leg .lt{grid-column:1/-1;margin:0;font-size:16px;font-weight:800}
+/* same cards under the Week and Month charts */
+:root[data-pal="gamma"] #app .card:not(.edonut) .donut .leg{display:grid;width:100%}
+:root[data-pal="gamma"] #app .card:not(.edonut) .donut .leg .lg[data-cat]{margin:0;border:0;background:var(--field)}
+:root[data-pal="gamma"] #app .donut .leg .lg[hidden]{display:none}
+:root[data-pal="gamma"] #app .donut .leg .lg::after,:root[data-pal="gamma"] #app .donut .leg .lp,:root[data-pal="gamma"] #app .lghint{display:none}
+:root[data-pal="gamma"] #app .donut .leg i{flex:none}
+:root[data-pal="gamma"] #app .donut .leg .ln{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+:root[data-pal="gamma"] #app .donut .emore{grid-column:1/-1;min-height:36px;border:0;background:none;color:var(--acc);font:700 13px var(--font);cursor:pointer}
+
+/* add-entry sheet: colour-filled category cards, three per row */
+:root[data-pal="gamma"] #esb .chips:has(.chip[data-c]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible}
+:root[data-pal="gamma"] #esb .chips:has(.chip[data-c]) .chip{justify-content:center;min-width:0;min-height:44px;padding:4px 6px;border-radius:12px;white-space:normal;text-align:center;line-height:1.2;overflow-wrap:anywhere}
+:root[data-pal="gamma"] #esb .chip[data-c]{background:var(--cc);border-color:transparent;font-weight:700}
+:root[data-pal="gamma"] #esb .chip[data-c].on{outline:3px solid var(--ink);outline-offset:-3px}
+:root[data-pal="gamma"] #esb .chip[data-c] i{display:none}
