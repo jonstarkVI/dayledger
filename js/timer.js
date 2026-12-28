@@ -9,8 +9,8 @@ function topCats(){
 const clock=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 function drawTimer(){
   const t=running();bar.hidden=view!=='day';
-  const top=t&&t.end?`<div class="trun"><div><b>${esc(t.c)}</b><small>Not saved yet</small></div><button type="button" data-tdrop aria-label="Discard">×</button><button type="button" data-topen>Add note</button></div>`
-    :t?`<div class="trun"><div><b>${esc(t.c)}</b><span id="tclock">${clock(Date.now()-t.t)}</span></div><button type="button" data-tdrop aria-label="Discard timer">×</button><button type="button" data-tstop>Stop</button></div>`
+  const top=t&&t.end?`<div class="trun" style="--cc:${CATS[t.c]}"><div><b>${esc(t.c)}</b><small>Not saved yet</small></div><button type="button" data-tdrop aria-label="Discard">×</button><button type="button" data-topen>Add note</button></div>`
+    :t?`<div class="trun" style="--cc:${CATS[t.c]}"><div><b>${esc(t.c)}</b><span id="tclock">${clock(Date.now()-t.t)}</span></div><button type="button" data-tdrop aria-label="Discard timer">×</button><button type="button" data-tstop>Stop</button></div>`
     :'<p class="msg">What are you doing right now?</p>';
   bar.innerHTML=top+`<div class="tpick">${topCats().filter(c=>!t||c!==t.c).map(c=>`<button type="button" data-tgo="${esc(c)}" style="--cc:${CATS[c]}">${esc(c)}</button>`).join('')}</div>`;
 }

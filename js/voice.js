@@ -1,8 +1,8 @@
 /* Voice entry: fills the Add entry form. Nothing is saved until you tap Add entry. */
 const SPEECH=window.SpeechRecognition||window.webkitSpeechRecognition;
-const NUMS={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20,thirty:30,'forty five':45,forty:40,fifty:50,ninety:90};
+const NUMS={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,sixteen:16,seventeen:17,eighteen:18,nineteen:19,fifteen:15,twenty:20,thirty:30,'forty five':45,forty:40,fifty:50,ninety:90};
 /* everyday words that point to a category, used only if that category exists */
-const ALSO={study:'studying studied revision homework',sleep:'slept sleeping nap napped woke bed',exercise:'gym workout run running walk yoga exercising',meals:'lunch dinner breakfast eating ate meal',work:'working worked office',classes:'class lecture',commute:'commuting travel travelling bus train drive driving',leisure:'movie gaming relaxing',social:'friends party','social media':'instagram youtube reels whatsapp scrolling scrolled',chores:'cleaning laundry cooking'};
+const ALSO={study:'studying studied studies revision homework assignment exam preparation reading',sleep:'slept sleeping nap napped woke bed',exercise:'gym workout run running walk walking jogging cycling swimming badminton yoga exercising',meals:'lunch dinner breakfast brunch tiffin snacks supper coffee tea eating ate meal',work:'working worked office meeting meetings coding',classes:'class lecture lectures college school tuition lab',commute:'commuting travel travelling travel traveled travelled bus train metro auto cab drive driving drove',leisure:'movie movies gaming games tv netflix relaxing relaxed',social:'friends party','social media':'instagram insta youtube reels whatsapp facebook snapchat twitter scrolling scrolled',chores:'cleaning cleaned laundry cooking cooked dishes shopping bath bathing shower'};
 /* now = minutes since midnight; formStart = the start time already in the form */
 function parseSpeech(said,categories,now,formStart,learned){
   let text=said.toLowerCase().replace(/\b([ap])\.\s?m\.?/g,'$1m').replace(/[,;!?]|\.(?!\d)/g,' ')
@@ -67,21 +67,27 @@ function spokenDay(said,today){
 const TM='(?:noon|midnight|\\d{1,2}(?:[:. ]?[0-5]\\d)?(?: ?[ap]m)?)';
 function normalise(said){
   const w=Object.keys(NUMS).join('|');
-  return said.toLowerCase().replace(/\b([ap])\.\s?m\b\.?/g,'$1m').replace(/\bo'? ?clock\b/g,'')
+  return said.toLowerCase().replace(/\b([ap])\.\s?m\b\.?/g,'$1m')
+    .replace(/\b(?:um+|uh+|hmm+|you know|basically|actually)\b,?/g,' ')
+    .replace(/\bone on one\b/g,'one-on-one').replace(/\b(?:12 |twelve )?(?:noon|midday)\b/g,'noon').replace(/\b(?:12|twelve) midnight\b/g,'midnight').replace(/\bo'? ?clock\b/g,'')
     .replace(/\b(twenty|thirty|forty|fifty)[ -](one|two|three|four|five|six|seven|eight|nine)\b/g,(_,t,u)=>NUMS[t]+NUMS[u])
     .replace(new RegExp('\\b('+w+')\\b','g'),x=>NUMS[x])
+    .replace(/(\d) oh (\d)\b/g,'$1:0$2').replace(/\b(?:a )?quarter of an hour\b/g,'15 minutes').replace(/\b(\d+) and half\b/g,'$1 and a half')
+    .replace(/\bbetween (\d{1,2}(?:[:. ]\d\d)?(?: ?[ap]m)?|noon) and /g,'from $1 to ')
+    .replace(/\b(?:started|starting|began) (?:at |from )?(\d{1,2}(?:[:. ]\d\d)?(?: ?[ap]m)?) (?:and )?(?:finished|ended|ending|stopped) (?:at )?/g,'from $1 to ')
     .replace(/\bhalf past (\d+)/g,'$1:30').replace(/\bquarter past (\d+)/g,'$1:15').replace(/\bquarter to (\d+)/g,(_,h)=>(h>1?h-1:12)+':45')
     .replace(/\bhalf an hour\b/g,'30 minutes').replace(/\b(\d+) and a half hours?\b/g,'$1.5 hours').replace(/\ban hour and a half\b/g,'90 minutes').replace(/\ban hour\b/g,'1 hour').replace(/\b(?:a )?couple of hours\b/g,'2 hours')
-    .replace(/(\d) (?:in the )?morning\b/g,'$1 am').replace(/(\d) (?:in the (?:afternoon|evening)|at night)\b/g,'$1 pm');
+    .replace(/(\d) (?:in the )?morning\b/g,'$1 am').replace(/(\d) (?:in the (?:afternoon|evening|night)|at night)\b/g,'$1 pm');
 }
 const timex=()=>new RegExp('\\b(?:from )?('+TM+') ?(?:to|until|till|-) ?('+TM+')(?![\\w:])|\\b(?:for )?(?:(last|past) )?(?:(\\d+(?:\\.\\d+)?) ?(?:hours?|hrs?)\\b(?: (?:and )?(\\d+) ?(?:minutes?|mins?))?|(\\d+) ?(?:minutes?|mins?))\\b|\\b(at|from|since|till|until|around) ('+TM+')(?![\\w:])','g');
 /* one long ramble -> one piece of text per activity */
 function segments(text){
   const out=[];
-  text.split(/\b(?:and then|after that|afterwards|then|later|next)\b|[,;!?\n]|\.(?!\d)/).map(x=>x.trim().replace(/^and |^so /,'')).filter(Boolean).forEach(chunk=>{
+  text.split(/\b(?:and then|after that|afterwards|followed by|after which|then|later|next)\b|[,;!?\n]|\.(?!\d)/).map(x=>x.trim().replace(/^and |^so /,'')).filter(Boolean).forEach(chunk=>{
     const units=[];
     [...chunk.matchAll(timex())].forEach(m=>{const u=units[units.length-1],isDur=m[4]||m[6],prevDur=u&&u.dur;
-      if(u&&!chunk.slice(u.end,m.index).trim()&&(isDur?u.point:prevDur&&m[7])){u.end=m.index+m[0].length;u.point=u.dur=false}
+      const gapText=u?chunk.slice(u.end,m.index).trim():'';
+      if(u&&(!gapText||(u.point&&isDur&&/^i [a-z]+(?: to(?: the)? [a-z]+)?$/.test(gapText)))&&(isDur?u.point:prevDur&&m[7])){u.end=m.index+m[0].length;u.point=u.dur=false}
       else units.push({i:m.index,end:m.index+m[0].length,point:!!m[7],dur:!!isDur})});
     if(units.length<2)return out.push(chunk);
     const timeFirst=units[0].i<3;let from=0;
@@ -108,6 +114,8 @@ function parseDay(said,categories,now,learned){
   segments(normalise(said)).forEach(seg=>{
     let s=null,e=null,g=false,len=0,last=false,point=null,rest=seg;
     if(/\b(dinner|evening|tonight)\b/.test(seg))seg=rest=seg.replace(/\b(at|from|around|since) (1[01]|[4-9](?::\d\d)?)(?![\d:]| ?[ap]m)/,'$1 $2 pm');
+    const half=/\bmorning\b/.test(seg)?'am':/\bafternoon\b/.test(seg)?'pm':'';
+    if(half)seg=rest=seg.replace(/\b(at|from|around|since) (\d{1,2}(?:[:. ]\d\d)?)(?![\d:]| ?[ap]m)/,'$1 $2 '+half);
     for(const m of seg.matchAll(timex())){
       rest=rest.replace(m[0],' ');
       if(m[1]){const a=readTime(m[1]),b=readTime(m[2]);if(!a||!b)continue;g=a.open&&b.open;
@@ -126,7 +134,7 @@ function parseDay(said,categories,now,learned){
     let c=[...categories].sort((a,b)=>b.length-a.length).find(n=>has(n.toLowerCase()));
     if(c)rest=(' '+rest.replace(/\s+/g,' ')+' ').replace(' '+c.toLowerCase()+' ',' ');
     else c=(learned&&learned(rest))||categories.find(n=>(ALSO[n.toLowerCase()]||'').split(' ').some(w=>w&&has(w)));
-    const note=rest.replace(/\s+/g,' ').trim().replace(/^(?:(?:i|was|did|had|have|went|to|and|so|for|a|an|the|my|woke up|up)\b ?)+/,'').replace(/(?: (?:for|from|at|of|and|to))+$/,'').trim();
+    const note=rest.replace(/\b(?:this|today|in the) (?:morning|afternoon|evening)\b/g,' ').replace(/\s+/g,' ').trim().replace(/^(?:(?:i|was|did|had|have|went|to|and|so|for|a|an|the|my|woke up|up)\b ?)+/,'').replace(/(?: (?:for|from|at|of|and|to))+$/,'').trim();
     if(s==null&&!c&&!len&&!point)return;   /* filler such as "um okay" */
     rows.push({c:c||'Other',s,e,g,dur:len,n:note?note[0].toUpperCase()+note.slice(1,120):''});
     if(e!=null)prev=e;else if(s!=null)prev=s;
@@ -183,6 +191,8 @@ document.addEventListener('click',e=>{
   document.addEventListener('click',e=>{if(held||Date.now()<until){until=0;e.stopPropagation();e.preventDefault()}},true);
 })();
 let listening=null;
+/* a pause can cut a sentence in two: rejoin "from 9" + "to 11" without a break */
+const joinSpeech=(a,b)=>!a?b:a+(/\b(?:from|to|till|until|at|and|for|between)$/i.test(a)||/^(?:to|till|until|and a half|am|pm)\b/i.test(b)?' ':', ')+b;
 const voiceSay=t=>{const el=$('voice-status');if(el)el.textContent=t};
 function startVoice(){
   if(listening)return listening.stop();
@@ -194,10 +204,10 @@ function startVoice(){
   const mic=on=>{const b=document.querySelector('[data-mic]');if(b){b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Stop listening':'Speak your entry')}};
   const finish=()=>{
     if(listening!==me)return;clearTimeout(quiet);    listening=null;mic(false);const said=heard;
-    if(failed||!$('fs'))return;
+    if((failed&&!said)||!$('fs'))return;
     if(!said)return voiceSay('I didn’t hear anything. Tap the mic and try again.');
     plan=[];if(planSpeech(said))return;
-    const n=new Date(),d=parseSpeech(spokenDay(said,key(n)).text,CN,n.getHours()*60+n.getMinutes(),tm($('fs').value),learnedCategory);
+    const n=new Date(),d=parseSpeech(normalise(spokenDay(said,key(n)).text),CN,n.getHours()*60+n.getMinutes(),tm($('fs').value),learnedCategory);
     if(d.error)return voiceSay('Heard “'+said+'”. '+d.error);
     const filled=[];
     if(d.start!=null){$('fs').value=hm(d.start);$('fe').value=hm(d.end);paintTimes();filled.push(fmtT(d.start)+' – '+fmtT(d.end));bump('ts');bump('te')}
@@ -209,11 +219,11 @@ function startVoice(){
   };
   const session=()=>{
     let got='';r=new SPEECH();r.lang=/^en/i.test(navigator.language)?navigator.language:'en-IN';r.interimResults=true;
-    r.onresult=e=>{hush(2000);got=[...e.results].map(x=>x[0].transcript).join('').trim();if($('fs'))voiceSay('“'+(heard?heard+', ':'')+got+'…”')};
+    r.onresult=e=>{hush(5000);got=[...e.results].map(x=>x[0].transcript).join('').trim();if($('fs'))voiceSay('“'+(heard?heard+', ':'')+got+'…”')};
     r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;failed=true;voiceSay({'not-allowed':'Microphone is blocked. Allow it in your browser’s site settings.',network:'Speech service is unreachable. Check your connection.','audio-capture':'No microphone was found.'}[e.error]||'Voice input failed. Try again.')};
-    r.onend=()=>{if(got)heard+=(heard?', ':'')+got;if(want&&got&&!failed&&$('fs'))session();else finish()};
+    r.onend=()=>{if(got)heard=joinSpeech(heard,got);if(want&&!failed&&$('fs'))setTimeout(()=>{if(listening===me&&want)session();else finish()},150);else finish()};
     try{r.start()}catch(e){failed=true;listening=null;mic(false);voiceSay('Couldn’t start the microphone. Try again.')}
   };
-  listening=me={stop(){want=false;r.stop()}};hush(4000);mic(true);voiceSay('Listening… try “Gym for the last 45 minutes”');session();
+  listening=me={stop(){want=false;r.stop()}};hush(8000);mic(true);voiceSay('Listening… try “Gym for the last 45 minutes”');session();
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-mic]'))startVoice()});

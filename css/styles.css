@@ -540,9 +540,9 @@ button:focus:not(:focus-visible),.clk-dial:focus{outline:none}
 .tpick button{min-height:36px;padding:0 6px;border:1.5px solid var(--cc);border-radius:999px;background:color-mix(in srgb,var(--cc) 18%,transparent);color:var(--ink);font:700 12px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .tpick button:active{transform:scale(.96)}
 #tbar[hidden]{display:none}.trun small{font-weight:700}
-.trun{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:10px 10px 10px 16px;border-radius:20px;background:var(--acc);color:var(--onacc)}
+.trun{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:10px 10px 10px 16px;border:2px solid var(--cc);border-radius:999px;background:color-mix(in srgb,var(--cc) 75%,#fff);color:#10130c;box-shadow:0 0 14px color-mix(in srgb,var(--cc) 45%,transparent)}
 .trun div{flex:1;min-width:0;display:flex;flex-direction:column}.trun span{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
-.trun button{min-width:44px;min-height:44px;padding:0 16px;border:0;border-radius:14px;background:var(--solid);color:var(--ink);font:800 15px var(--font);cursor:pointer}
+.trun button{min-width:44px;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--solid);color:var(--ink);font:800 15px var(--font);cursor:pointer}
 #vd .sheet{max-height:92vh;overflow-y:auto}
 #vd textarea,#vd select,#vd input{box-sizing:border-box;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--solid);color:var(--ink);font:500 16px var(--font)}
 .vbtns,.vline{display:flex;gap:8px;margin:8px 0}.vbtns .btn{flex:1}
