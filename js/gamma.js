@@ -7,14 +7,14 @@ function gamWeek(k){
   const d=pk(k);d.setDate(d.getDate()-((d.getDay()+6)%7));
   let h='';
   for(let i=0;i<7;i++){const x=key(d);h+=`<button type="button" class="${x===k?'on':''}${x===key(new Date())?' td':''}" data-go="${x}" aria-label="${fmt(d,{weekday:'long',day:'numeric',month:'long'})}">${fmt(d,{weekday:'short'})}<b>${d.getDate()}</b></button>`;d.setDate(d.getDate()+1)}
-  const today=key(new Date());
-  return`<div class="ewh"><button type="button" data-wk="-7" aria-label="Previous week">‹</button><b>${fmt(pk(k),{month:'long',year:'numeric'})}</b>${k===today?'':`<button type="button" data-go="${today}">Today</button>`}<button type="button" data-wk="7" aria-label="Next week">›</button></div><div class="ewk">${h}</div>`;
+  return`<div class="ewk">${h}</div>`;
 }
 function gamTimeline(k,list){
   const isT=k===key(new Date()),past=isT?nowMin():(k<key(new Date())?1440:0),pc=m=>(m/14.4).toFixed(2)+'%';
   let gaps='',end=0;
   list.concat({s:past,e:past}).forEach(e=>{const to=Math.min(e.s,past);if(to-end>=30)gaps+=`<button type="button" class="egap" data-gs="${end}" data-ge="${to}" style="left:${pc(end)};width:${pc(to-end)}" aria-label="Empty ${fmtR(end,to)}. Add entry"></button>`;end=Math.max(end,e.e)});
-  const blocks=list.map(e=>`<i style="left:${pc(e.s)};width:${pc(e.e-e.s)};background:${CATS[e.c]}"></i>`).join('');
+  let drawn=0;   /* overlapping entries are trimmed so colours never paint over each other */
+  const blocks=list.map(e=>{const s=Math.max(e.s,drawn);drawn=Math.max(drawn,e.e);return e.e>s?`<i style="left:${pc(s)};width:${pc(e.e-s)};background:${CATS[e.c]}"></i>`:''}).join('');
   return`<div class="card"><div class="chd"><h2>Timeline</h2><span class="cnt">${isT?'Now '+fmtT(past):''}</span></div><div class="etl"><span class="epast" style="width:${pc(past)}"></span>${blocks}${gaps}${isT?`<u style="left:${pc(past)}"></u>`:''}</div><div class="scale"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span></div></div>`;
 }
 const PEN='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
@@ -47,7 +47,20 @@ function gamMotion(){
   const wk=document.querySelector('.ewk');
   if(wk){const m=wk.querySelector('button').dataset.go;if(gWeek&&m!==gWeek)wk.classList.add(m>gWeek?'from-r':'from-l');gWeek=m}
 }
+let gMore=false;
+const todayBtn=document.createElement('button');todayBtn.id='etoday';todayBtn.type='button';todayBtn.textContent='Today';document.body.appendChild(todayBtn);
+todayBtn.onclick=()=>{cur=new Date();render()};
+function gamLegend(){
+  const leg=document.querySelector('.edonut .leg');if(!leg)return;
+  const rows=leg.querySelectorAll('.lg');let b=leg.querySelector('.emore');
+  if(rows.length<=6){if(b)b.remove();return}
+  if(!b){b=document.createElement('button');b.type='button';b.className='emore';b.onclick=()=>{gMore=!gMore;gamLegend()};leg.appendChild(b)}
+  rows.forEach((r,i)=>r.hidden=!gMore&&i>=5);
+  b.textContent=gMore?'Show less':'+'+(rows.length-5)+' more';
+}
 function gamAfterRender(){
+  todayBtn.hidden=!(gam()&&view==='day'&&key(cur)!==key(new Date()));
+  if(gam()&&view==='day')gamLegend();
   document.body.classList.toggle('eday',gam()&&view==='day');
   if(gam()&&view==='day'){
     const t=totals([key(cur)]),tot=sum(t),cs=CN.filter(c=>t[c]).sort((a,b)=>t[b]-t[a]);
@@ -106,7 +119,6 @@ function deleteWithUndo(id){
 }
 document.addEventListener('click',e=>{
   const t=e.target;if(!t.closest)return;
-  const w=t.closest('[data-wk]');if(w){cur.setDate(cur.getDate()+ +w.dataset.wk);return render()}
   const g=t.closest('.egap');if(g){editId=null;msg='';return openSheet({s:+g.dataset.gs,e:+g.dataset.ge})}
   if(t.closest('[data-esx]')||t.closest('#es [data-del]'))closeSheet();
 });
