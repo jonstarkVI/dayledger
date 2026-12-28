@@ -537,7 +537,7 @@ button:focus:not(:focus-visible),.clk-dial:focus{outline:none}
 
 #tbar{margin:0 0 12px}#tbar .msg{margin:0 0 6px}
 .tpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:6px}
-.tpick button{min-height:48px;padding:4px 6px;border:1.5px solid var(--cc);border-radius:16px;background:linear-gradient(180deg,color-mix(in srgb,var(--cc) 42%,transparent),color-mix(in srgb,var(--cc) 22%,transparent));box-shadow:0 0 12px color-mix(in srgb,var(--cc) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.25);color:var(--ink);font:800 12px var(--font);cursor:pointer}
+.tpick button{min-height:36px;padding:0 6px;border:1.5px solid var(--cc);border-radius:999px;background:color-mix(in srgb,var(--cc) 18%,transparent);color:var(--ink);font:700 12px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .tpick button:active{transform:scale(.96)}
 #tbar[hidden]{display:none}.trun small{font-weight:700}
 .trun{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:10px 10px 10px 16px;border-radius:20px;background:var(--acc);color:var(--onacc)}
