@@ -1,5 +1,5 @@
 /* Gamma theme: Indigo Dusk */
-:root[data-pal="gamma"]{--page:#171426;--bg:#171426;--card:#25203A;--solid:#25203A;--gl:#171426;--inset:#25203A;--field:rgba(255,255,255,.08);--line:rgba(255,255,255,.12);--ln:rgba(255,255,255,.12);--thumb:rgba(255,255,255,.16);--ink:#F5F3FF;--mut:#B6B0D1;--acc:#A78BFA;--onacc:#171426;--pmin:22;--prng:50;color-scheme:dark}
+:root[data-pal="gamma"]{--page:#101312;--bg:#101312;--card:#1B201E;--solid:#1B201E;--gl:#101312;--inset:#1B201E;--field:rgba(255,255,255,.08);--line:rgba(255,255,255,.12);--ln:rgba(255,255,255,.12);--thumb:rgba(255,255,255,.16);--ink:#F2F5F0;--mut:#A3ADA6;--acc:#C8F560;--onacc:#14180A;--pmin:22;--prng:50;color-scheme:dark}
 :root[data-pal="gamma"] .shell{padding:0}
 :root[data-pal="gamma"] .wrap{background:none;border:0;box-shadow:none;overflow:visible;-webkit-backdrop-filter:none;backdrop-filter:none;padding:16px 14px calc(108px + env(safe-area-inset-bottom,0px))}
 :root[data-pal="gamma"] .card{border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -29,7 +29,7 @@
 .esw>span{position:absolute;top:50%;transform:translateY(-50%);font-weight:800;color:#fff;visibility:hidden}
 .esw .el{left:16px}.esw .er{right:16px}
 .esw.r .el,.esw.l .er{visibility:visible}
-.erow{position:relative;display:flex;align-items:center;gap:12px;min-height:58px;padding:4px 4px 4px 14px;border-radius:14px;background:#2E2847;transition:transform .15s}
+.erow{position:relative;display:flex;align-items:center;gap:12px;min-height:58px;padding:4px 4px 4px 14px;border-radius:14px;background:#252C29;transition:transform .15s}
 .erow>i{flex:none;width:10px;height:10px;border-radius:50%}
 .erow>div{flex:1;min-width:0}.erow small{display:block;color:var(--mut)}
 .erow>span{font-weight:700}
@@ -155,7 +155,7 @@
 :root[data-pal="gamma"] .edonut .donut{display:flex;flex-direction:column;align-items:center;gap:18px}
 :root[data-pal="gamma"] .edonut .ringw{width:min(100%,320px);height:auto;aspect-ratio:1}
 .dial circle{fill:none;stroke-width:13}
-.dial .dtrk{stroke:#25203A}
+.dial .dtrk{stroke:#1B201E}
 .dial .dseg,.dial .egap{cursor:pointer;pointer-events:stroke}
 .dial .dseg:active{stroke-width:16}
 .dial .egap{stroke:rgba(255,255,255,.11)}
@@ -167,7 +167,7 @@
 :root[data-pal="gamma"] .edonut .ringc b{font-size:40px;letter-spacing:-.04em}
 :root[data-pal="gamma"] .edonut .ringc span{font-size:13px}
 :root[data-pal="gamma"] .edonut .leg{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
-:root[data-pal="gamma"] .edonut .leg .lg[data-cat]{min-height:46px;padding:0 12px;gap:8px;border-radius:23px;background:#25203A}
+:root[data-pal="gamma"] .edonut .leg .lg[data-cat]{min-height:46px;padding:0 12px;gap:8px;border-radius:23px;background:#1B201E}
 :root[data-pal="gamma"] .edonut .leg .lp{display:none}
 :root[data-pal="gamma"] .edonut .emore{grid-column:1/-1;text-align:center}
 
@@ -197,14 +197,14 @@
 
 /* swipe line: the tab bar shrinks to three small marks */
 :root[data-pal="gamma"] #tabs{left:50%;right:auto;transform:translateX(-50%);bottom:env(safe-area-inset-bottom,0px);display:flex;width:auto;height:44px;margin:0;padding:0 6px;border:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-:root[data-pal="gamma"] #tabs::before{content:"";position:absolute;left:0;right:0;top:14px;bottom:14px;border-radius:8px;background:rgba(91,84,122,.55)}
+:root[data-pal="gamma"] #tabs::before{content:"";position:absolute;left:0;right:0;top:14px;bottom:14px;border-radius:8px;background:rgba(16,19,18,.85)}
 :root[data-pal="gamma"] #tabs .thumb{display:none}
 :root[data-pal="gamma"] #tabs button{display:flex;align-items:center;justify-content:center;width:36px;height:44px;padding:0;font-size:0;color:transparent}
-:root[data-pal="gamma"] #tabs button::after{content:"";width:12px;height:5px;border-radius:3px;background:#5B547A;transition:width .2s,background-color .2s}
+:root[data-pal="gamma"] #tabs button::after{content:"";width:12px;height:5px;border-radius:3px;background:#59635D;transition:width .2s,background-color .2s}
 :root[data-pal="gamma"] #tabs button.on::after{width:30px;background:var(--acc)}
 :root[data-pal="gamma"] .wrap{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 #evname{display:none}
-:root[data-pal="gamma"] #evname{display:block;position:fixed;z-index:41;left:50%;bottom:calc(46px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:6px 16px;border-radius:999px;background:var(--ink);color:#171426;font:800 13px var(--font);pointer-events:none;opacity:0;transition:opacity .2s}
+:root[data-pal="gamma"] #evname{display:block;position:fixed;z-index:41;left:50%;bottom:calc(46px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:6px 16px;border-radius:999px;background:var(--ink);color:#101312;font:800 13px var(--font);pointer-events:none;opacity:0;transition:opacity .2s}
 :root[data-pal="gamma"] #evname.show{opacity:1}
 
 /* living sky behind the dial */
@@ -213,9 +213,9 @@
 body[data-sky=night]{--sky:rgba(95,105,255,.38)}body[data-sky=dawn]{--sky:rgba(255,150,130,.4)}body[data-sky=day]{--sky:rgba(110,190,255,.32)}body[data-sky=dusk]{--sky:rgba(225,110,170,.4)}
 :root[data-pal="gamma"] .dial .ddraw{stroke:var(--acc);stroke-width:16;pointer-events:none}
 /* month mosaic */
-:root[data-pal="gamma"] #app .gday.tile{color:#171426!important;font-weight:800;text-shadow:0 0 4px rgba(255,255,255,.7);border-color:transparent!important}
+:root[data-pal="gamma"] #app .gday.tile{color:#10130c!important;font-weight:800;text-shadow:0 0 4px rgba(255,255,255,.7);border-color:transparent!important}
 /* welcome preview */
-#ewel{width:min(88vw,340px);padding:24px;border:0;border-radius:28px;background:#25203A;color:var(--ink);text-align:center}
+#ewel{width:min(88vw,340px);padding:24px;border:0;border-radius:28px;background:#1B201E;color:var(--ink);text-align:center}
 #ewel::backdrop{background:rgba(5,7,6,.86)}
 #ewel h2{margin:0 0 14px;font-size:22px}#ewel p{color:var(--mut);font-size:14px}
 #ewel svg{display:block;width:200px;margin:0 auto}
@@ -230,6 +230,3 @@ body[data-sky=night]{--sky:rgba(95,105,255,.38)}body[data-sky=dawn]{--sky:rgba(2
 :root[data-pal="gamma"] #app .donut .leg .lg .lt{font-size:13px}
 :root[data-pal="gamma"] #app .donut .leg .lg .lp{right:6px;font-size:10px}
 }
-
-/* secondary accent */
-:root[data-pal="gamma"] .ewk .td:not(.on),:root[data-pal="gamma"] #etoday:not([hidden]){border-color:#818CF8}

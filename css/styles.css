@@ -534,3 +534,17 @@ button:focus:not(:focus-visible),.clk-dial:focus{outline:none}
 #stb .segm+.slist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #stb .segm+.slist .srow{flex-direction:column;justify-content:flex-start;gap:8px;padding:12px 6px;text-align:center;font-size:13px}
 #stb .segm+.slist small{font-size:11px}
+
+#tbar{margin:0 0 12px}#tbar .msg{margin:0 0 6px}
+.tpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:6px}
+.tpick button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:52px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--solid);color:var(--ink);font:700 12px var(--font);cursor:pointer}
+.tpick i{width:10px;height:10px;border-radius:50%}
+.trun{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:10px 10px 10px 16px;border-radius:20px;background:var(--acc);color:var(--onacc)}
+.trun div{flex:1;min-width:0;display:flex;flex-direction:column}.trun span{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.trun button{min-width:44px;min-height:44px;padding:0 16px;border:0;border-radius:14px;background:var(--solid);color:var(--ink);font:800 15px var(--font);cursor:pointer}
+#vd .sheet{max-height:92vh;overflow-y:auto}
+#vd textarea,#vd select,#vd input{box-sizing:border-box;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--solid);color:var(--ink);font:500 16px var(--font)}
+.vbtns,.vline{display:flex;gap:8px;margin:8px 0}.vbtns .btn{flex:1}
+.vcard{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:16px}.vcard small{color:var(--mut)}
+.vline button{min-width:44px;border:0;background:none;color:var(--ink);font-size:22px}
+#vd [data-vadd]{width:100%}#vd [data-vadd]:disabled{opacity:.5}

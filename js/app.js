@@ -71,7 +71,7 @@ document.addEventListener('click',ev=>{
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('today').onclick=()=>{cur=new Date();cur.setHours(12,0,0,0);editId=null;msg='';render()};
 let tmode=(()=>{let v=null;try{v=localStorage.getItem('dl_tmode')}catch(e){}return/^(clock|wheel)$/.test(v)?v:'wheel'})(),xscope='day';
-const THEMES=[['aurora','Aurora','linear-gradient(135deg,#3B1E8A,#4FF0B4)'],['beta','Beta','#000'],['gamma','Gamma','linear-gradient(135deg,#A78BFA,#171426)']];
+const THEMES=[['aurora','Aurora','linear-gradient(135deg,#3B1E8A,#4FF0B4)'],['beta','Beta','#000'],['gamma','Gamma','linear-gradient(135deg,#C8F560,#101312)']];
 const ICO={dl:'<svg class="si" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>',ul:'<svg class="si" viewBox="0 0 24 24"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 19h14"/></svg>'};
 function scopeLabel(sc){
   const ks=days(sc),a=pk(ks[0]),b=pk(ks[ks.length-1]);
@@ -110,7 +110,7 @@ function setPal(p){
   curPal=PAL[p]?p:'gamma';
   if($('es'))closeSheet();
   document.documentElement.dataset.pal=curPal;
-  const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content={gamma:'#171426',aurora:'#0B1033',beta:'#09090B'}[curPal];
+  const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content={gamma:'#101312',aurora:'#0B1033',beta:'#09090B'}[curPal];
   try{localStorage.setItem('dl_pal',curPal)}catch(e){}
   rebuildCats();
   document.querySelectorAll('.th').forEach(b=>b.classList.toggle('on',b.dataset.th===curPal));
@@ -191,12 +191,12 @@ document.addEventListener('visibilitychange',()=>{
 });
 /* ---------- overlays: Android Back and Escape close the top one ---------- */
 function closeTop(){
-  if($('tp'))cancelTime();else if($('cds'))closeCat();else if($('cs')){closeCats();render()}else if($('es'))closeSheet();else if($('st'))closeSettings();else if($('fso'))closeFs();
+  if($('vd'))closeVoice();else if($('tp'))cancelTime();else if($('cds'))closeCat();else if($('cs')){closeCats();render()}else if($('es'))closeSheet();else if($('st'))closeSettings();else if($('fso'))closeFs();
 }
 let pushed=false,skipPop=0,stack=[];
 /* keep keyboard and screen reader focus inside the top panel, then give it back */
 function syncFocus(){
-  const open=[...document.body.children].filter(x=>['es','st','cs','cds','fso','tp'].includes(x.id)),top=open[open.length-1];
+  const open=[...document.body.children].filter(x=>['es','st','cs','cds','fso','tp','vd'].includes(x.id)),top=open[open.length-1];
   [...document.body.children].forEach(x=>{if(x.tagName!=='SCRIPT'&&x.id!=='toast')x.inert=!!top&&x!==top});
   const closed=stack.filter(s=>!open.includes(s.el));stack=stack.filter(s=>open.includes(s.el));
   if(top&&!stack.some(s=>s.el===top)){
@@ -209,7 +209,7 @@ function syncFocus(){
 }
 const syncBack=()=>{
   syncFocus();
-  const open=['tp','cds','cs','es','st','fso'].some(id=>$(id));
+  const open=['vd','tp','cds','cs','es','st','fso'].some(id=>$(id));
   if(open&&!pushed){pushed=true;history.pushState({overlay:1},'')}
   else if(!open&&pushed){pushed=false;skipPop++;history.back()}
 };
