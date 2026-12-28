@@ -41,7 +41,7 @@ function gamMotion(){
   const from=k===gDay?gTot:0;gDay=k;gTot=tot;
   if(b&&tot!==from&&!gCalm()){
     const id=++gRoll,t0=performance.now();
-    const step=t=>{if(id!==gRoll)return;const p=Math.max(0,Math.min(1,(t-t0)/800)),v=Math.round(from+(tot-from)*(1-Math.pow(1-p,3)));b.textContent=dur(v).trim()||'0m';if(p<1)requestAnimationFrame(step)};
+    const step=t=>{if(id!==gRoll)return;const p=Math.max(0,Math.min(1,(t-t0)/800)),v=Math.round(from+(tot-from)*(1-Math.pow(1-p,3)));b.textContent=dur(v).trim()||'0m';gamUnits();if(p<1)requestAnimationFrame(step)};
     step(t0);requestAnimationFrame(step);
   }
   const wk=document.querySelector('.ewk');
@@ -67,7 +67,7 @@ function gamAfterRender(){
     ebar.innerHTML=`<b>${$('label').textContent}</b><div class="eb">${cs.map(c=>`<i style="flex:${t[c]};background:${CATS[c]}"></i>`).join('')}</div><div class="ep">${cs.slice(0,5).map(c=>`<span><i style="background:${CATS[c]}"></i>${Math.round(t[c]/tot*100)}%</span>`).join('')}</div>`;
   }
   if(gam()&&view==='day')gamMotion();else gDay='';
-  gamPolish();gamScroll();gamRefresh();
+  gamPolish();gamUnits();gamScroll();gamRefresh();
 }
 addEventListener('scroll',gamScroll,{passive:true});
 
@@ -166,5 +166,13 @@ function gamPolish(){
   });
   document.querySelectorAll('#app .card .tbl').forEach(t=>{
     const f=()=>t.classList.toggle('more',t.scrollWidth-t.clientWidth-t.scrollLeft>4);t.onscroll=f;requestAnimationFrame(f);
+  });
+}
+
+/* smaller, softer "h" and "m" beside the numbers */
+function gamUnits(){
+  if(!gam())return;
+  document.querySelectorAll('#app .ringc b,#app .stats b,#app .erow>span,#app .lg .lt').forEach(el=>{
+    if(!el.querySelector('small')&&/^[\dhm ]+$/.test(el.textContent))el.innerHTML=el.textContent.replace(/(\d)([hm])/g,'$1<small class="u">$2</small>');
   });
 }
