@@ -73,7 +73,18 @@ function gamLegend(){
   rows.forEach((r,i)=>r.hidden=!gMore&&i>=6);
   b.textContent=gMore?'Show less':'+'+(rows.length-6)+' more';
 }
+/* the view name shows briefly after a switch, since the bottom line has no labels */
+const vname=document.createElement('div');vname.id='evname';vname.setAttribute('role','status');document.body.appendChild(vname);
+let gView='',gViewT=0;
+function gamViewName(){
+  if(gam()&&gView&&gView!==view){
+    vname.textContent=view[0].toUpperCase()+view.slice(1);vname.classList.add('show');
+    clearTimeout(gViewT);gViewT=setTimeout(()=>vname.classList.remove('show'),900);
+  }
+  gView=gam()?view:'';
+}
 function gamAfterRender(){
+  gamViewName();
   todayBtn.hidden=!(gam()&&view==='day'&&key(cur)!==key(new Date()));
   if(gam())gamLegend();
   document.body.classList.toggle('eday',gam()&&view==='day');

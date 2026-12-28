@@ -194,3 +194,15 @@
 :root[data-pal="gamma"] #csb .crow .cname{padding-left:14px}
 :root[data-pal="gamma"] #csb .cdel{color:var(--cc);margin-right:4px}
 :root[data-pal="gamma"] #csb .crow.sel{background:color-mix(in srgb,var(--cc) 38%,transparent)!important;outline:0;box-shadow:0 0 14px color-mix(in srgb,var(--cc) 50%,transparent)}
+
+/* swipe line: the tab bar shrinks to three small marks */
+:root[data-pal="gamma"] #tabs{left:50%;right:auto;transform:translateX(-50%);bottom:env(safe-area-inset-bottom,0px);display:flex;width:auto;height:44px;margin:0;padding:0 6px;border:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-pal="gamma"] #tabs::before{content:"";position:absolute;left:0;right:0;top:14px;bottom:14px;border-radius:8px;background:rgba(16,19,18,.85)}
+:root[data-pal="gamma"] #tabs .thumb{display:none}
+:root[data-pal="gamma"] #tabs button{display:flex;align-items:center;justify-content:center;width:36px;height:44px;padding:0;font-size:0;color:transparent}
+:root[data-pal="gamma"] #tabs button::after{content:"";width:12px;height:5px;border-radius:3px;background:#59635D;transition:width .2s,background-color .2s}
+:root[data-pal="gamma"] #tabs button.on::after{width:30px;background:var(--acc)}
+:root[data-pal="gamma"] .wrap{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+#evname{display:none}
+:root[data-pal="gamma"] #evname{display:block;position:fixed;z-index:41;left:50%;bottom:calc(46px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:6px 16px;border-radius:999px;background:var(--ink);color:#101312;font:800 13px var(--font);pointer-events:none;opacity:0;transition:opacity .2s}
+:root[data-pal="gamma"] #evname.show{opacity:1}
