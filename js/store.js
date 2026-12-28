@@ -70,7 +70,7 @@ function days(sc){
   const m=d.getMonth();d.setDate(1);while(d.getMonth()===m){out.push(key(d));d.setDate(d.getDate()+1)}return out;
 }
 const forDay=k=>entries.filter(e=>e.d===k).sort((a,b)=>a.s-b.s);
-function totals(ks){const t={};CN.forEach(c=>t[c]=0);entries.filter(e=>ks.includes(e.d)).forEach(e=>{t[CN.includes(e.c)?e.c:'Other']+=e.e-e.s});return t}
+function totals(ks){const t={};CN.forEach(c=>t[c]=0);ks.forEach(k=>{let end=0;forDay(k).forEach(e=>{t[CN.includes(e.c)?e.c:'Other']+=Math.max(0,e.e-Math.max(e.s,end));end=Math.max(end,e.e)})});   /* overlapping time counts once */return t}
 const sum=t=>Object.values(t).reduce((a,b)=>a+b,0);
 
 let storageFail=false,loadWarn='';

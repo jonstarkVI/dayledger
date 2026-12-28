@@ -1,0 +1,32 @@
+/* slim header */
+.top h1{font-size:19px;letter-spacing:-.01em}
+.top>div{margin-right:auto}
+.top .gear{width:36px;height:36px}
+#cloud{flex:none;width:36px;height:36px;border:0;background:none;padding:6px;color:var(--mut);cursor:pointer}
+#cloud svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#cloud .tick{display:none}
+#cloud[data-s=ok]{color:#6FD59A}#cloud[data-s=ok] .tick{display:inline}
+#cloud[data-s=warn]{color:#FF9F0A}#cloud[data-s=bad]{color:#FF453A}
+.top .sync:not(.must):not(.open){display:none}
+/* week insights */
+.ins .ih{border-radius:18px;padding:16px;margin:10px 0;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 24%,transparent),color-mix(in srgb,var(--acc) 5%,transparent))}
+.ins .ih>b{font-size:36px;font-weight:800;letter-spacing:-.03em;margin-right:10px}
+.ins .ih p{margin:2px 0 0;font-size:12px;color:var(--mut)}
+.ins em{font-style:normal;font-size:12px;font-weight:700;color:var(--mut);white-space:nowrap}
+.ins em.up{color:#4CC38A}.ins em.dn{color:#FF6B6B}
+.ib{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:14px 0}
+.ib button{border:0;background:none;padding:0;color:var(--mut);cursor:pointer;font:inherit;font-size:11px}
+.ib small{display:block;height:16px}
+.ib span{display:flex;flex-direction:column-reverse;height:110px;border-radius:9px;overflow:hidden;background:var(--field);transform-origin:bottom;animation:grow .6s ease-out}
+.ib i{display:block;flex:none}
+.ib b{display:block;margin-top:4px}.ib .t b{color:var(--acc)}
+@keyframes grow{from{transform:scaleY(0)}}
+.it{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin-bottom:14px}
+.it div{border-radius:14px;padding:10px;background:color-mix(in srgb,var(--cc) 16%,transparent)}
+.it b,.it small{display:block}.it small{font-size:11px;color:var(--mut)}
+.ir{padding:7px 0;cursor:pointer}
+.ir>div{display:flex;gap:8px;align-items:baseline}.ir span{margin-right:auto}
+.ir u{display:block;height:6px;margin-top:5px;border-radius:3px;background:var(--field);overflow:hidden;text-decoration:none}
+.ir u i{display:block;height:100%;border-radius:3px}
+@media (prefers-reduced-motion:reduce){.ib span{animation:none}}
+.top{margin-bottom:6px}
