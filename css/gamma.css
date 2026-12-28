@@ -1,5 +1,5 @@
 /* Gamma theme: Indigo Dusk */
-:root[data-pal="gamma"]{--page:#232542;--bg:#232542;--card:#2E3156;--solid:#2E3156;--gl:#232542;--inset:#2E3156;--field:rgba(255,255,255,.08);--line:rgba(255,255,255,.12);--ln:rgba(255,255,255,.12);--thumb:rgba(255,255,255,.16);--ink:#F4F4FF;--mut:#B9BCE0;--acc:#8FA2FF;--onacc:#14162A;--pmin:22;--prng:50;color-scheme:dark}
+:root[data-pal="gamma"]{--page:#101312;--bg:#101312;--card:#1B201E;--solid:#1B201E;--gl:#101312;--inset:#1B201E;--field:rgba(255,255,255,.08);--line:rgba(255,255,255,.12);--ln:rgba(255,255,255,.12);--thumb:rgba(255,255,255,.16);--ink:#F2F5F0;--mut:#A3ADA6;--acc:#C8F560;--onacc:#14180A;--pmin:22;--prng:50;color-scheme:dark}
 :root[data-pal="gamma"] .shell{padding:0}
 :root[data-pal="gamma"] .wrap{background:none;border:0;box-shadow:none;overflow:visible;-webkit-backdrop-filter:none;backdrop-filter:none;padding:16px 14px calc(108px + env(safe-area-inset-bottom,0px))}
 :root[data-pal="gamma"] .card{border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -29,7 +29,7 @@
 .esw>span{position:absolute;top:50%;transform:translateY(-50%);font-weight:800;color:#fff;visibility:hidden}
 .esw .el{left:16px}.esw .er{right:16px}
 .esw.r .el,.esw.l .er{visibility:visible}
-.erow{position:relative;display:flex;align-items:center;gap:12px;min-height:58px;padding:4px 4px 4px 14px;border-radius:14px;background:#383B64;transition:transform .15s}
+.erow{position:relative;display:flex;align-items:center;gap:12px;min-height:58px;padding:4px 4px 4px 14px;border-radius:14px;background:#252C29;transition:transform .15s}
 .erow>i{flex:none;width:10px;height:10px;border-radius:50%}
 .erow>div{flex:1;min-width:0}.erow small{display:block;color:var(--mut)}
 .erow>span{font-weight:700}
@@ -85,3 +85,17 @@
 #esb .frow{margin:0}
 #esb .frow .btn{min-height:48px}
 #esb .edel{margin-top:8px}
+
+.ewh{display:flex;align-items:center;gap:6px;margin-bottom:8px}.ewh b{flex:1;font-size:17px}.ewh button{min-width:44px;min-height:44px;padding:0 12px;border:0;border-radius:14px;background:var(--card);color:var(--ink);font:700 15px var(--font);cursor:pointer}
+
+/* compact chart: two-column category tiles */
+:root[data-pal="gamma"] .edonut .donut{gap:14px}
+:root[data-pal="gamma"] .edonut .ringw{width:176px;height:176px}
+:root[data-pal="gamma"] .edonut .ringc b{font-size:28px}
+:root[data-pal="gamma"] .edonut .leg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+:root[data-pal="gamma"] .edonut .leg .lg[data-cat]{display:grid;grid-template-columns:10px auto 1fr;grid-template-areas:"d n n" ". t p";column-gap:8px;margin:0;padding:8px 12px;min-height:52px;border:0;border-radius:14px;background:var(--field)}
+:root[data-pal="gamma"] .edonut .leg .lg::after,:root[data-pal="gamma"] .edonut .lghint{display:none}
+:root[data-pal="gamma"] .edonut .leg i{grid-area:d}
+:root[data-pal="gamma"] .edonut .leg .ln{grid-area:n;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+:root[data-pal="gamma"] .edonut .leg .lt{grid-area:t;margin:0;font-size:16px}
+:root[data-pal="gamma"] .edonut .leg .lp{grid-area:p;min-width:0;text-align:right;align-self:end}

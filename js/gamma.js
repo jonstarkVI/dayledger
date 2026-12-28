@@ -7,12 +7,13 @@ function gamWeek(k){
   const d=pk(k);d.setDate(d.getDate()-((d.getDay()+6)%7));
   let h='';
   for(let i=0;i<7;i++){const x=key(d);h+=`<button type="button" class="${x===k?'on':''}${x===key(new Date())?' td':''}" data-go="${x}" aria-label="${fmt(d,{weekday:'long',day:'numeric',month:'long'})}">${fmt(d,{weekday:'short'})}<b>${d.getDate()}</b></button>`;d.setDate(d.getDate()+1)}
-  return`<div class="ewk">${h}</div>`;
+  const today=key(new Date());
+  return`<div class="ewh"><button type="button" data-wk="-7" aria-label="Previous week">‹</button><b>${fmt(pk(k),{month:'long',year:'numeric'})}</b>${k===today?'':`<button type="button" data-go="${today}">Today</button>`}<button type="button" data-wk="7" aria-label="Next week">›</button></div><div class="ewk">${h}</div>`;
 }
 function gamTimeline(k,list){
   const isT=k===key(new Date()),past=isT?nowMin():(k<key(new Date())?1440:0),pc=m=>(m/14.4).toFixed(2)+'%';
   let gaps='',end=0;
-  list.concat({s:past,e:past}).forEach(e=>{const to=Math.min(e.s,past);if(to-end>=15)gaps+=`<button type="button" class="egap" data-gs="${end}" data-ge="${to}" style="left:${pc(end)};width:${pc(to-end)}" aria-label="Empty ${fmtR(end,to)}. Add entry"></button>`;end=Math.max(end,e.e)});
+  list.concat({s:past,e:past}).forEach(e=>{const to=Math.min(e.s,past);if(to-end>=30)gaps+=`<button type="button" class="egap" data-gs="${end}" data-ge="${to}" style="left:${pc(end)};width:${pc(to-end)}" aria-label="Empty ${fmtR(end,to)}. Add entry"></button>`;end=Math.max(end,e.e)});
   const blocks=list.map(e=>`<i style="left:${pc(e.s)};width:${pc(e.e-e.s)};background:${CATS[e.c]}"></i>`).join('');
   return`<div class="card"><div class="chd"><h2>Timeline</h2><span class="cnt">${isT?'Now '+fmtT(past):''}</span></div><div class="etl"><span class="epast" style="width:${pc(past)}"></span>${blocks}${gaps}${isT?`<u style="left:${pc(past)}"></u>`:''}</div><div class="scale"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span></div></div>`;
 }
@@ -105,6 +106,7 @@ function deleteWithUndo(id){
 }
 document.addEventListener('click',e=>{
   const t=e.target;if(!t.closest)return;
+  const w=t.closest('[data-wk]');if(w){cur.setDate(cur.getDate()+ +w.dataset.wk);return render()}
   const g=t.closest('.egap');if(g){editId=null;msg='';return openSheet({s:+g.dataset.gs,e:+g.dataset.ge})}
   if(t.closest('[data-esx]')||t.closest('#es [data-del]'))closeSheet();
 });
