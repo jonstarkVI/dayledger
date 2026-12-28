@@ -9,6 +9,21 @@ function gamWeek(k){
   for(let i=0;i<7;i++){const x=key(d);h+=`<button type="button" class="${x===k?'on':''}${x===key(new Date())?' td':''}" data-go="${x}" aria-label="${fmt(d,{weekday:'long',day:'numeric',month:'long'})}">${fmt(d,{weekday:'short'})}<b>${d.getDate()}</b></button>`;d.setDate(d.getDate()+1)}
   return`<div class="ewk">${h}</div>`;
 }
+/* 24-hour dial: midnight at the top, one full turn is one day */
+function gamDial(k,list){
+  const td=key(new Date()),isT=k===td,past=isT?nowMin():(k<td?1440:0);
+  const arc=(cls,s,len,extra)=>`<circle class="${cls}" r="50" cx="60" cy="60" pathLength="1440" transform="rotate(-90 60 60)" stroke-dasharray="${len} ${1440-len}" stroke-dashoffset="${-s}" ${extra||''}/>`;
+  let h='<circle class="dtrk" r="50" cx="60" cy="60"/>',end=0;
+  list.concat({s:past,e:past}).forEach(e=>{const to=Math.min(e.s,past);if(to-end>=30)h+=arc('egap',end+3,to-end-6,`data-gs="${end}" data-ge="${to}" role="button" tabindex="0" aria-label="Empty ${fmtR(end,to)}. Add entry"`);end=Math.max(end,e.e)});
+  let drawn=0;
+  list.forEach(e=>{const s=Math.max(e.s,drawn);drawn=Math.max(drawn,e.e);if(e.e>s)h+=arc('dseg',s,Math.max(2,e.e-s-3),`style="stroke:${CATS[e.c]}" data-edit="${e.id}" role="button" tabindex="0" aria-label="Edit ${e.c}, ${fmtR(e.s,e.e)}"`)});
+  h+=[['12 am',60,24],['6 am',92,62],['12 pm',60,99],['6 pm',28,62]].map(x=>`<text x="${x[1]}" y="${x[2]}">${x[0]}</text>`).join('');
+  if(isT)h+=`<line class="dnow" x1="60" y1="1" x2="60" y2="19" transform="rotate(${past/4} 60 60)"/>`;
+  return`<svg class="dial" viewBox="0 0 120 120" role="group" aria-label="24 hour view">${h}</svg>`;
+}
+document.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.dial [role=button]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
+});
 function gamTimeline(k,list){
   const isT=k===key(new Date()),past=isT?nowMin():(k<key(new Date())?1440:0),pc=m=>(m/14.4).toFixed(2)+'%';
   let gaps='',end=0;
@@ -22,7 +37,7 @@ function gamDay(k){
   const list=forDay(k),t=totals([k]);
   const rows=list.map(e=>`<div class="esw" data-id="${e.id}"><span class="el">Repeat</span><span class="er">Delete</span><div class="erow${e.id===justAdded?' new':''}"><i style="background:${CATS[e.c]}"></i><div><b>${e.c}</b><small>${fmtR(e.s,e.e)}${e.n?' · '+esc(e.n):''}</small></div><span>${dur(e.e-e.s)}</span><button type="button" data-edit="${e.id}" aria-label="Edit ${e.c}">${PEN}</button></div></div>`).join('')||'<div class="empty">No entries yet. Tap + to add one.</div>';
   return gamWeek(k)
-    +`<div class="card edonut">${donut(t)}</div>`
+    +`<div class="card edonut">${donut(t).replace(/<svg[\s\S]*?<\/svg>/,()=>gamDial(k,list))}</div>`
     +gamTimeline(k,list)
     +`<div class="card${freshDay?' fresh':''}"><div class="chd"><h2>History</h2><span class="cnt">${list.length?list.length+(list.length>1?' entries':' entry'):''}</span></div><div class="ehist" id="hlist">${rows}</div></div>`;
 }

@@ -149,3 +149,24 @@
 :root[data-pal="gamma"] #app .card h2{font-size:17px;font-weight:700}
 :root[data-pal="gamma"] .erow:active,:root[data-pal="gamma"] .stats>div:active,:root[data-pal="gamma"] .gday:active,:root[data-pal="gamma"] #tabs button:active{transform:scale(.97)}
 :root[data-pal="gamma"] .stats>div,:root[data-pal="gamma"] .gday,:root[data-pal="gamma"] #tabs button{transition:transform .12s}
+
+/* ---------- level up: 24-hour dial ---------- */
+:root[data-pal="gamma"] #app .edonut{background:none;padding:4px 0 8px}
+:root[data-pal="gamma"] .edonut .donut{display:flex;flex-direction:column;align-items:center;gap:18px}
+:root[data-pal="gamma"] .edonut .ringw{width:min(100%,320px);height:auto;aspect-ratio:1}
+.dial circle{fill:none;stroke-width:13}
+.dial .dtrk{stroke:#1B201E}
+.dial .dseg,.dial .egap{cursor:pointer;pointer-events:stroke}
+.dial .dseg:active{stroke-width:16}
+.dial .egap{stroke:rgba(255,255,255,.11)}
+.dial .egap:active{stroke:var(--acc)}
+.dial [role=button]:focus{outline:none}
+.dial [role=button]:focus-visible{stroke:var(--ink);stroke-width:17}
+.dial text{fill:var(--mut);font:700 5px var(--font);text-anchor:middle}
+.dial .dnow{stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;pointer-events:none}
+:root[data-pal="gamma"] .edonut .ringc b{font-size:40px;letter-spacing:-.04em}
+:root[data-pal="gamma"] .edonut .ringc span{font-size:13px}
+:root[data-pal="gamma"] .edonut .leg{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+:root[data-pal="gamma"] .edonut .leg .lg[data-cat]{min-height:46px;padding:0 12px;gap:8px;border-radius:23px;background:#1B201E}
+:root[data-pal="gamma"] .edonut .leg .lp{display:none}
+:root[data-pal="gamma"] .edonut .emore{grid-column:1/-1;text-align:center}
