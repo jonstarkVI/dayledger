@@ -230,3 +230,22 @@ body[data-sky=night]{--sky:rgba(95,105,255,.38)}body[data-sky=dawn]{--sky:rgba(2
 :root[data-pal="gamma"] #app .donut .leg .lg .lt{font-size:13px}
 :root[data-pal="gamma"] #app .donut .leg .lg .lp{right:6px;font-size:10px}
 }
+/* compact add-entry sheet */
+:root[data-pal="gamma"] #esb{padding:6px 14px calc(10px + env(safe-area-inset-bottom,0px))}
+:root[data-pal="gamma"] #esb .grab{margin-bottom:4px}
+:root[data-pal="gamma"] #esb>.link{top:12px;width:34px;height:34px;font-size:24px}
+:root[data-pal="gamma"] #esb .ahd{margin-bottom:6px}
+:root[data-pal="gamma"] #esb .ahd h2{font-size:17px}
+:root[data-pal="gamma"] #esb .mic{width:34px;height:34px}
+:root[data-pal="gamma"] #esb .tgrp{margin-bottom:6px}
+:root[data-pal="gamma"] #esb .trow{padding:5px 10px}
+:root[data-pal="gamma"] #esb .trow .tv{font-size:17px}
+:root[data-pal="gamma"] #esb .trow.static{padding:3px 10px}
+:root[data-pal="gamma"] #esb .qchip{min-height:30px;padding:3px 10px;font-size:12px}
+:root[data-pal="gamma"] #esb .fld{gap:4px;margin-bottom:6px}
+:root[data-pal="gamma"] #esb .chips:has(.chip[data-c]){gap:5px}
+:root[data-pal="gamma"] #esb .chips:has(.chip[data-c]) .chip{min-height:34px;padding:2px 6px;font-size:12.5px;border-radius:10px}
+:root[data-pal="gamma"] #esb .chip{min-height:32px;padding:3px 10px;font-size:12.5px}
+:root[data-pal="gamma"] #esb .fin{min-height:36px;height:36px;padding-block:4px}
+:root[data-pal="gamma"] #esb .frow .btn{min-height:40px;padding-block:6px}
+:root[data-pal="gamma"] #esb .edel{margin-top:6px;min-height:36px;padding-block:4px}

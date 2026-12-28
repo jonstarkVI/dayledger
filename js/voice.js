@@ -189,10 +189,11 @@ function startVoice(){
   if(!SPEECH)return voiceSay('Voice input isn’t supported in this browser. Try Chrome.');
   if(!navigator.onLine)return voiceSay('Voice input needs an internet connection.');
   /* keeps listening through pauses: a new session starts until you tap the mic again or stay silent */
-  let heard='',want=true,failed=false,r=null;
+  let me=null,heard='',want=true,failed=false,r=null,quiet=0;
+  const hush=ms=>{clearTimeout(quiet);quiet=setTimeout(()=>{if(listening){listening.stop();quiet=setTimeout(()=>{if(listening===me){try{r.abort()}catch(e){}finish()}},800)}},ms)};
   const mic=on=>{const b=document.querySelector('[data-mic]');if(b){b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Stop listening':'Speak your entry')}};
   const finish=()=>{
-    listening=null;mic(false);const said=heard;
+    if(listening!==me)return;clearTimeout(quiet);    listening=null;mic(false);const said=heard;
     if(failed||!$('fs'))return;
     if(!said)return voiceSay('I didn’t hear anything. Tap the mic and try again.');
     plan=[];if(planSpeech(said))return;
@@ -208,11 +209,11 @@ function startVoice(){
   };
   const session=()=>{
     let got='';r=new SPEECH();r.lang=/^en/i.test(navigator.language)?navigator.language:'en-IN';r.interimResults=true;
-    r.onresult=e=>{got=[...e.results].map(x=>x[0].transcript).join('').trim();if($('fs'))voiceSay('“'+(heard?heard+', ':'')+got+'…”')};
+    r.onresult=e=>{hush(2000);got=[...e.results].map(x=>x[0].transcript).join('').trim();if($('fs'))voiceSay('“'+(heard?heard+', ':'')+got+'…”')};
     r.onerror=e=>{if(e.error==='no-speech'||e.error==='aborted')return;failed=true;voiceSay({'not-allowed':'Microphone is blocked. Allow it in your browser’s site settings.',network:'Speech service is unreachable. Check your connection.','audio-capture':'No microphone was found.'}[e.error]||'Voice input failed. Try again.')};
     r.onend=()=>{if(got)heard+=(heard?', ':'')+got;if(want&&got&&!failed&&$('fs'))session();else finish()};
     try{r.start()}catch(e){failed=true;listening=null;mic(false);voiceSay('Couldn’t start the microphone. Try again.')}
   };
-  listening={stop(){want=false;r.stop()}};mic(true);voiceSay('Listening… try “Gym for the last 45 minutes”');session();
+  listening=me={stop(){want=false;r.stop()}};hush(4000);mic(true);voiceSay('Listening… try “Gym for the last 45 minutes”');session();
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-mic]'))startVoice()});
