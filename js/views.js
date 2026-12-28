@@ -83,7 +83,7 @@ function monthView(ks){
 const seenList=new WeakSet();
 function listScroll(){
   const hl=$('hlist');if(!hl||seenList.has(hl))return;seenList.add(hl);
-  const nr=hl.querySelector('.row.new');
+  const nr=hl.querySelector('.row.new,.erow.new')?.closest('.row,.esw');
   hl.scrollTop=nr?Math.max(0,nr.offsetTop-(hl.clientHeight-nr.offsetHeight)/2):hl.scrollHeight;
 }
 let lastView=-1,lastSig='',freshDay=true,justAdded=null;

@@ -55,3 +55,8 @@
 .ewk button:active,#efab:active{transform:scale(.92)}
 @media (prefers-reduced-motion:reduce){.ewk,.etl i,.fresh .esw{animation:none!important}.ewk button,#efab{transition:none}}
 #esb.few .chip.xtra:not(.on){display:none}
+
+/* history: about five rows high, scrolls inside the card, newest at the bottom */
+.ehist{position:relative;max-height:330px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.ehist::-webkit-scrollbar{display:none}
+.ehist>.esw{flex:none}
