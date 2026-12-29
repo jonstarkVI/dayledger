@@ -30,8 +30,7 @@ function gamDay(k){
   const rows=list.map(e=>`<div class="esw" data-id="${e.id}"><span class="el">Repeat</span><span class="er">Delete</span><div class="erow${e.id===justAdded?' new':''}"><i style="background:${CATS[e.c]}"></i><div><b>${e.c}</b><small>${fmtR(e.s,e.e)}${e.n?' · '+esc(e.n):''}</small></div><span>${dur(e.e-e.s)}</span><button type="button" data-edit="${e.id}" aria-label="Edit ${e.c}">${PEN}</button></div></div>`).join('')||'<div class="empty">No entries yet. Tap + to add one.</div>';
   return gamWeek(k)
     +`<div class="card edonut">${donut(t).replace(/<svg[\s\S]*?<\/svg>/,()=>gamDial(k,list))}</div>`
-    +`<div class="card${freshDay?' fresh':''}"><div class="chd"><h2>History</h2><span class="cnt">${list.length?list.length+(list.length>1?' entries':' entry'):''}</span></div><div class="ehist" id="hlist">${rows}</div></div>`
-    +phoneCard(k);
+    +`<div class="card${freshDay?' fresh':''}"><div class="chd"><h2>History</h2><span class="cnt">${list.length?list.length+(list.length>1?' entries':' entry'):''}</span></div><div class="ehist" id="hlist">${rows}</div></div>`;
 }
 
 /* ---------- slim category bar that replaces the donut after scrolling ---------- */
@@ -107,7 +106,8 @@ function fillSheet(){
   b.dataset.cats=CN.join('|');initForm();
   /* show the five most used categories (plus the selected one), the rest behind More */
   const n={};entries.forEach(e=>n[e.c]=(n[e.c]||0)+1);
-  const top=CN.slice().sort((a,b)=>(n[b]||0)-(n[a]||0)).slice(0,5),chips=[...b.querySelectorAll('.chip[data-c]')];
+  const pins=getPins(),top=[...new Set([...pins,...CN.slice().sort((a,b)=>(n[b]||0)-(n[a]||0))])].slice(0,5),chips=[...b.querySelectorAll('.chip[data-c]')];
+  chips.forEach(c=>{const i=pins.indexOf(c.dataset.c);c.style.order=i<0?10:i});
   chips.forEach(c=>{c.classList.toggle('xtra',!top.includes(c.dataset.c));});
   if(chips.length>5){
     const m=document.createElement('button');m.type='button';m.className='chip';m.textContent='More';

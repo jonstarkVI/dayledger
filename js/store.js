@@ -44,6 +44,16 @@ function paintCats(){
   });
 }
 const defCat=()=>selNew&&CN.includes(selNew)?selNew:(CN.includes('Work')?'Work':CN[0]);
+/* pinned categories lead the dial corners and the Add entry sheet */
+function getPins(){let p=[];try{p=JSON.parse(localStorage.getItem('dl_pins'))||[]}catch(e){}return p.filter(n=>CN.includes(n)).slice(0,4)}
+const PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 3 4H7l3-4zM12 14v6"/></svg>';
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-cpin]');if(!b)return;
+  const n=cats[+b.dataset.cpin].n;let p=getPins();
+  if(p.includes(n))p=p.filter(x=>x!==n);else if(p.length<4)p.push(n);else return void($('cpmsg').textContent='4 are pinned already. Unpin one first.');
+  try{localStorage.setItem('dl_pins',JSON.stringify(p))}catch(e){}
+  renderSheet();if(typeof drawTimer==='function')drawTimer();if(typeof gamRefresh==='function')gamRefresh();
+});
 const TRASH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
 const onColor=h=>{const[r,g,b]=rgb(h);return(r*299+g*587+b*114)/1000>125?'#10130c':'#fff'};
 function openCats(){closeCats();editCat=null;pendDel=null;newColor=freeColors(1)[0];const d=document.createElement('div');d.id='cs';d.innerHTML='<div class="scrim" data-cx="close"></div><div class="sheet" id="csb"></div>';document.body.appendChild(d);renderSheet()}
@@ -52,9 +62,9 @@ function renderSheet(){
   const keep=$('cn')?$('cn').value:'';
   if(editCat&&!CN.includes(editCat))editCat=null;
   const rows=cats.map((x,i)=>{const k=entries.filter(e=>e.c===x.n).length,pend=pendDel===x.n;
-    return`<div class="crow${editCat===x.n?' sel':''}" style="--cc:${SHOWN[x.n]};background:${SHOWN[x.n]};color:${onColor(SHOWN[x.n])}"><button type="button" class="cname" data-cpick="${i}" aria-label="Change colour of ${x.n}">${pend?'Move '+k+' to Other?':x.n}</button>${x.n==='Other'?'':`<button type="button" class="cdel" data-cdel="${i}" aria-label="${pend?'Confirm delete':'Delete'} ${x.n}">${TRASH}</button>`}</div>`}).join('');
+    return`<div class="crow${editCat===x.n?' sel':''}" style="--cc:${SHOWN[x.n]};background:${SHOWN[x.n]};color:${onColor(SHOWN[x.n])}"><button type="button" class="cname" data-cpick="${i}" aria-label="Change colour of ${x.n}">${pend?'Move '+k+' to Other?':x.n}</button>${x.n==='Other'?'':`<button type="button" class="cdel cpin${getPins().includes(x.n)?' on':''}" data-cpin="${i}" aria-pressed="${getPins().includes(x.n)}" aria-label="Pin ${x.n}">${PIN}</button>`}${x.n==='Other'?'':`<button type="button" class="cdel" data-cdel="${i}" aria-label="${pend?'Confirm delete':'Delete'} ${x.n}">${TRASH}</button>`}</div>`}).join('');
   const sw=freeColors(10,editCat).map(c=>c.toLowerCase());
-  $('csb').innerHTML=`<div class="grab"></div><div class="shd"><b>Categories</b><button class="btn pri" data-cx="close">Done</button></div><div class="cgrid">${rows}</div><div class="msg">Tap a name to change its colour.</div><div class="cnew"><span class="lb">${editCat?'Colour for '+editCat:'New category'}</span>${editCat?'':`<input id="cn" maxlength="24" placeholder="e.g. Gym, Reading, Project" value="${esc(keep)}">`}<div class="sw">${sw.map(c=>`<button type="button" class="swb${c===newColor.toLowerCase()?' on':''}" data-cc="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')}</div><div class="cpick"><input type="color" id="cpk" value="${newColor.toLowerCase()}" aria-label="Colour picker"><input id="chx" maxlength="7" value="${newColor.toUpperCase()}" aria-label="Hex code" autocomplete="off" spellcheck="false"></div><button class="btn pri" data-cx="add">${editCat?'Save colour':'Add category'}</button>${editCat?'<button type="button" class="btn" data-cback>Cancel</button>':''}<div class="msg" id="cmsg"></div></div>`;
+  $('csb').innerHTML=`<div class="grab"></div><div class="shd"><b>Categories</b><button class="btn pri" data-cx="close">Done</button></div><div class="cgrid">${rows}</div><div class="msg">Tap a name to change its colour. Pin up to 4.</div><div class="msg" id="cpmsg" role="status"></div><div class="cnew"><span class="lb">${editCat?'Colour for '+editCat:'New category'}</span>${editCat?'':`<input id="cn" maxlength="24" placeholder="e.g. Gym, Reading, Project" value="${esc(keep)}">`}<div class="sw">${sw.map(c=>`<button type="button" class="swb${c===newColor.toLowerCase()?' on':''}" data-cc="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')}</div><div class="cpick"><input type="color" id="cpk" value="${newColor.toLowerCase()}" aria-label="Colour picker"><input id="chx" maxlength="7" value="${newColor.toUpperCase()}" aria-label="Hex code" autocomplete="off" spellcheck="false"></div><button class="btn pri" data-cx="add">${editCat?'Save colour':'Add category'}</button>${editCat?'<button type="button" class="btn" data-cback>Cancel</button>':''}<div class="msg" id="cmsg"></div></div>`;
 }
 function addCat(){
   const say=t=>{$('cmsg').textContent=t},typed=$('chx').value.trim().replace(/^#?/,'#');
