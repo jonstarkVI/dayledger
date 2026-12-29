@@ -1,4 +1,4 @@
-# Day Ledger: setup guide
+# Daydial: setup guide
 
 ## 1. Put it on GitHub
 1. Create a free account at github.com, then click New repository. Name it `dayledger`, leave it Public, and click Create.

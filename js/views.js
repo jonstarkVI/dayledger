@@ -92,6 +92,7 @@ function render(){
   $('label').textContent=view==='day'?fmt(a,{weekday:'short',day:'numeric',month:'short'}):view==='week'?fmt(a,{day:'numeric',month:'short'})+' – '+fmt(b,{day:'numeric',month:'short'}):fmt(a,{month:'long',year:'numeric'});
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===view));
   $('tabs').style.setProperty('--i',['day','week','month'].indexOf(view));
+  $('app').classList.remove('qa-fresh');
   const host=$('app'),sig=view+'|'+ks[0];freshDay=sig!==lastSig;lastSig=sig;
   const old=host.querySelector('.card[data-dk]');let draft=null;
   if(old&&!justAdded){const q=i=>old.querySelector('#'+i),fs=q('fs').value,fe=q('fe').value,fn=q('fn'),fc=q('fc').value;

@@ -1,6 +1,6 @@
 /* Gamma theme: new Day screen, entry sheet and swipe actions.
    Beta and Aurora never run the layout code here. */
-const gam=()=>curPal==='gamma';
+const gam=()=>true;   /* every theme uses the Gamma layout; themes differ only in colour */
 const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
 
 function gamWeek(k){
@@ -82,6 +82,7 @@ function gamDates(){
   if(gam())document.querySelectorAll('.ewk [data-go]').forEach(b=>b.classList.toggle('fut',b.dataset.go>now));
 }
 function gamAfterRender(){
+  document.getElementById('app').classList.toggle('qa-fresh',freshDay);
   document.body.classList.remove('dock-away');gamDates();
   gamExtras();
   gamViewName();
@@ -135,8 +136,17 @@ function gamRefresh(){   /* categories changed while the sheet was open: redraw,
   $('fs').value=v[0];$('fe').value=v[1];$('fn').value=v[3];if(CN.includes(v[2]))$('fc').value=v[2];
   b.querySelectorAll('.chip[data-c]').forEach(x=>x.classList.toggle('on',x.dataset.c===$('fc').value));paintTimes();
 }
+/* short confirmation after the sheet closes, since the form's own message goes away with it */
+function savedToast(text){
+  if(!text)return;
+  const old=$('toast');if(old)old.remove();
+  const d=document.createElement('div');d.id='toast';d.setAttribute('role','status');
+  d.innerHTML='<span style="padding:10px 0">'+esc(text)+'</span>';
+  document.body.appendChild(d);setTimeout(()=>{if(d.isConnected)d.remove()},text==='Saved.'?2200:4500);
+}
 function gamSave(){
-  if(saveEntry(true)){const m=msg;closeSheet();msg=m;render();msg=''}
+  const wasEdit=!!editId;
+  if(saveEntry(true)){const m=msg;closeSheet();msg=m;render();msg='';savedToast(m==='Saved.'?(wasEdit?'Changes saved.':'Saved.'):m)}
   else if($('msg'))$('msg').textContent=msg;
 }
 const fab=document.createElement('button');fab.id='efab';fab.type='button';fab.textContent='+';fab.setAttribute('aria-label','Add entry');document.body.appendChild(fab);
@@ -220,7 +230,7 @@ function gamExtras(){
   gamSky();
   if(view==='day'&&!gCalm())document.querySelectorAll('.dial .dseg').forEach((el,i)=>{
     if(!freshDay&&el.dataset.edit!==justAdded)return;
-    el.animate([{strokeDasharray:'0 1440'},{strokeDasharray:el.getAttribute('stroke-dasharray')}],{duration:750,delay:freshDay?i*70:0,easing:'cubic-bezier(.3,1.2,.4,1)',fill:'backwards'});
+    el.animate([{strokeDasharray:'0 1440'},{strokeDasharray:el.getAttribute('stroke-dasharray')}],{duration:380,delay:freshDay?Math.min(i,5)*30:0,easing:'cubic-bezier(.3,1.2,.4,1)',fill:'backwards'});
   });
   gamWelcome();
 }
@@ -229,7 +239,7 @@ function gamWelcome(){
   if(seen||entries.length||$('ewel'))return;
   const day=[['Sleep',0,420],['Meals',450,500],['Commute',510,560],['Work',570,780],['Meals',790,840],['Study',870,1040],['Exercise',1080,1150],['Leisure',1200,1340]];
   const d=document.createElement('dialog');d.id='ewel';
-  d.innerHTML=`<h2>See where your day goes</h2><svg class="dial" viewBox="0 0 120 120" aria-hidden="true">${day.map((x,i)=>`<circle r="50" cx="60" cy="60" pathLength="1440" transform="rotate(-90 60 60)" stroke="${PAL.gamma[x[0]]}" stroke-dasharray="${x[2]-x[1]} ${1440-x[2]+x[1]}" stroke-dashoffset="${-x[1]}" style="animation-delay:${i*160}ms"/>`).join('')}</svg><p>This is a sample day. Yours starts empty: drag around the dial or tap + to add time.</p><button type="button" class="btn pri" autofocus>Start my day</button>`;
+  d.innerHTML=`<h2>See where your day goes</h2><svg class="dial" viewBox="0 0 120 120" aria-hidden="true">${day.map((x,i)=>`<circle r="50" cx="60" cy="60" pathLength="1440" transform="rotate(-90 60 60)" stroke="${(PAL[curPal]||PAL.gamma)[x[0]]}" stroke-dasharray="${x[2]-x[1]} ${1440-x[2]+x[1]}" stroke-dashoffset="${-x[1]}" style="animation-delay:${i*160}ms"/>`).join('')}</svg><p>This is a sample day. Yours starts empty: drag around the dial or tap + to add time.</p><button type="button" class="btn pri" autofocus>Start my day</button>`;
   d.querySelector('button').onclick=()=>d.close();
   d.addEventListener('close',()=>{try{localStorage.setItem('dl_welcomed','1')}catch(e){}d.remove()});
   document.body.appendChild(d);d.showModal();

@@ -18,8 +18,8 @@ function drawTimer(){
   if(ring){if(bar.parentNode!==ring)ring.appendChild(bar)}else if(bar.nextElementSibling!==app)app.before(bar);
   bar.classList.toggle('dock',!!ring);
   if(ring)return drawDock(t);
-  const top=t&&t.end?`<div class="trun" style="--cc:${CATS[t.c]}"><div><b>${esc(t.c)}</b><small>Not saved yet</small></div><button type="button" data-tdrop aria-label="Discard">×</button><button type="button" data-topen>Add note</button></div>`
-    :t?`<div class="trun" style="--cc:${CATS[t.c]}"><div><b>${esc(t.c)}</b><span id="tclock">${clock(Date.now()-t.t)}</span></div><button type="button" data-tdrop aria-label="Discard timer">×</button><button type="button" data-tstop>Stop</button></div>`
+  const top=t&&t.end?`<div class="trun" style="--cc:${CATS[t.c]}"><div><b>${esc(t.c)}</b><small>Not saved yet</small></div><button type="button" data-tdrop aria-label="Discard">Cancel</button><button type="button" data-topen>Add note</button></div>`
+    :t?`<div class="trun" style="--cc:${CATS[t.c]}"><div><b>${esc(t.c)}</b><span id="tclock">${clock(Date.now()-t.t)}</span></div><button type="button" data-tdrop aria-label="Cancel timer">Cancel</button><button type="button" data-tstop>Stop</button></div>`
     :'<p class="msg">What are you doing right now?</p>';
   bar.innerHTML=top+`<div class="tpick">${topCats().filter(c=>!t||c!==t.c).map(c=>`<button type="button" data-tgo="${esc(c)}" style="--cc:${CATS[c]}">${esc(c)}</button>`).join('')}</div>`;
 }
@@ -27,7 +27,7 @@ function drawDock(t){
   const mid=!t?'':`<div class="trun" style="--cc:${CATS[t.c]}"><b>${esc(t.c)}</b>`+(t.end
     ?'<small>Not saved yet</small><div><button type="button" data-topen>Add note</button>'
     :`<span id="tclock">${clock(Date.now()-t.t)}</span><div><button type="button" data-tstop>Stop</button>`)
-    +`<button type="button" data-tdrop aria-label="Discard timer">×</button></div></div>`;
+    +`<button type="button" data-tdrop aria-label="Cancel timer">Cancel</button></div></div>`;
   const short=c=>c;
   bar.innerHTML=mid+`<div class="tpick">${topCats().map(c=>`<button type="button" data-tgo="${esc(c)}" class="${t&&t.c===c?'on':''}" style="--cc:${CATS[c]}" aria-pressed="${!!(t&&t.c===c)}" aria-label="${t&&t.c===c?esc(c)+' timer running':'Start '+esc(c)+' timer'}"><i style="background:${CATS[c]}"></i><span>${esc(short(c))}</span></button>`).join('')}</div>`;
   liveArc();

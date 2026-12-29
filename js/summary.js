@@ -21,7 +21,7 @@ function openCat(c){
   if(ks.length===1){   /* a 24-hour strip: this category lit up, everything else faint */
     const seg=(e,k)=>`<i class="${k}" style="left:${(e.s/14.4).toFixed(2)}%;width:${Math.max(.8,(e.e-e.s)/14.4).toFixed(2)}%"></i>`;
     const others=entries.filter(e=>e.d===ks[0]&&e.c!==c);
-    vis=`<div class="cd-sec">Where it fell in the day</div><div class="cd-tk">${others.map(e=>seg(e,'o')).join('')}${list.map(e=>seg(e,'m')).join('')}</div><div class="cd-ax"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>12a</span></div>`;
+    vis=`<div class="cd-sec">Where it fell in the day</div><div class="cd-tk">${others.map(e=>seg(e,'o')).join('')}${list.map(e=>seg(e,'m')).join('')}</div><div class="cd-ax"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span><span>12 am</span></div>`;
   }else{               /* one bar per day; tap a bar to jump to that day */
     const per=ks.map(k=>list.filter(e=>e.d===k).reduce((a,e)=>a+e.e-e.s,0)),mx=Math.max(...per);
     vis=`<div class="cd-sec">${sc==='week'?'Day by day':'Through the month'}</div><div class="cd-bars${ks.length>8?' tight':''}">${ks.map((k,i)=>{
@@ -36,7 +36,7 @@ function openCat(c){
   });
   const d=document.createElement('div');d.id='cds';
   d.innerHTML=`<div class="scrim" data-cdx="close"></div><div class="sheet cd-sheet" style="--cc:${CATS[c]}" role="dialog" aria-modal="true" aria-label="${c} sessions"><div class="grab"></div>
-    <div class="cd-hero"><div class="cd-badge">${ring}</div><div class="cd-txt"><span class="cd-k">${esc($('label').textContent)}</span><h3>${c}</h3><p>${dur(tot).trim()} · ${list.length} ${list.length===1?'session':'sessions'}</p></div><button type="button" class="link" data-cdx="close">Done</button></div>
+    <div class="cd-hero"><div class="cd-badge">${ring}</div><div class="cd-txt"><span class="cd-k">${esc($('label').textContent)}</span><h3>${c}</h3><p>${dur(tot).trim()} · ${list.length} ${list.length===1?'session':'sessions'}</p></div><button type="button" class="link sx" data-cdx="close" aria-label="Close">×</button></div>
     <div class="cd-st"><div><b>${list.length}</b><span>${list.length===1?'Session':'Sessions'}</span></div><div><b>${dur(longest).trim()}</b><span>Longest</span></div><div><b>${dur(avg).trim()}</b><span>Average</span></div></div>
     ${vis}<div class="cd-sec">Sessions</div><div class="cd-list">${rows}</div><p class="cd-hint">Tap a session to edit it</p></div>`;
   document.body.appendChild(d);

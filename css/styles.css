@@ -549,3 +549,24 @@ button:focus:not(:focus-visible),.clk-dial:focus{outline:none}
 .vcard{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:16px}.vcard small{color:var(--mut)}
 .vline button{min-width:44px;border:0;background:none;color:var(--ink);font-size:22px}
 #vd [data-vadd]{width:100%}#vd [data-vadd]:disabled{opacity:.5}
+/* ---- portrait full-screen table: never squeeze columns until numbers collide; scroll sideways instead, Day column stays put ---- */
+@media (orientation:portrait){
+  .fsov:not(.rot) .fsb .tbl{overflow:visible}
+  .fsov:not(.rot) .fsb table{table-layout:auto;width:max-content;min-width:100%}
+  .fsov:not(.rot) .fsb :is(th,td):not(.sticky){min-width:46px;padding-left:3px;padding-right:3px}
+  .fsov:not(.rot) .fsb .pill{min-width:40px;padding-left:5px;padding-right:5px;white-space:nowrap}
+  .fsov:not(.rot) .fsb .pc{white-space:nowrap}
+  .fsov:not(.rot) .fsb td.tot b,.fsov:not(.rot) .fsb tfoot td b{white-space:nowrap}
+  .fsov:not(.rot) .fsb :is(th,td).sticky{position:sticky;left:0;z-index:3;isolation:isolate}
+  .fsov:not(.rot) .fsb thead th.sticky{z-index:5}
+}
+@media (orientation:portrait){
+  /* scrolled columns must not show through the gap left of the pinned Day column */
+  .fsov:not(.rot) .fsb{padding-left:0}
+  .fsov:not(.rot) .fsb :is(th,td).sticky{left:0;box-shadow:-14px 0 0 0 var(--solid),6px 0 0 0 var(--solid)!important}
+  .fsov:not(.rot) .fsb td.sticky{padding-left:12px}
+  .fsov:not(.rot) .fsb th.sticky{padding-left:12px}
+}
+@media (orientation:portrait){
+  .fsov:not(.rot) .fsb :is(th,td).sticky::after{content:"";position:absolute;top:0;bottom:0;left:100%;width:8px;background:var(--solid);pointer-events:none}
+}

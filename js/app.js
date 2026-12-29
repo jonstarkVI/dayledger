@@ -90,7 +90,7 @@ function renderSettings(){
   const seg=(attr,cur,items)=>`<div class="segm">${items.map(x=>`<button type="button" class="${x[0]===cur?'on':''}" ${attr}="${x[0]}">${x[1]}</button>`).join('')}</div>`;
   const hints={clock:'Opens a small round clock. Pick the hour, then the minutes.',wheel:'Opens small scroll wheels. Drag or flick; the numbers cycle round.'};
   const lbl=scopeLabel(xscope);
-  sb.innerHTML=`<div class="grab"></div><div class="shd"><b>Settings</b><button type="button" class="link" data-sx="close">Done</button></div>
+  sb.innerHTML=`<div class="grab"></div><div class="shd"><b>Settings</b><button type="button" class="link sx" data-sx="close" aria-label="Close">×</button></div>
   <div class="sgh">Theme</div>
   <div class="themes">${THEMES.map(x=>`<button type="button" class="th${x[0]===curPal?' on':''}" data-th="${x[0]}"><i style="background:${x[2]}">${{beta:'β',gamma:'γ'}[x[0]]||''}</i><span>${x[1]}</span></button>`).join('')}</div>
   <div class="sgh">Time entry</div>
@@ -131,7 +131,7 @@ async function doBackup(){
 async function shareBackup(){
   const m=$('bmsg'),f=shareable(backupJSON());
   if(!f){if(m)m.textContent='Sharing files isn’t available here. Use Save backup.';return}
-  try{await navigator.share({files:[f],title:'Day Ledger backup'});stampBackup();if(m)m.textContent='Backup shared. Make sure you chose somewhere safe, like Drive.'}
+  try{await navigator.share({files:[f],title:'Daydial backup'});stampBackup();if(m)m.textContent='Backup shared. Make sure you chose somewhere safe, like Drive.'}
   catch(e){if(m)m.textContent=e&&e.name==='AbortError'?'Share cancelled. No backup was made.':'Couldn’t share the backup. Try Save backup instead.'}
 }
 document.addEventListener('change',async ev=>{
@@ -144,7 +144,7 @@ document.addEventListener('change',async ev=>{
     j.entries.forEach(e=>{if(e&&typeof e.id==='string'&&/^[\w-]{1,64}$/.test(e.id)&&!have.has(e.id)&&Number.isFinite(e.s)&&Number.isFinite(e.e)&&e.s>=0&&e.e<=1440&&e.e>e.s&&/^\d{4}-\d\d-\d\d$/.test(e.d)){entries.push({id:e.id,d:e.d,s:e.s,e:e.e,c:CN.find(x=>x.toLowerCase()===cleanName(e.c).toLowerCase())||'Other',n:String(e.n||'').slice(0,120)});have.add(e.id);n++}});
     if(j.phone&&typeof j.phone==='object')Object.keys(j.phone).forEach(k=>{const p=j.phone[k];if(!/^\d{4}-\d\d-\d\d$/.test(k)||phone[k]||!p||typeof p!=='object')return;phone[k]={t:Math.max(0,Math.round(+p.t)||0),apps:(Array.isArray(p.apps)?p.apps:[]).filter(a=>a&&typeof a.n==='string'&&+a.m>0).map(a=>({n:a.n.slice(0,40),m:Math.round(+a.m),s:!!a.s}))}});
     persist();render();$('bmsg').textContent='Restored '+n+' new entries.';
-  }catch(err){$('bmsg').textContent='That file isn’t a Day Ledger backup.'}
+  }catch(err){$('bmsg').textContent='That file isn’t a Daydial backup.'}
 });
 addEventListener('resize',()=>{const d=$('fso');if(d&&innerWidth>innerHeight)d.classList.remove('rot')});
 const wcolOf=e=>e.target.closest&&e.target.closest('.wcol');
