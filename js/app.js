@@ -19,14 +19,14 @@ function undoToast(rec){
   document.body.appendChild(d);setTimeout(()=>d.remove(),6000);
 }
 function move(n){
-  if(view==='month'){cur.setDate(1);cur.setMonth(cur.getMonth()+n)}else cur.setDate(cur.getDate()+(view==='week'?7*n:n));
+  if(view==='month'){const d=cur.getDate();cur.setDate(1);cur.setMonth(cur.getMonth()+n);cur.setDate(Math.min(d,new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate()))}else cur.setDate(cur.getDate()+(view==='week'?7*n:n));
   editId=null;msg='';render();
 }
 document.addEventListener('click',ev=>{
   const t=ev.target;
   if(t.id==='save')return $('es')?gamSave():celebrateSave(t);
   const ac=t.closest('[data-acct]');if(ac)return acctAction(ac.dataset.acct);
-  if(t.id==='cancel'){if($('es'))closeSheet();editId=null;msg='';return render()}
+  if(t.id==='cancel'){if($('es'))return closeSheet();editId=null;msg='';return render()}
   const del=t.closest('[data-del]');
   if(del){
     const id=del.dataset.del,row=del.closest('.row');if(row&&row.classList.contains('out'))return;
@@ -53,7 +53,7 @@ document.addEventListener('click',ev=>{
   const ql=t.closest&&t.closest('[data-ql]');if(ql){const f=$('fs');if(f&&f.value){setTimeVal('e',tm(f.value)+Number(ql.dataset.ql));bump('te')}return}
   const tr=t.closest('[data-tr]');if(tr)return openTime(tr.dataset.tr);
   const tpx=t.closest('[data-tpx]');if(tpx)return tpx.dataset.tpx==='set'?setTime():cancelTime();
-  const ch=t.closest('[data-c]');if(ch){$('fc').value=ch.dataset.c;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===ch));return}
+  const ch=t.closest('[data-c]');if(ch){$('fc').value=ch.dataset.c;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===ch));if($('es')&&typeof applyAddPins==='function')applyAddPins();return}
   if(t.id==='psave'){const k=key(cur),p=phone[k]||{t:0,apps:[]};p.t=Math.max(0,Math.min(1440,Math.round((+$('ph').value||0)*60+(+$('pm').value||0))));phone[k]=p;persist();return render()}
   if(t.id==='padd'){const n=$('an').value.trim(),m=Math.round(+$('am').value);if(!n||!(m>0&&m<=1440))return;const k=key(cur),p=phone[k]||{t:0,apps:[]};p.apps=p.apps||[];p.apps.push({n,m,s:$('as').checked});phone[k]=p;persist();return render()}
   const pd=t.closest('[data-pdel]');if(pd){const k=key(cur);phone[k].apps.splice(+pd.dataset.pdel,1);persist();return render()}
@@ -169,10 +169,10 @@ document.addEventListener('change',async ev=>{
     const have=new Set(entries.map(e=>e.id));   /* also blocks repeats inside one file */let n=0;
     j.entries.forEach(e=>{if(e&&typeof e.id==='string'&&/^[\w-]{1,64}$/.test(e.id)&&!have.has(e.id)&&Number.isFinite(e.s)&&Number.isFinite(e.e)&&e.s>=0&&e.e<=1440&&e.e>e.s&&/^\d{4}-\d\d-\d\d$/.test(e.d)){entries.push({id:e.id,d:e.d,s:e.s,e:e.e,c:CN.find(x=>x.toLowerCase()===cleanName(e.c).toLowerCase())||'Other',n:String(e.n||'').slice(0,120)});have.add(e.id);n++}});
     if(j.phone&&typeof j.phone==='object')Object.keys(j.phone).forEach(k=>{const p=j.phone[k];if(!/^\d{4}-\d\d-\d\d$/.test(k)||phone[k]||!p||typeof p!=='object')return;phone[k]={t:Math.max(0,Math.round(+p.t)||0),apps:(Array.isArray(p.apps)?p.apps:[]).filter(a=>a&&typeof a.n==='string'&&+a.m>0).map(a=>({n:a.n.slice(0,40),m:Math.round(+a.m),s:!!a.s}))}});
-    persist();render();$('bmsg').textContent='Restored '+n+' new entries.';
-  }catch(err){$('bmsg').textContent='That file isn’t a Daydial backup.'}
+    persist();render();if($('bmsg'))$('bmsg').textContent='Restored '+n+(n===1?' new entry.':' new entries.');
+  }catch(err){if($('bmsg'))$('bmsg').textContent='That file isn’t a Daydial backup.'}
 });
-addEventListener('resize',()=>{const d=$('fso');if(d&&innerWidth>innerHeight)d.classList.remove('rot')});
+addEventListener('resize',()=>{const d=$('fso');if(d&&innerWidth>innerHeight&&d.classList.contains('rot')){d.classList.remove('rot');d.querySelector('[data-fsr]').textContent=fsrLabel(d)}});
 const wcolOf=e=>e.target.closest&&e.target.closest('.wcol');
 document.addEventListener('pointerdown',e=>{
   const c=wcolOf(e);if(!c||e.button>0)return;
@@ -199,11 +199,12 @@ document.addEventListener('wheel',e=>{
   colStop(c);colMove(c,c._p+e.deltaY/WH*.8*(WHEEL_GAIN[c.dataset.col]||1));
   clearTimeout(c._wt);c._wt=setTimeout(()=>colAnim(c,Math.round(c._p),140),110);
 },{passive:false});
-document.addEventListener('wchange',e=>{const w=e.target.closest('.wheel').dataset.w;setTimeVal(w,wheelRead(w),true)});
+document.addEventListener('wchange',e=>{if(!e.target.closest('#tp'))return;const w=e.target.closest('.wheel').dataset.w;setTimeVal(w,wheelRead(w),true)});
 let tx=0,ty=0,tt=0,tok=false;
 document.addEventListener('touchstart',e=>{const p=e.touches[0];tx=p.clientX;ty=p.clientY;tt=Date.now();tok=e.touches.length===1&&!e.target.closest('.tbl,.esw,.ewk,input,.sheet,.scrim,.fsov,.wheel,.clk,.dial circle')&&tx>24&&tx<innerWidth-24},{passive:true});
 document.addEventListener('touchend',e=>{
   if(!tok)return;tok=false;const p=e.changedTouches[0],dx=p.clientX-tx,dy=p.clientY-ty;
+  if(drawing&&drawing.on||performance.now()-swiped<300||['vd','tp','cds','cs','es','st','fso','ewel'].some(id=>$(id)))return;
   if(Date.now()-tt>700||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6)return;
   const V=['day','week','month'],i=V.indexOf(view)+(dx<0?1:-1);if(i<0||i>2)return;
   view=V[i];editId=null;msg='';render();try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}
@@ -211,7 +212,10 @@ document.addEventListener('touchend',e=>{
 
 let seenDay=key(new Date());
 document.addEventListener('visibilitychange',()=>{
-  const now=key(new Date());if(document.hidden||now===seenDay)return;
+  const now=key(new Date());if(document.hidden)return;
+  const busy=['vd','tp','cds','cs','es','st','fso'].some(id=>$(id));
+  if(now===seenDay){if(!busy&&view==='day'&&key(cur)===now&&!drawing&&!sw)render();return}   /* bring the Now marker up to date */
+  if($('es'))return;   /* don't move an open entry to another day */
   if(key(cur)===seenDay&&!editId){cur=pk(now);msg=''}
   seenDay=now;render();
 });
@@ -236,9 +240,13 @@ function syncFocus(){
 const syncBack=()=>{
   syncFocus();
   const open=['vd','tp','cds','cs','es','st','fso'].some(id=>$(id));
+  document.documentElement.classList.toggle('locked',open);
   if(open&&!pushed){pushed=true;history.pushState({overlay:1},'')}
-  else if(!open&&pushed){pushed=false;skipPop++;history.back()}
+  else if(!open&&pushed){pushed=false;skipPop++;history.back();closedAt=performance.now()}
 };
+/* a quick second tap on Save or Close must not land on whatever was underneath */
+let closedAt=-1e9;
+document.addEventListener('click',e=>{if(e.isTrusted&&e.detail>0&&performance.now()-closedAt<300&&!e.target.closest('#toast')){e.stopPropagation();e.preventDefault()}},true);
 new MutationObserver(syncBack).observe(document.body,{childList:true});
 addEventListener('popstate',()=>{
   if(skipPop){skipPop--;return}

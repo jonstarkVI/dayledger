@@ -7,7 +7,7 @@ const ALSO={study:'studying studied studies revision homework assignment exam pr
 function parseSpeech(said,categories,now,formStart,learned){
   let text=said.toLowerCase().replace(/\b([ap])\.\s?m\.?/g,'$1m').replace(/[,;!?]|\.(?!\d)/g,' ')
     .replace(/\b(twenty|thirty|forty|fifty)[ -](one|two|three|four|five|six|seven|eight|nine)\b/g,(_,t,u)=>NUMS[t]+NUMS[u])
-    .replace(new RegExp('(?<!\\bone on )\\b('+Object.keys(NUMS).join('|')+')\\b(?! on one\\b)','g'),w=>NUMS[w])
+    .replace(new RegExp('(?<!\\bone[ -]on[ -])\\b('+Object.keys(NUMS).join('|')+')\\b(?![ -]on[ -]one\\b)','g'),w=>NUMS[w])
     .replace(/\bhalf an hour\b/g,'30 minutes').replace(/\b(\d+) and a half hours?\b/g,'$1.5 hours').replace(/\ban hour and a half\b/g,'90 minutes').replace(/\ban hour\b/g,'1 hour')
     .replace(/\b(till|until|to) now\b/g,'$1 '+hm(now).replace(/^(\d)/,'0$1').slice(-5)).replace(/\s+/g,' ').trim();
   text=shortUnits(text);
@@ -77,7 +77,7 @@ function normalise(said){
     .replace(/\b(?:um+|uh+|hmm+|you know|basically|actually)\b,?/g,' ').replace(/\b(?:for|of) like (?=\d|an? |half|quarter)/g,'for ').replace(/\blike (?=\d+ ?(?:hours?|hrs?|h|minutes?|mins?|m)\b)/g,'')
     .replace(/\bone on one\b/g,'one-on-one').replace(/\b(?:12 |twelve )?(?:noon|midday)\b/g,'noon').replace(/\b(?:12|twelve) midnight\b/g,'midnight').replace(/\bo'? ?clock\b/g,'')
     .replace(/\b(twenty|thirty|forty|fifty)[ -](one|two|three|four|five|six|seven|eight|nine)\b/g,(_,t,u)=>NUMS[t]+NUMS[u])
-    .replace(new RegExp('\\b('+w+')\\b','g'),x=>NUMS[x])
+    .replace(new RegExp('(?<!one-on-)\\b('+w+')\\b(?!-on-one)','g'),x=>NUMS[x])
     .replace(/(\d) oh (\d)\b/g,'$1:0$2').replace(/\b(?:a )?quarter of an hour\b/g,'15 minutes').replace(/\b(\d+) and half\b/g,'$1 and a half')
     .replace(/\bbetween (\d{1,2}(?:[:. ]\d\d)?(?: ?[ap]m)?|noon) and /g,'from $1 to ')
     .replace(/\b(?:started|starting|began) (?:at |from )?(\d{1,2}(?:[:. ]\d\d)?(?: ?[ap]m)?) (?:and )?(?:finished|ended|ending|stopped) (?:at )?/g,'from $1 to ')
@@ -212,6 +212,7 @@ document.addEventListener('click',e=>{
   document.addEventListener('click',e=>{if(held||Date.now()<until){until=0;e.stopPropagation();e.preventDefault()}},true);
 })();
 let listening=null;
+function stopVoice(){if(listening)listening.abort()}
 /* a pause can cut a sentence in two: rejoin "from 9" + "to 11" without a break */
 const joinSpeech=(a,b)=>!a?b:!b?a:a+(/\b(?:from|to|till|until|at|and|for|between)$/i.test(a)||/^(?:to|till|until|and a half|am|pm)\b/i.test(b)?' ':', ')+b;
 const voiceSay=t=>{const el=$('voice-status');if(el)el.textContent=t};
@@ -244,7 +245,7 @@ function startVoice(){
 
     const filled=[];
     if(d.start!=null){$('fs').value=hm(d.start);$('fe').value=hm(d.end);paintTimes();filled.push(fmtT(d.start)+' – '+fmtT(d.end));bump('ts');bump('te')}
-    if(d.category){$('fc').value=d.category;document.querySelectorAll('.chip[data-c]').forEach(c=>{const on=c.dataset.c===d.category;c.classList.toggle('on',on);if(on)c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),900)});filled.push(d.category)}
+    if(d.category){$('fc').value=d.category;document.querySelectorAll('.chip[data-c]').forEach(c=>{const on=c.dataset.c===d.category;c.classList.toggle('on',on);if(on)c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),900)});filled.push(d.category)}if(typeof applyAddPins==='function')applyAddPins();
     if(d.note){$('fn').value=d.note;const f=$('fn');f.classList.add('flash');setTimeout(()=>f.classList.remove('flash'),900);filled.push(d.note)}
     voiceSay(filled.length?'✓ '+filled.join(' · ')+(d.guessed?' (check AM/PM)':''):'Heard “'+said+'”, but found nothing to fill.');
     try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
@@ -270,6 +271,6 @@ function startVoice(){
     };
     try{r.start()}catch(e){failed=true;listening=null;mic(false);voiceSay('Couldn’t start the microphone. Try again.')}
   };
-  listening=me={stop(){want=false;try{r.stop()}catch(e){finish()}}};hush(8000);mic(true);showLive();session();
+  listening=me={stop(){want=false;try{r.stop()}catch(e){finish()}},abort(){want=false;clearTimeout(quiet);listening=null;mic(false);try{r.abort()}catch(e){}}};hush(8000);mic(true);showLive();session();
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-mic]'))startVoice()});

@@ -1,6 +1,6 @@
 function form(k){
   const ex=editId&&entries.find(e=>e.id===editId);
-  const list=forDay(k),last=list.length?list[list.length-1].e:540;
+  const list=forDay(k),last=list.length?Math.max(...list.map(x=>x.e)):540;
   const s=ex?ex.s:Math.min(last,1380),e=(ex?ex.e:s+60)%1440,c=ex?ex.c:defCat();
   const fk=[k,editId||'',list.length,last,CN.join(','),defCat(),msg,tmode].join('|');
   return`<div class="card" data-fk="${esc(fk)}" data-dk="${k}|${editId||''}" data-s0="${hm(s)}" data-e0="${hm(e)}" data-c0="${esc(c)}"><div class="ahd"><h2>${ex?'Edit entry':'Add entry'}</h2><button type="button" class="mic" data-mic aria-label="Speak your entry"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div><div class="msg" id="voice-status" aria-live="polite"></div>
@@ -68,7 +68,7 @@ function openFs(){
   d.innerHTML=`<div class="fsbar"><div><b>${esc($('label').textContent)}</b><small>Tap a day to open it</small></div><div class="fsbtns"><button class="btn sm" data-fsr>${fsrLabel(d)}</button><button class="btn pri sm" data-fsx>Done</button></div></div><div class="fsb">${h}</div>`;
   document.body.appendChild(d);document.body.style.overflow='hidden';
 }
-function closeFs(){const d=$('fso');if(d)d.remove();document.body.style.overflow=''}
+function closeFs(){const d=$('fso');if(d){d.remove();document.body.style.overflow=''}}
 function weekView(ks){
   const t=totals(ks);
   return`<div class="card"><h2>Week summary</h2>${stats(ks,t)}${donut(t)}</div>${tableCard(ks,t)}`;
@@ -81,19 +81,33 @@ function monthView(ks){
 }
 
 const seenList=new WeakSet();
-function listScroll(){
+function listEnd(hl){   /* whole pixels, so a swipe at the end of the list carries on to the page */
+  const cs=getComputedStyle(hl),k=[...hl.children];
+  if(!k.length||cs.display!=='flex'||cs.flexDirection!=='column')return hl.scrollHeight;
+  const tot=k.reduce((t,x)=>t+x.getBoundingClientRect().height,0)+(parseFloat(cs.rowGap)||0)*(k.length-1)+(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
+  return Math.max(0,Math.floor(tot-hl.getBoundingClientRect().height));
+}
+function listScroll(keep){
   const hl=$('hlist');if(!hl||seenList.has(hl))return;seenList.add(hl);
   const nr=hl.querySelector('.row.new,.erow.new')?.closest('.row,.esw');
-  hl.scrollTop=nr?Math.max(0,nr.offsetTop-(hl.clientHeight-nr.offsetHeight)/2):hl.scrollHeight;
+  if(nr)hl.scrollTop=Math.max(0,nr.offsetTop-(hl.clientHeight-nr.offsetHeight)/2);
+  else if(keep!=null)hl.scrollTop=keep;
+  else{hl.scrollTop=listEnd(hl);const at=hl.scrollTop;
+    if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(()=>{if(hl.isConnected&&Math.abs(hl.scrollTop-at)<2)hl.scrollTop=listEnd(hl)})}
 }
 let lastView=-1,lastSig='',freshDay=true,justAdded=null;
 function render(){
+  dayIdx=indexDays();
+  try{drawView()}finally{dayIdx=null}
+}
+function drawView(){
   const ks=days(),a=pk(ks[0]),b=pk(ks[ks.length-1]);
   $('label').textContent=view==='day'?fmt(a,{weekday:'short',day:'numeric',month:'short'}):view==='week'?fmt(a,{day:'numeric',month:'short'})+' – '+fmt(b,{day:'numeric',month:'short'}):fmt(a,{month:'long',year:'numeric'});
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===view));
   $('tabs').style.setProperty('--i',['day','week','month'].indexOf(view));
   $('app').classList.remove('qa-fresh');
   const host=$('app'),sig=view+'|'+ks[0];freshDay=sig!==lastSig;lastSig=sig;
+  const prevList=$('hlist'),keepList=!freshDay&&prevList?prevList.scrollTop:null;
   const old=host.querySelector('.card[data-dk]');let draft=null;
   if(old&&!justAdded){const q=i=>old.querySelector('#'+i),fs=q('fs').value,fe=q('fe').value,fn=q('fn'),fc=q('fc').value;
     draft={dk:old.dataset.dk,t:fs!==old.dataset.s0||fe!==old.dataset.e0?[fs,fe]:null,n:fn.value!==fn.defaultValue?fn.value:null,c:fc!==old.dataset.c0?fc:null}}
@@ -104,8 +118,10 @@ function render(){
     if(nk.length===ok.length){nk.forEach((n,i)=>{if(n.dataset.fk&&ok[i].dataset.fk===n.dataset.fk)return;if(ok[i].outerHTML!==n.outerHTML)ok[i].replaceWith(n)})}else host.innerHTML=html;
   }else host.innerHTML=html;
   $('today').classList.toggle('ontoday',ks.includes(key(new Date())));
+  const switched=lastView>=0&&lastView!==['day','week','month'].indexOf(view);
   lastView=['day','week','month'].indexOf(view);
-  initForm();restoreDraft(draft);listScroll();gamAfterRender();justAdded=null;setSync();
+  if(switched)scrollTo(0,0);   /* a new view opens at its top */
+  initForm();restoreDraft(draft);gamAfterRender();listScroll(keepList);justAdded=null;setSync();
 }
 
 function restoreDraft(d){

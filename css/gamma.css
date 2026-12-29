@@ -1478,3 +1478,8 @@ body[data-sky=night]{--sky:rgba(95,105,255,.38)}body[data-sky=dawn]{--sky:rgba(2
   -webkit-mask:radial-gradient(circle closest-side,#000 0 39%,transparent 40.6% 53%,#000 54.6%);
   mask:radial-gradient(circle closest-side,#000 0 39%,transparent 40.6% 53%,#000 54.6%);
 }
+
+/* + sheet with pinned shortcuts: only the pinned categories (plus the chosen one) are shown */
+#esb .chip[data-c][hidden]{display:none!important}
+/* Manage categories: no colour dots in the Shortcuts lists */
+#csb .pinchip i{display:none}

@@ -6,7 +6,7 @@ const running=()=>{try{const t=JSON.parse(localStorage.getItem(TK));return t&&ty
 function topCats(){
   /* pinned shortcuts are exactly what shows around the dial; the saved automatic picks stay untouched so Reset brings them back */
   const pins=getPins('dial');if(pins.length)return pins;
-  let q=[];try{q=JSON.parse(localStorage.getItem('dl_quick'))||[]}catch(e){}
+  let q=[];try{q=JSON.parse(localStorage.getItem('dl_quick'))||[]}catch(e){}if(!Array.isArray(q))q=[];
   const from=key(new Date(Date.now()-30*864e5)),n={};entries.forEach(e=>{if(e.d>=from)n[e.c]=(n[e.c]||0)+1});
   const out=[...new Set([...getPins('dial'),...q,...Object.keys(n).sort((a,b)=>n[b]-n[a]),'Study','Classes','Meals','Social Media',...CN])].filter(c=>CN.includes(c)&&c!=='Other').slice(0,4);
   try{if(entries.length)localStorage.setItem('dl_quick',JSON.stringify(out))}catch(e){}
@@ -26,7 +26,7 @@ function drawTimer(){
   bar.innerHTML=top+`<div class="tpick">${topCats().filter(c=>!t||c!==t.c).map(c=>`<button type="button" data-tgo="${esc(c)}" style="--cc:${CATS[c]}">${esc(c)}</button>`).join('')}</div>`;
 }
 function drawDock(t){
-  const mid=!t?'':`<div class="trun" style="--cc:${CATS[t.c]}"><b>${esc(t.c)}</b>`+(t.end
+  const mid=!t?'':`<div class="trun" style="--cc:${CATS[t.c]||CATS.Other}"><b>${esc(t.c)}</b>`+(t.end
     ?'<small>Not saved yet</small><div><button type="button" data-topen>Add note</button>'
     :`<span id="tclock">${clock(Date.now()-t.t)}</span><div><button type="button" data-tstop>Stop</button>`)
     +`<button type="button" data-tdrop aria-label="Cancel timer">Cancel</button></div></div>`;
@@ -41,7 +41,7 @@ function liveArc(){
   if(!t||t.end||key(cur)!==key(now)){if(a)a.remove();return}
   const st=new Date(t.t),s=key(st)===key(now)?st.getHours()*60+st.getMinutes():0,len=Math.max(6,nowMin()-s);
   if(!a){a=document.createElementNS('http://www.w3.org/2000/svg','circle');Object.entries({class:'dlive',r:50,cx:60,cy:60,pathLength:1440,transform:'rotate(-90 60 60)'}).forEach(x=>a.setAttribute(...x));svg.appendChild(a)}
-  a.style.stroke=CATS[t.c];a.setAttribute('stroke-dasharray',`${len} ${1440-len}`);a.setAttribute('stroke-dashoffset',-s);
+  a.style.stroke=CATS[t.c]||CATS.Other;a.setAttribute('stroke-dasharray',`${len} ${1440-len}`);a.setAttribute('stroke-dashoffset',-s);
 }
 /* Stop: open Add entry already filled in; the note is optional. Kept until saved or discarded. */
 function openTimer(t){
@@ -61,7 +61,7 @@ document.addEventListener('click',ev=>{
 },true);
 /* switching activity saves the previous one directly, split at each midnight */
 function saveTimer(t){
-  let a=new Date(t.t);const end=new Date(t.end||Math.max(Date.now(),t.t+60000));
+  let a=new Date(t.t);const end=new Date(t.end||Math.min(Math.max(Date.now(),t.t+60000),t.t+1439*60000));
   while(a<end){
     const midnight=new Date(a.getFullYear(),a.getMonth(),a.getDate()+1),b=end<midnight?end:midnight;
     const s=a.getHours()*60+a.getMinutes(),e=b===midnight?1440:b.getHours()*60+b.getMinutes();

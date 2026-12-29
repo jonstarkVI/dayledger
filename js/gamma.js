@@ -71,7 +71,7 @@ function gamMotion(){
   if(wk){const m=wk.querySelector('button').dataset.go;if(gWeek&&m!==gWeek)wk.classList.add(m>gWeek?'from-r':'from-l');gWeek=m}
 }
 let gMore=false;
-const todayBtn=document.createElement('button');todayBtn.id='etoday';todayBtn.type='button';todayBtn.textContent='Today';document.body.appendChild(todayBtn);
+const todayBtn=document.createElement('button');todayBtn.id='etoday';todayBtn.type='button';todayBtn.hidden=true;todayBtn.textContent='Today';document.body.appendChild(todayBtn);
 todayBtn.onclick=()=>{cur=new Date();render()};
 function gamLegend(){
   const leg=document.querySelector('#app .donut .leg');if(!leg)return;
@@ -117,18 +117,28 @@ function gamAfterRender(){
 addEventListener('scroll',gamScroll,{passive:true});
 
 /* ---------- entry sheet (reuses the normal entry form) ---------- */
-function closeSheet(){const d=$('es');if(d)d.remove();editId=null;msg=''}
+function closeSheet(){const d=$('es');if(d){if(typeof stopVoice==='function')stopVoice();d.remove()}editId=null;msg=''}
 function fillSheet(){
   const k=key(cur),ex=editId&&entries.find(e=>e.id===editId),b=$('esb');
   b.innerHTML='<div class="grab"></div>'+form(k)+(ex?`<button type="button" class="btn edel" data-del="${ex.id}">Delete entry</button>`:'')+'<button type="button" class="link" data-esx aria-label="Close">×</button>';
   b.dataset.cats=CN.join('|');initForm();
-  /* every category is shown; pinned ones come first (in pin order), then the rest by how often they are used */
+  /* pinned ones come first (in pin order), then the rest by how often they are used */
   const n={};entries.forEach(e=>n[e.c]=(n[e.c]||0)+1);
   const pins=getPins('add'),rest=CN.filter(c=>!pins.includes(c)).sort((a,b)=>(n[b]||0)-(n[a]||0)),ord=[...pins,...rest];
   b.querySelectorAll('.chip[data-c]').forEach(c=>{c.style.order=ord.indexOf(c.dataset.c);c.classList.toggle('pinned',pins.includes(c.dataset.c))});
+  applyAddPins();
+}
+/* With + sheet shortcuts pinned, the + sheet shows only those categories (Manage stays, to reach the others).
+   The category already chosen stays visible too, so editing an entry, a timer, a swipe-copy or a voice pick
+   with an unpinned category still shows it. A new entry whose default category is not pinned starts on the first pinned one. */
+function applyAddPins(fresh){
+  const b=$('esb');if(!b)return;
+  const pins=getPins('add'),fc=$('fc');if(!fc)return;
+  if(fresh&&!editId&&pins.length&&!pins.includes(fc.value)){fc.value=pins[0];b.querySelectorAll('.chip[data-c]').forEach(x=>x.classList.toggle('on',x.dataset.c===fc.value))}
+  b.querySelectorAll('.chip[data-c]').forEach(c=>{c.hidden=pins.length>0&&!pins.includes(c.dataset.c)&&c.dataset.c!==fc.value});
 }
 function openSheet(preset){
-  const old=$('es');if(old)old.remove();
+  const old=$('es');if(old){if(typeof stopVoice==='function')stopVoice();old.remove()}
   const d=document.createElement('div');d.id='es';d.innerHTML='<div class="scrim" data-esx></div><div class="sheet" id="esb"></div>';
   document.body.appendChild(d);fillSheet();
   if(editId)return;
@@ -136,16 +146,19 @@ function openSheet(preset){
   if(p.s==null&&key(cur)===key(new Date())){   /* default: from the last entry until now */
     const list=forDay(key(cur)),last=list.length?Math.max(...list.map(e=>e.e)):null;
     if(last!=null&&nowMin()>last)p={...p,s:last,e:nowMin()};
+    else if(last!=null&&last>nowMin()&&nowMin()>0)p={...p,s:Math.max(0,nowMin()-60),e:nowMin()};   /* never suggest a time that hasn't happened */
   }
+  if(p.len&&p.s!=null&&p.s+p.len<=1440)p={...p,e:p.s+p.len};
   if(p.s!=null){$('fs').value=hm(p.s);$('fe').value=hm(p.e%1440);paintTimes()}
   if(p.c&&CN.includes(p.c)){$('fc').value=p.c;d.querySelectorAll('.chip[data-c]').forEach(x=>x.classList.toggle('on',x.dataset.c===p.c))}
   if(p.n)$('fn').value=p.n;
+  applyAddPins(!(p.c&&CN.includes(p.c)));
 }
 function gamRefresh(){   /* categories changed while the sheet was open: redraw, keep what was typed */
   const b=$('esb');if(!b||b.dataset.cats===CN.join('|'))return;
   const v=['fs','fe','fc','fn'].map(i=>$(i).value);fillSheet();
   $('fs').value=v[0];$('fe').value=v[1];$('fn').value=v[3];if(CN.includes(v[2]))$('fc').value=v[2];
-  b.querySelectorAll('.chip[data-c]').forEach(x=>x.classList.toggle('on',x.dataset.c===$('fc').value));paintTimes();
+  b.querySelectorAll('.chip[data-c]').forEach(x=>x.classList.toggle('on',x.dataset.c===$('fc').value));paintTimes();applyAddPins();
 }
 /* short confirmation after the sheet closes, since the form's own message goes away with it */
 function savedToast(text){
@@ -168,6 +181,8 @@ function deleteWithUndo(id){
 }
 document.addEventListener('click',e=>{
   const t=e.target;if(!t.closest)return;
+  const nd=t.closest('.hnode');if(nd&&!t.closest('[data-cat]')){const i=nd.querySelector('[data-cat]');if(i)return openCat(i.dataset.cat)}
+  const hb=t.closest('.hblk');if(hb){const r=hb.closest('.esw');if(r&&entries.some(x=>x.id===r.dataset.id)){editId=r.dataset.id;msg='';return openSheet()}}
   const g=t.closest('.egap');if(g){editId=null;msg='';return openSheet({s:+g.dataset.gs,e:+g.dataset.ge})}
   if(t.closest('[data-esx]')||t.closest('#es [data-del]'))closeSheet();
 });
@@ -176,8 +191,8 @@ document.addEventListener('click',e=>{
 let sw=null,swiped=-1e9;
 document.addEventListener('pointerdown',e=>{
   if(!e.target.closest)return;
-  const row=e.target.closest('.esw'),wk=e.target.closest('.ewk'),sh=e.target.closest('#esb');
-  if(row||wk||sh&&sh.scrollTop<=0&&!e.target.closest('.wheel,.clk,input'))sw={row,wk,sh,x:e.clientX,y:e.clientY,dx:0,dy:0,id:e.pointerId};
+  const row=e.target.closest('.esw'),wk=e.target.closest('.ewk');
+  if(row||wk)sw={row,wk,x:e.clientX,y:e.clientY,dx:0,dy:0,id:e.pointerId};
 });
 document.addEventListener('pointermove',e=>{
   if(!sw||e.pointerId!==sw.id)return;
@@ -189,7 +204,7 @@ document.addEventListener('pointermove',e=>{
 });
 function swipeEnd(e){
   if(!sw||e.pointerId!==sw.id)return;
-  const{row,wk,sh,dx,dy}=sw;sw=null;
+  const{row,wk,dx,dy}=sw;sw=null;
   const flat=Math.abs(dx)>Math.abs(dy)*1.4,ok=e.type==='pointerup';
   if(row){
     row.querySelector('.erow').style.transform='';row.classList.remove('r','l');
@@ -197,11 +212,27 @@ function swipeEnd(e){
     if(!ok||!flat||Math.abs(dx)<80)return;
     const x=entries.find(v=>v.id===row.dataset.id);if(!x)return;
     if(dx<0)return deleteWithUndo(x.id);
-    editId=null;msg='';return openSheet({c:x.c,n:x.n});
+    editId=null;msg='';return openSheet({c:x.c,n:x.n,len:x.e-x.s});
   }
   if(wk&&ok&&flat&&Math.abs(dx)>60){swiped=e.timeStamp;cur.setDate(cur.getDate()+(dx<0?7:-7));return render()}
-  if(sh&&ok&&dy>90&&dy>Math.abs(dx)*1.4)closeSheet();
 }
+/* every sheet closes with a swipe down from its top */
+let pull=null;
+document.addEventListener('touchstart',e=>{
+  pull=null;if(e.touches.length!==1||!e.target.closest)return;
+  const sh=e.target.closest('.sheet');if(!sh||sh.scrollTop>0||e.target.closest('.wheel,.clk,input,textarea,select'))return;
+  const p=e.touches[0];pull={sh,x:p.clientX,y:p.clientY,dx:0,dy:0};
+},{passive:true});
+document.addEventListener('touchmove',e=>{
+  if(!pull)return;const p=e.touches[0];pull.dx=p.clientX-pull.x;pull.dy=p.clientY-pull.y;
+  if(pull.dy<-8||Math.abs(pull.dx)>Math.max(12,pull.dy)){pull=null;return}
+  if(pull.dy>0&&e.cancelable)e.preventDefault();
+},{passive:false});
+document.addEventListener('touchend',()=>{
+  const q=pull;pull=null;if(!q||!q.sh.isConnected||q.dy<=90||q.dy<=Math.abs(q.dx)*1.4)return;
+  closeTop();
+});
+document.addEventListener('touchcancel',()=>{pull=null});
 document.addEventListener('pointerup',swipeEnd);document.addEventListener('pointercancel',swipeEnd);
 /* after a drag on the dial the click can land on the sheet's scrim (the arc is gone by then), which would close the sheet straight away, so swallow that click wherever it lands */
 document.addEventListener('click',e=>{if(e.timeStamp-swiped<250&&e.target.closest&&(e.target.closest('.esw,.ewk,.dial')||e.timeStamp-swiped<150&&document.getElementById('es'))){e.stopPropagation();e.preventDefault()}},true);

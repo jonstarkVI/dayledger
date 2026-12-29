@@ -2,7 +2,7 @@
 const WHEEL_GAIN={h:1.7,m:2.4,p:1};   /* finger distance multiplier: bigger = faster */
 const FLING_TAU=300;                  /* momentum: bigger = keeps spinning longer */
 const modn=(a,n)=>((a%n)+n)%n;
-const wcol=(w,c)=>document.querySelector('.wheel[data-w="'+w+'"] .wcol[data-col="'+c+'"]');
+const wcol=(w,c)=>document.querySelector('#tp .wheel[data-w="'+w+'"] .wcol[data-col="'+c+'"]');
 const colLoop=c=>c.dataset.loop==='1';
 const colN=c=>+c.dataset.n;
 const colVal=c=>colLoop(c)?modn(Math.round(c._p),colN(c)):Math.max(0,Math.min(colN(c)-1,Math.round(c._p)));
@@ -60,7 +60,7 @@ const clockHTML=w=>{
     <div class="ckhead"><button type="button" class="ckh" data-ckm="h"></button><b>:</b><button type="button" class="ckm" data-ckm="m"></button><span class="ap" data-ap="${w}"><button type="button" data-apw="${w}" data-apv="0">AM</button><button type="button" data-apw="${w}" data-apv="1">PM</button></span></div>
     <div class="clk-dial" tabindex="0" role="group" aria-label="Clock. Arrow keys change the selected hour or minute"><i class="sky dawn"></i><i class="sky day"></i><i class="sky dusk"></i><i class="sky night"></i><div class="arc"></div>${ticks}${face('fh',hrs)}${face('fm',mins)}<div class="skyc">${SUN}${MOON}<span class="skyl"></span></div><div class="clk-hand"><i class="knob"><span></span></i></div><b class="clk-dot"></b></div></div>`;
 };
-const clkEl=w=>document.querySelector('.clk[data-w="'+w+'"]');
+const clkEl=w=>document.querySelector('#tp .clk[data-w="'+w+'"]');
 function clockApply(el){
   el.style.setProperty('--ang',el._cur.toFixed(2)+'deg');
   el.style.setProperty('--wang',(((el._cur%360)+360)%360).toFixed(2)+'deg');
@@ -142,6 +142,7 @@ function openTime(w){
 }
 function closeTime(now){
   const d=$('tp');if(!d)return;
+  d.querySelectorAll('.wcol').forEach(c=>{colStop(c);clearTimeout(c._wt);c._d=null});   /* a spinning wheel stops here */
   if(now){d.remove();return}
   d.id='tp-out';d.classList.remove('in');d.classList.add('out');setTimeout(()=>d.remove(),220);
 }
@@ -172,7 +173,7 @@ function paintTimes(){
   if($('ts'))$('ts').textContent=fmtT(s);if($('te'))$('te').textContent=fmtT(e);
   apPaint('s',s);apPaint('e',e);clockPaint('s');clockPaint('e');
   d.textContent=ok?spanText(s,e):SAME;d.classList.toggle('bad',!ok);
-  const pd=$('tpd');if(pd){pd.textContent=ok?'Duration '+spanText(s,e):SAME;pd.classList.toggle('bad',!ok);const sb=document.querySelector('[data-tpx="set"]');if(sb)sb.disabled=!ok}
+  const tp=$('tp'),pd=tp&&tp.querySelector('#tpd');if(pd){pd.textContent=ok?'Duration '+spanText(s,e):SAME;pd.classList.toggle('bad',!ok);const sb=tp.querySelector('[data-tpx="set"]');if(sb)sb.disabled=!ok}
 }
 function setTimeVal(w,m,fromControl){
   const fs=$('fs'),fe=$('fe');if(!fs||!fe)return;

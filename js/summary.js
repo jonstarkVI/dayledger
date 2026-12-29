@@ -14,7 +14,7 @@ function openCat(c){
   const ks=days(),sc=view,tk=key(new Date());
   const list=entries.filter(e=>e.c===c&&ks.includes(e.d)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.s-b.s);
   if(!list.length)return;
-  const all=sum(totals(ks)),tot=list.reduce((a,e)=>a+e.e-e.s,0),pct=all?Math.round(tot/all*100):0;
+  const tt=totals(ks),all=sum(tt),tot=tt[c]||list.reduce((a,e)=>a+e.e-e.s,0),pct=all?Math.min(100,Math.round(tot/all*100)):0;   /* same total as the legend */
   const longest=Math.max(...list.map(e=>e.e-e.s)),avg=Math.round(tot/list.length),Cr=2*Math.PI*22;
   const ring=`<svg viewBox="0 0 56 56" aria-hidden="true"><circle class="cd-track" r="22" cx="28" cy="28"/><circle class="cd-prog" r="22" cx="28" cy="28" transform="rotate(-90 28 28)" style="--C:${Cr.toFixed(2)};stroke-dasharray:${(Cr*pct/100).toFixed(2)} ${Cr.toFixed(2)}"/></svg><b>${pct}%</b>`;
   let vis;

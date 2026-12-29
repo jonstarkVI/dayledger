@@ -61,7 +61,7 @@ const PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 3 4H
 const PINTXT={dial:'Around the day chart',add:'In the + sheet'};
 function pinSection(){
   const grp=w=>{const p=getPins(w),names=CN.filter(n=>!(w==='dial'&&n==='Other'));
-    return '<div class="pingrp"><div class="pinhd"><b>'+PINTXT[w]+'</b><span>'+(p.length?p.length+' of '+PINMAX[w]+' pinned':'Automatic')+'</span>'+(p.length?'<button type="button" class="link" data-pinreset="'+w+'">Reset</button>':'')+'</div><div class="pinchips">'+names.map(n=>{const i=p.indexOf(n);return '<button type="button" class="pinchip'+(i<0?'':' on')+'" data-pin="'+w+'" data-n="'+esc(n)+'" style="--cc:'+SHOWN[n]+'" aria-pressed="'+(i>=0)+'" aria-label="'+(i<0?'Pin':'Unpin')+' '+esc(n)+' '+(w==='dial'?'around the day chart':'in the + sheet')+'">'+(i<0?'':'<em>'+(i+1)+'</em>')+'<i></i>'+esc(n)+'</button>'}).join('')+'</div></div>'};
+    return '<div class="pingrp"><div class="pinhd"><b>'+PINTXT[w]+'</b><span>'+(p.length?p.length+' of '+PINMAX[w]+' pinned':'Automatic')+'</span>'+(p.length?'<button type="button" class="link" data-pinreset="'+w+'">Reset</button>':'')+'</div><div class="pinchips">'+names.map(n=>{const i=p.indexOf(n);return '<button type="button" class="pinchip'+(i<0?'':' on')+'" data-pin="'+w+'" data-n="'+esc(n)+'" style="--cc:'+SHOWN[n]+'" aria-pressed="'+(i>=0)+'" aria-label="'+(i<0?'Pin':'Unpin')+' '+esc(n)+' '+(w==='dial'?'around the day chart':'in the + sheet')+'">'+(i<0?'':'<em>'+(i+1)+'</em>')+esc(n)+'</button>'}).join('')+'</div></div>'};
   return '<div class="pinsets"><div class="pintitle">'+PIN+'<b>Shortcuts</b></div><div class="msg">Tap categories to choose what shows around the day chart and in the + sheet. With none pinned, the most used ones show.</div>'+grp('dial')+grp('add')+'<div class="msg" id="cpmsg" role="status"></div></div>';
 }
 /* the + sheet may be open behind the categories sheet (Manage), so redraw its chips too */
@@ -72,6 +72,7 @@ function refreshPinViews(){
   fillSheet();
   if($('fs')){$('fs').value=v[0];$('fe').value=v[1];$('fn').value=v[3];if(CN.includes(v[2]))$('fc').value=v[2]}
   b.querySelectorAll('.chip[data-c]').forEach(x=>x.classList.toggle('on',x.dataset.c===$('fc').value));if(typeof paintTimes==='function')paintTimes();
+  if(typeof applyAddPins==='function')applyAddPins(!editId);
 }
 function rerenderCats(msg){const y=$('csb').scrollTop;renderSheet();$('csb').scrollTop=y;if(msg)$('cpmsg').textContent=msg;refreshPinViews()}
 document.addEventListener('click',e=>{
@@ -84,15 +85,16 @@ document.addEventListener('click',e=>{
 });
 const TRASH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
 const onColor=h=>{const[r,g,b]=rgb(h);return(r*299+g*587+b*114)/1000>125?'#10130c':'#fff'};
-function openCats(){closeCats();editCat=null;pendDel=null;newColor=freeColors(1)[0];const d=document.createElement('div');d.id='cs';d.innerHTML='<div class="scrim" data-cx="close"></div><div class="sheet" id="csb"></div>';document.body.appendChild(d);renderSheet()}
+function openCats(){closeCats();editCat=null;pendDel=null;newColor=freeColors(1)[0]||SW[0];const d=document.createElement('div');d.id='cs';d.innerHTML='<div class="scrim" data-cx="close"></div><div class="sheet" id="csb"></div>';document.body.appendChild(d);renderSheet()}
 function closeCats(){const d=$('cs');if(d)d.remove();pendDel=null;editCat=null}
 function renderSheet(){
-  const keep=$('cn')?$('cn').value:'';
+  const keep=$('cn')?$('cn').value:'',top=$('csb').scrollTop;
   if(editCat&&!CN.includes(editCat))editCat=null;
   const rows=cats.map((x,i)=>{const k=entries.filter(e=>e.c===x.n).length,pend=pendDel===x.n;
     return`<div class="crow${editCat===x.n?' sel':''}" style="--cc:${SHOWN[x.n]};background:${SHOWN[x.n]};color:${onColor(SHOWN[x.n])}"><button type="button" class="cname" data-cpick="${i}" aria-label="Change colour of ${x.n}">${pend?'Move '+k+' to Other?':x.n}</button>${x.n==='Other'?'':`<button type="button" class="cdel" data-cdel="${i}" aria-label="${pend?'Confirm delete':'Delete'} ${x.n}">${TRASH}</button>`}</div>`}).join('');
   const sw=freeColors(10,editCat).map(c=>c.toLowerCase());
   $('csb').innerHTML=`<div class="grab"></div><div class="shd"><b>Categories</b><button type="button" class="link sx" data-cx="close" aria-label="Close">×</button></div><div class="cgrid">${rows}</div><div class="msg">Tap a name to change its colour.</div>${pinSection()}<div class="cnew"><span class="lb">${editCat?'Colour for '+editCat:'New category'}</span>${editCat?'':`<input id="cn" maxlength="24" placeholder="e.g. Gym, Reading, Project" value="${esc(keep)}">`}<div class="sw">${sw.map(c=>`<button type="button" class="swb${c===newColor.toLowerCase()?' on':''}" data-cc="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')}</div><div class="cpick"><input type="color" id="cpk" value="${newColor.toLowerCase()}" aria-label="Colour picker"><input id="chx" maxlength="7" value="${newColor.toUpperCase()}" aria-label="Hex code" autocomplete="off" spellcheck="false"></div><button class="btn pri" data-cx="add">${editCat?'Save colour':'Add category'}</button>${editCat?'<button type="button" class="btn" data-cback>Cancel</button>':''}<div class="msg" id="cmsg"></div></div>`;
+  $('csb').scrollTop=top;
 }
 function addCat(){
   const say=t=>{$('cmsg').textContent=t},typed=$('chx').value.trim().replace(/^#?/,'#');
@@ -105,12 +107,12 @@ function addCat(){
     if(cats.some(x=>x.n.toLowerCase()===n.toLowerCase()))return say('That category already exists.');
     cats.splice(cats.findIndex(x=>x.n==='Other'),0,{n,c:typed.toLowerCase()});selNew=n;$('cn').value='';
   }
-  saveCats();rebuildCats();newColor=freeColors(1)[0];renderSheet();
+  saveCats();rebuildCats();newColor=freeColors(1)[0]||SW[0];renderSheet();
 }
 document.addEventListener('click',e=>{
   const p=e.target.closest&&e.target.closest('[data-cpick]');
   if(p){editCat=cats[+p.dataset.cpick].n;pendDel=null;newColor=SHOWN[editCat];renderSheet();return $('chx').scrollIntoView({block:'center'})}
-  if(e.target.closest&&e.target.closest('[data-cback]')){editCat=null;newColor=freeColors(1)[0];renderSheet()}
+  if(e.target.closest&&e.target.closest('[data-cback]')){editCat=null;newColor=freeColors(1)[0]||SW[0];renderSheet()}
 });
 document.addEventListener('input',e=>{
   const t=e.target;if(t.id!=='cpk'&&t.id!=='chx')return;
@@ -148,7 +150,9 @@ function days(sc){
   if(sc==='week'){d.setDate(d.getDate()-((d.getDay()+6)%7));for(let i=0;i<7;i++){out.push(key(d));d.setDate(d.getDate()+1)}return out}
   const m=d.getMonth();d.setDate(1);while(d.getMonth()===m){out.push(key(d));d.setDate(d.getDate()+1)}return out;
 }
-const forDay=k=>entries.filter(e=>e.d===k).sort((a,b)=>a.s-b.s);
+let dayIdx=null;   /* filled only while a screen is being drawn, so long histories draw quickly */
+const forDay=k=>dayIdx?(dayIdx.get(k)||[]).slice():entries.filter(e=>e.d===k).sort((a,b)=>a.s-b.s);
+function indexDays(){const m=new Map();entries.forEach(e=>{const l=m.get(e.d);if(l)l.push(e);else m.set(e.d,[e])});m.forEach(l=>l.sort((a,b)=>a.s-b.s));return m}
 function totals(ks){const t={};CN.forEach(c=>t[c]=0);ks.forEach(k=>{let end=0;forDay(k).forEach(e=>{t[CN.includes(e.c)?e.c:'Other']+=Math.max(0,e.e-Math.max(e.s,end));end=Math.max(end,e.e)})});   /* overlapping time counts once */return t}
 const sum=t=>Object.values(t).reduce((a,b)=>a+b,0);
 
@@ -172,7 +176,7 @@ function setSync(){
   if(loadWarn){t=loadWarn;cls='warn'}
   if(storageFail){t='Couldn’t save to this device. Save a backup now (Settings).';cls='bad'}
   const cl=typeof cloudLine==='function'&&cloudLine();if(cl&&!loadWarn&&!storageFail){t=cl.t;cls=cl.cls}
-  el.textContent=t;el.className='sync'+(cls?' '+cls:'');
+  const wasOpen=el.classList.contains('open');el.textContent=t;el.className='sync'+(cls?' '+cls:'')+(wasOpen?' open':'');
 }
 function cleanPhone(p){
   const out={};if(!p||typeof p!=='object'||Array.isArray(p))return out;
@@ -183,6 +187,7 @@ function cleanPhone(p){
 }
 function loadStored(){
   let raw=null,changed=false,catsChanged=false,rejected=[],list=[];
+  try{const lp=localStorage.getItem('daytracker_phone');if(lp){const p=JSON.parse(lp);phone=cleanPhone(p);if(JSON.stringify(phone)!==JSON.stringify(p))stash('daytracker_phone_rejected_'+Date.now(),lp)}}catch(e){}   /* read before anything is re-saved */
   try{raw=localStorage.getItem('daytracker')}catch(e){}
   if(raw){
     try{const p=JSON.parse(raw);if(!Array.isArray(p))throw 0;list=p}
@@ -205,7 +210,6 @@ function loadStored(){
   if(rejected.length){stash('daytracker_rejected_'+Date.now(),JSON.stringify(rejected));changed=true;loadWarn=rejected.length+(rejected.length>1?' saved entries were':' saved entry was')+' invalid and kept aside, not shown.'}
   if(catsChanged)saveCats();
   if(changed||catsChanged)persist();
-  try{const lp=localStorage.getItem('daytracker_phone');if(lp){const p=JSON.parse(lp);phone=cleanPhone(p);if(JSON.stringify(phone)!==JSON.stringify(p))stash('daytracker_phone_rejected_'+Date.now(),lp)}}catch(e){}
 }
 function init(){
   loadSyncState();loadStored();
