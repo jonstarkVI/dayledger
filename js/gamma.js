@@ -27,10 +27,27 @@ document.addEventListener('keydown',e=>{
 const PEN='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
 function gamDay(k){
   const list=forDay(k),t=totals([k]);
-  const rows=list.map(e=>`<div class="esw" data-id="${e.id}"><span class="el">Repeat</span><span class="er">Delete</span><div class="erow${e.id===justAdded?' new':''}"><i style="background:${CATS[e.c]}"></i><div><b>${e.c}</b><small>${fmtR(e.s,e.e)}${e.n?' · '+esc(e.n):''}</small></div><span>${dur(e.e-e.s)}</span><button type="button" data-edit="${e.id}" aria-label="Edit ${e.c}">${PEN}</button></div></div>`).join('')||'<div class="empty">No entries yet. Tap + to add one.</div>';
+  /* History as a compact timeline (Option A): time + node on a rail, short blocks, thin one-line markers for free gaps */
+  const hm12=m=>{const t=t12(m);return t.h+':'+pad(t.m)};
+  const duH=m=>dur(m).trim().replace(/(\d+)([hm])/g,'$1<small class="u">$2</small>');
+  const isToday=k===key(new Date()),nowM=nowMin();
+  const gapRow=(a,b)=>'<div class="hgap"><span></span><div class="hrail"></div><button type="button" class="hg egap" data-gs="'+a+'" data-ge="'+b+'" aria-label="Free '+fmtR(a,b)+'. Add entry">'+dur(b-a).trim()+' free</button></div>';
+  const nowRow='<div class="hnow" aria-label="Now"><span class="nt">'+hm12(nowM)+'</span><div class="hrail"><i></i></div><div class="nl"><span></span><b>Now '+fmtT(nowM)+'</b></div></div>';
+  let rows='',prevEnd=null,nowDone=!isToday;
+  list.forEach((e,ix)=>{
+    if(prevEnd!=null&&e.s-prevEnd>=5){if(!nowDone&&nowM>=prevEnd&&nowM<e.s){rows+=nowRow;nowDone=true}rows+=gapRow(prevEnd,e.s)}
+    if(!nowDone&&nowM<e.s){rows+=nowRow;nowDone=true}
+    const t=t12(e.s),mins=Math.max(0,e.e-e.s),mh=50+Math.round(12*Math.min(1,mins/240));
+    const inside=!nowDone&&nowM>=e.s&&nowM<e.e;
+    rows+='<div class="esw htev'+(ix===0?' first':'')+(ix===list.length-1?' last':'')+'" data-id="'+e.id+'" style="--c:'+CATS[e.c]+'"><span class="el">Repeat</span><span class="er">Delete</span><div class="erow'+(e.id===justAdded?' new':'')+'"><div class="htt">'+hm12(e.s)+'<small>'+(t.p?'PM':'AM')+'</small></div><div class="hrail"><span class="hnode"><i data-cat="'+esc(e.c)+'" style="background:'+CATS[e.c]+'"></i></span></div><div class="hblk" style="min-height:'+mh+'px"><div class="hr1"><b>'+esc(e.c)+'</b><span class="hdu">'+duH(mins)+'</span></div><div class="hmeta">'+fmtR(e.s,e.e)+(e.n?' · <span class="nt">'+esc(e.n)+'</span>':'')+'</div>'+(inside?'<div class="hinow"><i></i><span></span><b>Now · '+fmtT(nowM)+'</b></div>':'')+'</div><button type="button" class="hedit" data-edit="'+e.id+'" aria-label="Edit '+esc(e.c)+'">'+PEN+'</button></div></div>';
+    if(inside)nowDone=true;
+    prevEnd=prevEnd==null?e.e:Math.max(prevEnd,e.e);
+  });
+  if(list.length&&!nowDone){rows+=nowRow;nowDone=true}
+  rows=rows||'<div class="empty">No entries yet. Tap + to add one.</div>';
   return gamWeek(k)
     +`<div class="card edonut">${donut(t).replace(/<svg[\s\S]*?<\/svg>/,()=>gamDial(k,list))}</div>`
-    +`<div class="card${freshDay?' fresh':''}"><div class="chd"><h2>History</h2><span class="cnt">${list.length?list.length+(list.length>1?' entries':' entry'):''}</span></div><div class="ehist" id="hlist">${rows}</div></div>`;
+    +`<div class="card${freshDay?' fresh':''}"><div class="chd"><h2>History</h2><span class="cnt">${list.length?list.length+(list.length>1?' entries':' entry'):''}</span></div><div class="ehist htl" id="hlist">${rows}</div></div>`;
 }
 
 /* ---------- slim category bar that replaces the donut after scrolling ---------- */
@@ -105,16 +122,10 @@ function fillSheet(){
   const k=key(cur),ex=editId&&entries.find(e=>e.id===editId),b=$('esb');
   b.innerHTML='<div class="grab"></div>'+form(k)+(ex?`<button type="button" class="btn edel" data-del="${ex.id}">Delete entry</button>`:'')+'<button type="button" class="link" data-esx aria-label="Close">×</button>';
   b.dataset.cats=CN.join('|');initForm();
-  /* show the five most used categories (plus the selected one), the rest behind More */
+  /* every category is shown; pinned ones come first (in pin order), then the rest by how often they are used */
   const n={};entries.forEach(e=>n[e.c]=(n[e.c]||0)+1);
-  const pins=getPins(),top=[...new Set([...pins,...CN.slice().sort((a,b)=>(n[b]||0)-(n[a]||0))])].slice(0,5),chips=[...b.querySelectorAll('.chip[data-c]')];
-  chips.forEach(c=>{const i=pins.indexOf(c.dataset.c);c.style.order=i<0?10:i});
-  chips.forEach(c=>{c.classList.toggle('xtra',!top.includes(c.dataset.c));});
-  if(chips.length>5){
-    const m=document.createElement('button');m.type='button';m.className='chip';m.textContent='More';
-    m.onclick=()=>{b.classList.remove('few');m.remove()};
-    chips[chips.length-1].after(m);b.classList.add('few');
-  }
+  const pins=getPins('add'),rest=CN.filter(c=>!pins.includes(c)).sort((a,b)=>(n[b]||0)-(n[a]||0)),ord=[...pins,...rest];
+  b.querySelectorAll('.chip[data-c]').forEach(c=>{c.style.order=ord.indexOf(c.dataset.c)});
 }
 function openSheet(preset){
   const old=$('es');if(old)old.remove();

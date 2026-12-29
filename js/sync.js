@@ -356,7 +356,7 @@ function setState(st,err){S.state=st;S.err=err||'';if(typeof setSync==='function
 function acctMsg(m){S.msg=m;renderAcct()}
 
 function acctHTML(){
-  const head='<div class="sgh">Google sync</div>';
+  const head=typeof sgh==='function'?sgh(SI.cloud,'Google sync'):'<div class="sgh">Google sync</div>';
   if(!SYNC_CONFIGURED)return head+'<div class="shint">Cloud sync isn’t set up yet. Add your Google client ID at the top of js/sync.js (steps are in the README).</div>';
   const msg=S.msg?`<div class="msg">${esc(S.msg)}</div>`:'';
   const row=(a,t,s,c)=>`<button type="button" class="srow${c?' '+c:''}" data-acct="${a}"><span>${t}${s?`<small>${s}</small>`:''}</span></button>`;

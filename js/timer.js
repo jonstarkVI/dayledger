@@ -6,7 +6,7 @@ const running=()=>{try{const t=JSON.parse(localStorage.getItem(TK));return t&&ty
 function topCats(){
   let q=[];try{q=JSON.parse(localStorage.getItem('dl_quick'))||[]}catch(e){}
   const from=key(new Date(Date.now()-30*864e5)),n={};entries.forEach(e=>{if(e.d>=from)n[e.c]=(n[e.c]||0)+1});
-  const out=[...new Set([...getPins(),...q,...Object.keys(n).sort((a,b)=>n[b]-n[a]),'Study','Classes','Meals','Social Media',...CN])].filter(c=>CN.includes(c)&&c!=='Other').slice(0,4);
+  const out=[...new Set([...getPins('dial'),...q,...Object.keys(n).sort((a,b)=>n[b]-n[a]),'Study','Classes','Meals','Social Media',...CN])].filter(c=>CN.includes(c)&&c!=='Other').slice(0,4);
   try{if(entries.length)localStorage.setItem('dl_quick',JSON.stringify(out))}catch(e){}
   return out;
 }

@@ -72,7 +72,7 @@ $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('today').onclick=()=>{cur=new Date();cur.setHours(12,0,0,0);editId=null;msg='';render()};
 let tmode=(()=>{let v=null;try{v=localStorage.getItem('dl_tmode')}catch(e){}return/^(clock|wheel)$/.test(v)?v:'wheel'})(),xscope='day';
 const THEMES=[['aurora','Aurora','linear-gradient(135deg,#3B1E8A,#4FF0B4)'],['beta','Beta','#000'],['gamma','Gamma','linear-gradient(135deg,#C8F560,#101312)']];
-const ICO={dl:'<svg class="si" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>',ul:'<svg class="si" viewBox="0 0 24 24"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 19h14"/></svg>'};
+const ICO={dl:'<svg class="svi" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>',ul:'<svg class="svi" viewBox="0 0 24 24"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 19h14"/></svg>'};
 function scopeLabel(sc){
   const ks=days(sc),a=pk(ks[0]),b=pk(ks[ks.length-1]);
   return sc==='day'?fmt(a,{weekday:'short',day:'numeric',month:'short'}):sc==='week'?fmt(a,{day:'numeric',month:'short'})+' – '+fmt(b,{day:'numeric',month:'short'}):fmt(a,{month:'long',year:'numeric'});
@@ -85,25 +85,50 @@ function openSettings(){
   document.body.appendChild(d);renderSettings();acctPreload();
 }
 function closeSettings(){const d=$('st');if(d)d.remove()}
+const SI={dl:'<svg class="svi" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>',ul:'<svg class="svi" viewBox="0 0 24 24"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 19h14"/></svg>',
+ list:'<svg class="svi" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>',
+ chart:'<svg class="svi" viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>',
+ phone:'<svg class="svi" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg>',
+ clock:'<svg class="svi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+ wheel:'<svg class="svi" viewBox="0 0 24 24"><path d="M5 8h14M5 16h14"/><rect x="8" y="9.5" width="8" height="5" rx="1.5"/></svg>',
+ share:'<svg class="svi" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>',
+ restore:'<svg class="svi" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg>',
+ check:'<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+ chev:'<svg class="sv" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>',
+ palette:'<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.4-3.4 1.6 1.6 0 0 1 1.1-2.7H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3z"/><circle cx="7.5" cy="11" r="1.1"/><circle cx="10" cy="7.3" r="1.1"/><circle cx="14.5" cy="7.3" r="1.1"/></svg>',
+ gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+ cloud:'<svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.5 1.5A3.8 3.8 0 0 1 17.5 18z"/></svg>'};
+/* mini preview of each theme: [page background, title bar, dial segments..., tab bar, active tab]. Unknown themes fall back to their swatch colour. */
+const THEME_LOOK={aurora:['#0B1033','#E8ECFF',['#4FF0B4','#8B7CFF','#FF7AB6','#3A3470'],'rgba(255,255,255,.12)','#4FF0B4'],beta:['#09090B','#FFFFFF',['#FFFFFF','#A1A1AA','#52525B','#27272A'],'#1C1C1F','#FFFFFF'],gamma:['#101312','#F2F5F0',['#C8F560','#7FD1B9','#F2B36B','#2A312E'],'#1B201E','#C8F560']};
+function themeCard(x){
+  const on=x[0]===curPal,L=THEME_LOOK[x[0]];
+  const pv=L?`<i class="tpv" style="background:${L[0]}"><span class="bar"><b style="background:${L[1]}"></b><em style="background:${L[4]}"></em></span><span class="dial" style="background:conic-gradient(${L[2][0]} 0 35%,${L[2][1]} 35% 62%,${L[2][2]} 62% 80%,${L[2][3]} 80%)"><u style="background:${L[0]}"></u></span><span class="tabs" style="background:${L[3]}"><u style="background:${L[4]}"></u><u></u><u></u></span></i>`
+   :`<i class="tpv tgen" style="background:${x[2]}"><span class="dial"><u></u></span></i>`;
+  return `<button type="button" class="th${on?' on':''}" data-th="${x[0]}" aria-pressed="${on}">${pv}<span class="nm">${x[1]}</span>${on?`<span class="tick">${SI.check}</span>`:''}</button>`;
+}
+const sgh=(ico,t,r)=>`<div class="sgh"><span class="sgh-i">${ico}</span>${t}${r?`<span class="sgh-r">${r}</span>`:''}</div>`;
 function renderSettings(){
   const sb=$('stb');if(!sb)return;const top=sb.scrollTop;
-  const seg=(attr,cur,items)=>`<div class="segm">${items.map(x=>`<button type="button" class="${x[0]===cur?'on':''}" ${attr}="${x[0]}">${x[1]}</button>`).join('')}</div>`;
   const hints={clock:'Opens a small round clock. Pick the hour, then the minutes.',wheel:'Opens small scroll wheels. Drag or flick; the numbers cycle round.'};
   const lbl=scopeLabel(xscope);
-  sb.innerHTML=`<div class="grab"></div><div class="shd"><b>Settings</b><button type="button" class="link sx" data-sx="close" aria-label="Close">×</button></div>
-  <div class="sgh">Theme</div>
-  <div class="themes">${THEMES.map(x=>`<button type="button" class="th${x[0]===curPal?' on':''}" data-th="${x[0]}"><i style="background:${x[2]}">${{beta:'β',gamma:'γ'}[x[0]]||''}</i><span>${x[1]}</span></button>`).join('')}</div>
-  <div class="sgh">Time entry</div>
-  ${seg('data-tm',tmode,[['clock','Clock'],['wheel','Wheel']])}<div class="shint">${hints[tmode]}</div>
+  const curName=(THEMES.find(x=>x[0]===curPal)||[])[1]||'';
+  const mode=(m,t,s,pv)=>`<button type="button" class="tmode${tmode===m?' on':''}" data-tm="${m}" aria-pressed="${tmode===m}"><span class="pv">${pv}</span><b>${t}</b><small>${s}</small></button>`;
+  const xb=(k,ico,cls,t)=>`<button type="button" class="srow xb" data-x="${k}"><span class="xi ${cls}">${ico}</span><span>${t}</span><small class="xdl">${SI.dl}CSV</small></button>`;
+  sb.innerHTML=`<div class="grab"></div><div class="shd sthd"><span class="stgi">${SI.gear}</span><span class="stt"><b>Settings</b><small>Appearance, time entry and your data</small></span><button type="button" class="link sx" data-sx="close" aria-label="Close">×</button></div>
+  ${sgh(SI.palette,'Theme',curName)}
+  <div class="themes" style="--n:${Math.min(THEMES.length,3)}">${THEMES.map(themeCard).join('')}</div>
+  ${sgh(SI.clock,'Time entry')}
+  <div class="grp modes">${mode('clock','Clock','Round clock face','<span class="clk"></span>')}${mode('wheel','Wheel','Scroll wheels','<span class="whl"><span><i>08</i><b>09</b><i>10</i></span><span><i>29</i><b>30</b><i>31</i></span></span>')}</div>
+  <div class="shint">${hints[tmode]}</div>
   ${acctHTML()}
-  <div class="sgh">Export CSV</div>
-  ${seg('data-sc',xscope,[['day','Day'],['week','Week'],['month','Month']])}
-  <div class="slist"><button type="button" class="srow" data-x="entries"><span>Entries<small>${lbl}</small></span>${ICO.dl}</button><button type="button" class="srow" data-x="summary"><span>Summary by category<small>${lbl}</small></span>${ICO.dl}</button><button type="button" class="srow" data-x="phone"><span>Phone screen time<small>${lbl}</small></span>${ICO.dl}</button></div>
+  ${sgh(SI.dl,'Export CSV',lbl)}
+  <div class="grp"><div class="segm scope">${[['day','Day'],['week','Week'],['month','Month']].map(x=>`<button type="button" class="${x[0]===xscope?'on':''}" data-sc="${x[0]}">${x[1]}</button>`).join('')}</div>
+  <div class="slist xgrid">${xb('entries',SI.list,'c-acc','Entries')}${xb('summary',SI.chart,'c-teal','Summary by category')}${xb('phone',SI.phone,'c-amber','Phone screen time')}</div></div>
   <div class="msg" id="xmsg"></div>
-  <div class="sgh">Backup &amp; restore</div>
-  <div class="slist"><button type="button" class="srow" data-b="save"><span>Save backup<small>One file with all entries and categories</small></span>${ICO.dl}</button>${shareable('{}')?`<button type="button" class="srow" data-b="share"><span>Share backup<small>Send to Drive, email or another app</small></span>${ICO.ul}</button>`:''}<button type="button" class="srow" data-b="load"><span>Restore from backup<small>Adds entries that aren’t on this phone yet</small></span>${ICO.ul}</button></div>
+  ${sgh(SI.ul,'Backup &amp; restore')}
+  <div class="slist grp">${`<button type="button" class="srow" data-b="save"><span class="xi c-acc">${SI.dl}</span><span>Save backup<small>One file with all entries and categories</small></span><span class="ch">${SI.chev}</span></button>`}${shareable('{}')?`<button type="button" class="srow" data-b="share"><span class="xi c-teal">${SI.share}</span><span>Share backup<small>Send to Drive, email or another app</small></span><span class="ch">${SI.chev}</span></button>`:''}<button type="button" class="srow" data-b="load"><span class="xi c-blue">${SI.restore}</span><span>Restore from backup<small>Adds entries that aren’t on this phone yet</small></span><span class="ch">${SI.chev}</span></button></div>
   <input type="file" id="rf" accept=".json,application/json" hidden>
-  <div class="msg" id="bmsg">${meta.signed?'Your data is on this phone and syncs to your Google Drive. A backup file is an extra copy.':'Your data is stored only on this phone. Save a backup now and then (to Drive, or send it to yourself).'}</div>`;
+  <div class="msg sfoot" id="bmsg"><span class="xi">${SI.phone}</span><span>${meta.signed?'Your data is on this phone and syncs to your Google Drive. A backup file is an extra copy.':'Your data is stored only on this phone. Save a backup now and then (to Drive, or send it to yourself).'}</span></div>`;
   sb.scrollTop=top;
 }
 function setPal(p){
@@ -114,6 +139,7 @@ function setPal(p){
   try{localStorage.setItem('dl_pal',curPal)}catch(e){}
   rebuildCats();
   document.querySelectorAll('.th').forEach(b=>b.classList.toggle('on',b.dataset.th===curPal));
+  if($('stb'))renderSettings();   /* move the tick and theme name in the redesigned picker */
   if($('app').children.length)render();
 }
 loadCats();setPal((()=>{let p=null;try{p=localStorage.getItem('dl_pal')}catch(e){}return PAL[p]?p:'gamma'})());

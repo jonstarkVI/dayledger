@@ -44,15 +44,42 @@ function paintCats(){
   });
 }
 const defCat=()=>selNew&&CN.includes(selNew)?selNew:(CN.includes('Work')?'Work':CN[0]);
-/* pinned categories lead the dial corners and the Add entry sheet */
-function getPins(){let p=[];try{p=JSON.parse(localStorage.getItem('dl_pins'))||[]}catch(e){}return p.filter(n=>CN.includes(n)).slice(0,4)}
+/* pinned shortcuts. Two separate lists, kept in dl_pinsets = {dial:[...], add:[...]}:
+   dial = the quick-start buttons around the Day pie chart (up to 4), add = the fast-access chips in the + sheet (up to 5).
+   A list that was never set falls back to the older shared pins (dl_pins), and with none of those the automatic picks stay as before. */
+const PINMAX={dial:4,add:5};
+function oldPins(){let p=[];try{p=JSON.parse(localStorage.getItem('dl_pins'))||[]}catch(e){}return Array.isArray(p)?p:[]}
+function pinSets(){let s=null;try{s=JSON.parse(localStorage.getItem('dl_pinsets'))}catch(e){}return s&&typeof s==='object'&&!Array.isArray(s)?s:{}}
+function getPins(which){
+  which=which==='add'?'add':'dial';
+  const s=pinSets(),p=Array.isArray(s[which])?s[which]:oldPins();
+  return [...new Set(p.filter(n=>typeof n==='string'&&CN.includes(n)&&!(which==='dial'&&n==='Other')))].slice(0,PINMAX[which]);
+}
+function savePins(which,list){const s=pinSets();s[which]=list;try{localStorage.setItem('dl_pinsets',JSON.stringify(s))}catch(e){}}
 const PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 3 4H7l3-4zM12 14v6"/></svg>';
+const PINTXT={dial:'Around the day chart',add:'In the + sheet'};
+function pinSection(){
+  const grp=w=>{const p=getPins(w),names=CN.filter(n=>!(w==='dial'&&n==='Other'));
+    return '<div class="pingrp"><div class="pinhd"><b>'+PINTXT[w]+'</b><span>'+(p.length?p.length+' of '+PINMAX[w]+' pinned':'Automatic')+'</span>'+(p.length?'<button type="button" class="link" data-pinreset="'+w+'">Reset</button>':'')+'</div><div class="pinchips">'+names.map(n=>{const i=p.indexOf(n);return '<button type="button" class="pinchip'+(i<0?'':' on')+'" data-pin="'+w+'" data-n="'+esc(n)+'" style="--cc:'+SHOWN[n]+'" aria-pressed="'+(i>=0)+'" aria-label="'+(i<0?'Pin':'Unpin')+' '+esc(n)+' '+(w==='dial'?'around the day chart':'in the + sheet')+'">'+(i<0?'':'<em>'+(i+1)+'</em>')+'<i></i>'+esc(n)+'</button>'}).join('')+'</div></div>'};
+  return '<div class="pinsets"><div class="pintitle">'+PIN+'<b>Shortcuts</b></div><div class="msg">Tap categories to choose what shows around the day chart and in the + sheet. With none pinned, the most used ones show.</div>'+grp('dial')+grp('add')+'<div class="msg" id="cpmsg" role="status"></div></div>';
+}
+/* the + sheet may be open behind the categories sheet (Manage), so redraw its chips too */
+function refreshPinViews(){
+  if(typeof drawTimer==='function')drawTimer();
+  const b=$('esb');if(!b||typeof fillSheet!=='function')return;
+  const v=['fs','fe','fc','fn'].map(i=>$(i)?$(i).value:'');
+  fillSheet();
+  if($('fs')){$('fs').value=v[0];$('fe').value=v[1];$('fn').value=v[3];if(CN.includes(v[2]))$('fc').value=v[2]}
+  b.querySelectorAll('.chip[data-c]').forEach(x=>x.classList.toggle('on',x.dataset.c===$('fc').value));if(typeof paintTimes==='function')paintTimes();
+}
+function rerenderCats(msg){const y=$('csb').scrollTop;renderSheet();$('csb').scrollTop=y;if(msg)$('cpmsg').textContent=msg;refreshPinViews()}
 document.addEventListener('click',e=>{
-  const b=e.target.closest&&e.target.closest('[data-cpin]');if(!b)return;
-  const n=cats[+b.dataset.cpin].n;let p=getPins();
-  if(p.includes(n))p=p.filter(x=>x!==n);else if(p.length<4)p.push(n);else return void($('cpmsg').textContent='4 are pinned already. Unpin one first.');
-  try{localStorage.setItem('dl_pins',JSON.stringify(p))}catch(e){}
-  renderSheet();if(typeof drawTimer==='function')drawTimer();if(typeof gamRefresh==='function')gamRefresh();
+  const t=e.target.closest&&e.target.closest('[data-pin],[data-pinreset]');if(!t||!$('csb'))return;
+  if(t.dataset.pinreset){savePins(t.dataset.pinreset,[]);return rerenderCats('Back to automatic.')}
+  const w=t.dataset.pin,n=t.dataset.n;let p=getPins(w),m='';
+  if(p.includes(n))p=p.filter(x=>x!==n);else if(p.length<PINMAX[w])p.push(n);else m=PINMAX[w]+' are pinned already for "'+PINTXT[w]+'". Unpin one first.';
+  if(!m)savePins(w,p);
+  rerenderCats(m);
 });
 const TRASH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
 const onColor=h=>{const[r,g,b]=rgb(h);return(r*299+g*587+b*114)/1000>125?'#10130c':'#fff'};
@@ -62,9 +89,9 @@ function renderSheet(){
   const keep=$('cn')?$('cn').value:'';
   if(editCat&&!CN.includes(editCat))editCat=null;
   const rows=cats.map((x,i)=>{const k=entries.filter(e=>e.c===x.n).length,pend=pendDel===x.n;
-    return`<div class="crow${editCat===x.n?' sel':''}" style="--cc:${SHOWN[x.n]};background:${SHOWN[x.n]};color:${onColor(SHOWN[x.n])}"><button type="button" class="cname" data-cpick="${i}" aria-label="Change colour of ${x.n}">${pend?'Move '+k+' to Other?':x.n}</button>${x.n==='Other'?'':`<button type="button" class="cdel cpin${getPins().includes(x.n)?' on':''}" data-cpin="${i}" aria-pressed="${getPins().includes(x.n)}" aria-label="Pin ${x.n}">${PIN}</button>`}${x.n==='Other'?'':`<button type="button" class="cdel" data-cdel="${i}" aria-label="${pend?'Confirm delete':'Delete'} ${x.n}">${TRASH}</button>`}</div>`}).join('');
+    return`<div class="crow${editCat===x.n?' sel':''}" style="--cc:${SHOWN[x.n]};background:${SHOWN[x.n]};color:${onColor(SHOWN[x.n])}"><button type="button" class="cname" data-cpick="${i}" aria-label="Change colour of ${x.n}">${pend?'Move '+k+' to Other?':x.n}</button>${x.n==='Other'?'':`<button type="button" class="cdel" data-cdel="${i}" aria-label="${pend?'Confirm delete':'Delete'} ${x.n}">${TRASH}</button>`}</div>`}).join('');
   const sw=freeColors(10,editCat).map(c=>c.toLowerCase());
-  $('csb').innerHTML=`<div class="grab"></div><div class="shd"><b>Categories</b><button type="button" class="link sx" data-cx="close" aria-label="Close">×</button></div><div class="cgrid">${rows}</div><div class="msg">Tap a name to change its colour. Pin up to 4.</div><div class="msg" id="cpmsg" role="status"></div><div class="cnew"><span class="lb">${editCat?'Colour for '+editCat:'New category'}</span>${editCat?'':`<input id="cn" maxlength="24" placeholder="e.g. Gym, Reading, Project" value="${esc(keep)}">`}<div class="sw">${sw.map(c=>`<button type="button" class="swb${c===newColor.toLowerCase()?' on':''}" data-cc="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')}</div><div class="cpick"><input type="color" id="cpk" value="${newColor.toLowerCase()}" aria-label="Colour picker"><input id="chx" maxlength="7" value="${newColor.toUpperCase()}" aria-label="Hex code" autocomplete="off" spellcheck="false"></div><button class="btn pri" data-cx="add">${editCat?'Save colour':'Add category'}</button>${editCat?'<button type="button" class="btn" data-cback>Cancel</button>':''}<div class="msg" id="cmsg"></div></div>`;
+  $('csb').innerHTML=`<div class="grab"></div><div class="shd"><b>Categories</b><button type="button" class="link sx" data-cx="close" aria-label="Close">×</button></div><div class="cgrid">${rows}</div><div class="msg">Tap a name to change its colour.</div>${pinSection()}<div class="cnew"><span class="lb">${editCat?'Colour for '+editCat:'New category'}</span>${editCat?'':`<input id="cn" maxlength="24" placeholder="e.g. Gym, Reading, Project" value="${esc(keep)}">`}<div class="sw">${sw.map(c=>`<button type="button" class="swb${c===newColor.toLowerCase()?' on':''}" data-cc="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')}</div><div class="cpick"><input type="color" id="cpk" value="${newColor.toLowerCase()}" aria-label="Colour picker"><input id="chx" maxlength="7" value="${newColor.toUpperCase()}" aria-label="Hex code" autocomplete="off" spellcheck="false"></div><button class="btn pri" data-cx="add">${editCat?'Save colour':'Add category'}</button>${editCat?'<button type="button" class="btn" data-cback>Cancel</button>':''}<div class="msg" id="cmsg"></div></div>`;
 }
 function addCat(){
   const say=t=>{$('cmsg').textContent=t},typed=$('chx').value.trim().replace(/^#?/,'#');
