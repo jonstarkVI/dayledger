@@ -143,7 +143,7 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.04em;line-height:1.05}
 .tbl table{font-size:14px}
 .tbl th,.tbl td{padding:6px 5px;border-bottom:1px solid color-mix(in srgb,var(--ln) 55%,transparent)}
 .tbl th{padding:10px 8px;font-weight:600}
-.tbl .sticky{padding-left:10px;padding-right:12px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.tbl .sticky{padding-left:10px;padding-right:12px}
 .pill{display:inline-block;min-width:54px;padding:8px 10px;border-radius:12px;font-weight:600;font-variant-numeric:tabular-nums}
 .tbl tbody tr:active td:not(.sticky){opacity:.7}
 .tbl tfoot td{padding:12px 6px}
@@ -253,7 +253,8 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.04em;line-height:1.05}
 .ringw{position:relative;width:196px;height:196px;flex:none}
 .ringw svg{display:block;width:100%;height:100%}
 .trk{fill:none;stroke:var(--ln);stroke-width:14;opacity:.8}
-.seg{fill:none;stroke-width:14;transition:stroke .35s;animation:ringIn .95s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*70ms)}
+.seg{fill:none;stroke-width:14;transition:stroke .35s;animation:ringIn .36s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*15ms)}
+#tabs.seg{animation:none}
 @keyframes ringIn{from{stroke-dasharray:0 var(--C)}}
 .ringc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
 .ringc b{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
@@ -429,7 +430,7 @@ button:focus:not(:focus-visible),.clk-dial:focus{outline:none}
 .cd-badge svg{width:100%;height:100%;display:block}
 .cd-badge b{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;font-weight:800;letter-spacing:-.02em}
 .cd-track{fill:none;stroke:color-mix(in srgb,var(--ink) 15%,transparent);stroke-width:6}
-.cd-prog{fill:none;stroke:var(--cc);stroke-width:6;stroke-linecap:round;animation:ringIn .9s cubic-bezier(.2,.9,.3,1)}
+.cd-prog{fill:none;stroke:var(--cc);stroke-width:6;stroke-linecap:round;animation:ringIn .36s cubic-bezier(.2,.9,.3,1)}
 .cd-txt{min-width:0;padding-right:44px}
 .cd-k{display:block;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
 .cd-txt h3{margin:3px 0 1px;font-size:25px;font-weight:800;letter-spacing:-.035em;line-height:1.1;overflow-wrap:anywhere}
@@ -440,7 +441,7 @@ button:focus:not(:focus-visible),.clk-dial:focus{outline:none}
 .cd-st span{font-size:11px;color:var(--mut);font-weight:600}
 .cd-sec{margin:18px 2px 8px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
 .cd-tk{position:relative;height:24px;border-radius:12px;background:var(--field);border:1px solid var(--ln);overflow:hidden}
-.cd-tk i{position:absolute;top:4px;bottom:4px;border-radius:6px;transform-origin:left center;animation:grow .8s cubic-bezier(.2,.9,.3,1) both}
+.cd-tk i{position:absolute;top:4px;bottom:4px;border-radius:6px;transform-origin:left center;animation:grow .4s cubic-bezier(.2,.9,.3,1) both}
 .cd-tk i.o{background:color-mix(in srgb,var(--ink) 17%,transparent)}
 .cd-tk i.m{background:var(--cc);box-shadow:0 0 0 1px color-mix(in srgb,var(--cc) 55%,transparent),0 3px 12px color-mix(in srgb,var(--cc) 60%,transparent)}
 .cd-ax{display:flex;justify-content:space-between;margin-top:6px;padding:0 2px;font-size:10px;font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums}
@@ -449,7 +450,7 @@ button:focus:not(:focus-visible),.clk-dial:focus{outline:none}
 .cd-b{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px}
 .cd-b[data-go]{cursor:pointer}
 .cd-bw{flex:1;width:100%;display:flex;align-items:flex-end}
-.cd-bw i{display:block;width:100%;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,var(--cc),color-mix(in srgb,var(--cc) 62%,transparent));transform-origin:bottom;animation:growY .7s cubic-bezier(.2,.9,.3,1) both}
+.cd-bw i{display:block;width:100%;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,var(--cc),color-mix(in srgb,var(--cc) 62%,transparent));transform-origin:bottom;animation:growY .4s cubic-bezier(.2,.9,.3,1) both}
 .cd-b.z .cd-bw i{height:3px!important;opacity:.25;background:var(--mut)}
 .cd-bars.tight .cd-bw i{border-radius:4px 4px 2px 2px}
 .cd-b small{height:12px;font-size:10px;font-weight:600;color:var(--mut);line-height:12px;white-space:nowrap}
@@ -462,7 +463,8 @@ button:focus:not(:focus-visible),.clk-dial:focus{outline:none}
 .cd-day span{font-size:12px;color:var(--mut);font-weight:600}
 .cd-day em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700}
 .cd-c{all:unset;box-sizing:border-box;display:block;width:100%;position:relative;padding:13px 14px 13px 19px;border-radius:18px;background:var(--field);border:1px solid var(--ln);cursor:pointer;overflow:hidden;
-  animation:rise .5s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--i,0)*45ms);transition:transform .15s,background-color .15s}
+  animation:rise .3s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--i,0)*25ms);transition:transform .15s,background-color .15s}
+.cd-c.still{animation:none;content-visibility:auto;contain-intrinsic-size:auto 71px}
 .cd-c::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--cc)}
 .cd-c:active{transform:scale(.985)}
 .cd-c:focus-visible{outline:2px solid var(--acc);outline-offset:2px}

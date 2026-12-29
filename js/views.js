@@ -7,7 +7,7 @@ function form(k){
     ${timeRows(s,e)}
     <input type="hidden" id="fs" value="${hm(s)}"><input type="hidden" id="fe" value="${hm(e)}">
     <div class="qlen"><div class="chips">${[[10,'10 min'],[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'1 hr'],[90,'1h 30m'],[120,'2 hr']].map(q=>`<button type="button" class="qchip" data-ql="${q[0]}">${q[1]}</button>`).join('')}</div></div>
-    <div class="fld"><div class="lbrow"><span class="lb">Category</span><button type="button" class="link" data-cm>Manage</button></div><input type="hidden" id="fc" value="${esc(c)}"><div class="chips">${CN.map(n=>`<button type="button" class="chip${n===c?' on':''}" data-c="${n}" style="--cc:${CATS[n]}"><i></i>${n}</button>`).join('')}</div></div>
+    <div class="fld"><div class="lbrow"><span class="lb">Category</span><button type="button" class="link" data-cm>Manage</button></div><input type="hidden" id="fc" value="${esc(c)}"><div class="chips cchips">${CN.map(n=>`<button type="button" class="chip${n===c?' on':''}" data-c="${n}" style="--cc:${CATS[n]}"><i></i>${n}</button>`).join('')}</div></div>
     <div class="fld"><span class="lb">Note</span><input id="fn" class="fin" maxlength="120" placeholder="Optional, e.g. course or lecture" value="${ex?esc(ex.n):''}"></div>
     <div class="frow"><button class="btn pri" id="save">${ex?'Save changes':'Add entry'}</button>${ex?'<button class="btn" id="cancel">Cancel</button>':''}</div><div class="msg" id="msg">${esc(msg)}</div></div>`;
 }
@@ -46,14 +46,15 @@ function dayView(k){
 }
 /* a duration in two forms: one line ("1h 25m") for wide tables, two stacked lines (1h / 25m) for the narrow portrait table */
 const dual=m=>{const h=Math.floor(m/60),r=m%60;return`<span class="pl">${dur(m).trim()}</span><span class="pc">${h?`<span>${h}h</span>`:''}${r||!h?`<span>${r}m</span>`:''}</span>`};
-function tableHTML(ks,t){
+function tableHTML(ks,t,both){
+  const dv=both?dual:m=>dur(m).trim();
   const cs=CN.filter(c=>t[c]);if(!cs.length)return'';
   const tk=key(new Date()),dts=ks.map(k=>totals([k])),mx={};
   cs.forEach(c=>mx[c]=Math.max(...dts.map(x=>x[c])));
   const head=`<tr><th class="sticky">Day</th>${cs.map(c=>`<th><span class="hw"><span class="hn">${c}</span></span></th>`).join('')}<th class="tot">Total</th></tr>`;
   const body=ks.map((k,i)=>{const dt=dts[i],d=pk(k);
-    return`<tr data-go="${k}"${k===tk?' class="today"':''}><td class="sticky">${fmt(d,{weekday:'short'})} ${d.getDate()}</td>${cs.map(c=>dt[c]?`<td><span class="pill" style="--cc:${CATS[c]};--r:${(dt[c]/mx[c]).toFixed(3)}">${dual(dt[c])}</span></td>`:'<td class="z">–</td>').join('')}<td class="tot"><b>${sum(dt)?dual(sum(dt)):'–'}</b></td></tr>`}).join('');
-  const foot=`<tr><td class="sticky">Total</td>${cs.map(c=>`<td><b>${dual(t[c])}</b></td>`).join('')}<td class="tot"><b>${dual(sum(t))}</b></td></tr>`;
+    return`<tr data-go="${k}"${k===tk?' class="today"':''}><td class="sticky">${fmt(d,{weekday:'short'})} ${d.getDate()}</td>${cs.map(c=>dt[c]?`<td><span class="pill" style="--cc:${CATS[c]};--r:${(dt[c]/mx[c]).toFixed(3)}">${dv(dt[c])}</span></td>`:'<td class="z">–</td>').join('')}<td class="tot"><b>${sum(dt)?dual(sum(dt)):'–'}</b></td></tr>`}).join('');
+  const foot=`<tr><td class="sticky">Total</td>${cs.map(c=>`<td><b>${dv(t[c])}</b></td>`).join('')}<td class="tot"><b>${dv(sum(t))}</b></td></tr>`;
   return`<div class="tbl"><table style="--n:${cs.length}"><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`;
 }
 function tableCard(ks,t){
@@ -62,7 +63,7 @@ function tableCard(ks,t){
 }
 const fsrLabel=f=>f.classList.contains('rot')?'⟳ Portrait':'⟳ Landscape';
 function openFs(){
-  const ks=days(),tt=totals(ks),h=tableHTML(ks,tt);if(!h)return;closeFs();
+  const ks=days(),h=withIdx(()=>tableHTML(ks,totals(ks),true));if(!h)return;closeFs();
   const d=document.createElement('div');d.id='fso';d.className='fsov';
   if(innerHeight>innerWidth&&innerWidth<700)d.classList.add('rot');   /* phone held upright: open the table sideways (landscape) first */
   d.innerHTML=`<div class="fsbar"><div><b>${esc($('label').textContent)}</b><small>Tap a day to open it</small></div><div class="fsbtns"><button class="btn sm" data-fsr>${fsrLabel(d)}</button><button class="btn pri sm" data-fsx>Done</button></div></div><div class="fsb">${h}</div>`;
@@ -95,11 +96,13 @@ function listScroll(keep){
   else{hl.scrollTop=listEnd(hl);const at=hl.scrollTop;
     if(document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(()=>{if(hl.isConnected&&Math.abs(hl.scrollTop-at)<2)hl.scrollTop=listEnd(hl)})}
 }
-let lastView=-1,lastSig='',freshDay=true,justAdded=null;
+let lastView=-1,lastSig='',freshDay=true,justAdded=null,booting=false;
 function render(){
-  dayIdx=indexDays();
-  try{drawView()}finally{dayIdx=null}
+  dayIdx=indexDays();totMemo=new Map();
+  try{drawView()}finally{dayIdx=null;totMemo=null}
 }
+/* remember what each card was drawn from, so an unchanged card is kept even after it was decorated */
+const srcOf=n=>n.outerHTML.replace(/^<div class="card fresh hcard"/,'<div class="card hcard"');
 function drawView(){
   const ks=days(),a=pk(ks[0]),b=pk(ks[ks.length-1]);
   $('label').textContent=view==='day'?fmt(a,{weekday:'short',day:'numeric',month:'short'}):view==='week'?fmt(a,{day:'numeric',month:'short'})+' – '+fmt(b,{day:'numeric',month:'short'}):fmt(a,{month:'long',year:'numeric'});
@@ -107,16 +110,18 @@ function drawView(){
   $('tabs').style.setProperty('--i',['day','week','month'].indexOf(view));
   $('app').classList.remove('qa-fresh');
   const host=$('app'),sig=view+'|'+ks[0];freshDay=sig!==lastSig;lastSig=sig;
+  booting=lastView<0;host.classList.toggle('boot',booting);
   const prevList=$('hlist'),keepList=!freshDay&&prevList?prevList.scrollTop:null;
   const old=host.querySelector('.card[data-dk]');let draft=null;
   if(old&&!justAdded){const q=i=>old.querySelector('#'+i),fs=q('fs').value,fe=q('fe').value,fn=q('fn'),fc=q('fc').value;
     draft={dk:old.dataset.dk,t:fs!==old.dataset.s0||fe!==old.dataset.e0?[fs,fe]:null,n:fn.value!==fn.defaultValue?fn.value:null,c:fc!==old.dataset.c0?fc:null}}
   const html=(view==='day'?dayView(ks[0]):view==='week'?weekView(ks):monthView(ks));
-  if(lastView===['day','week','month'].indexOf(view)&&host.children.length){
-    /* beta: patch only the cards that changed instead of rebuilding everything */
-    const tpl=document.createElement('template');tpl.innerHTML=html;const nk=Array.from(tpl.content.children),ok=Array.from(host.children);
-    if(nk.length===ok.length){nk.forEach((n,i)=>{if(n.dataset.fk&&ok[i].dataset.fk===n.dataset.fk)return;if(ok[i].outerHTML!==n.outerHTML)ok[i].replaceWith(n)})}else host.innerHTML=html;
-  }else host.innerHTML=html;
+  const tpl=document.createElement('template');tpl.innerHTML=html;const nk=Array.from(tpl.content.children),ok=Array.from(host.children);
+  nk.forEach(n=>n._src=srcOf(n));
+  if(!freshDay&&lastView===['day','week','month'].indexOf(view)&&ok.length&&nk.length===ok.length){
+    /* patch only the cards that changed instead of rebuilding everything */
+    nk.forEach((n,i)=>{if(n.dataset.fk&&ok[i].dataset.fk===n.dataset.fk)return;if(ok[i]._src!==n._src)ok[i].replaceWith(n);else ok[i].classList.remove('fresh')});
+  }else host.replaceChildren(...nk);
   $('today').classList.toggle('ontoday',ks.includes(key(new Date())));
   const switched=lastView>=0&&lastView!==['day','week','month'].indexOf(view);
   lastView=['day','week','month'].indexOf(view);

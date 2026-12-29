@@ -82,7 +82,8 @@ function openSettings(){
   closeSettings();xscope=view;
   const d=document.createElement('div');d.id='st';
   d.innerHTML='<div class="scrim" data-sx="close"></div><div class="sheet" id="stb"></div>';
-  document.body.appendChild(d);renderSettings();acctPreload();
+  document.body.appendChild(d);renderSettings();
+  setTimeout(()=>{if($('st'))acctPreload()},350);   /* after the sheet has slid in */
 }
 function closeSettings(){const d=$('st');if(d)d.remove()}
 const SI={dl:'<svg class="svi" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>',ul:'<svg class="svi" viewBox="0 0 24 24"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 19h14"/></svg>',
@@ -108,7 +109,7 @@ function themeCard(x){
 }
 const sgh=(ico,t,r)=>`<div class="sgh"><span class="sgh-i">${ico}</span>${t}${r?`<span class="sgh-r">${r}</span>`:''}</div>`;
 function renderSettings(){
-  const sb=$('stb');if(!sb)return;const top=sb.scrollTop;
+  const sb=$('stb');if(!sb)return;const top=sb.firstChild?sb.scrollTop:0;
   const hints={clock:'Opens a small round clock. Pick the hour, then the minutes.',wheel:'Opens small scroll wheels. Drag or flick; the numbers cycle round.'};
   const lbl=scopeLabel(xscope);
   const curName=(THEMES.find(x=>x[0]===curPal)||[])[1]||'';
@@ -126,26 +127,35 @@ function renderSettings(){
   <div class="slist xgrid">${xb('entries',SI.list,'c-acc','Entries')}${xb('summary',SI.chart,'c-teal','Summary by category')}${xb('phone',SI.phone,'c-amber','Phone screen time')}</div></div>
   <div class="msg" id="xmsg"></div>
   ${sgh(SI.ul,'Backup &amp; restore')}
-  <div class="slist grp">${`<button type="button" class="srow" data-b="save"><span class="xi c-acc">${SI.dl}</span><span>Save backup<small>One file with all entries and categories</small></span><span class="ch">${SI.chev}</span></button>`}${shareable('{}')?`<button type="button" class="srow" data-b="share"><span class="xi c-teal">${SI.share}</span><span>Share backup<small>Send to Drive, email or another app</small></span><span class="ch">${SI.chev}</span></button>`:''}<button type="button" class="srow" data-b="load"><span class="xi c-blue">${SI.restore}</span><span>Restore from backup<small>Adds entries that aren’t on this phone yet</small></span><span class="ch">${SI.chev}</span></button></div>
+  <div class="slist grp">${`<button type="button" class="srow" data-b="save"><span class="xi c-acc">${SI.dl}</span><span>Save backup<small>One file with all entries and categories</small></span><span class="ch">${SI.chev}</span></button>`}${shareOk()?`<button type="button" class="srow" data-b="share"><span class="xi c-teal">${SI.share}</span><span>Share backup<small>Send to Drive, email or another app</small></span><span class="ch">${SI.chev}</span></button>`:''}<button type="button" class="srow" data-b="load"><span class="xi c-blue">${SI.restore}</span><span>Restore from backup<small>Adds entries that aren’t on this phone yet</small></span><span class="ch">${SI.chev}</span></button></div>
   <input type="file" id="rf" accept=".json,application/json" hidden>
   <div class="msg sfoot" id="bmsg"><span class="xi">${SI.phone}</span><span>${meta.signed?'Your data is on this phone and syncs to your Google Drive. A backup file is an extra copy.':'Your data is stored only on this phone. Save a backup now and then (to Drive, or send it to yourself).'}</span></div>`;
-  sb.scrollTop=top;
+  if(top)sb.scrollTop=top;
 }
 function setPal(p){
   curPal=PAL[p]&&p!=='gamma'?p:'interstellar';   /* Gamma is retired: it lands on Interstellar */
   if($('es'))closeSheet();
-  document.documentElement.dataset.pal=curPal;
+  const root=document.documentElement,live=!!$('app').children.length;
+  if(live)root.classList.add('nosw');
+  root.dataset.pal=curPal;
   const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content={gamma:'#101312',aurora:'#0B1033',beta:'#09090B',interstellar:'#020308'}[curPal];
   try{localStorage.setItem('dl_pal',curPal)}catch(e){}
   rebuildCats();
-  document.querySelectorAll('.th').forEach(b=>b.classList.toggle('on',b.dataset.th===curPal));
-  if($('stb'))renderSettings();   /* move the tick and theme name in the redesigned picker */
-  if($('app').children.length)render();
+  const sb=$('stb');
+  if(sb){   /* move the tick and theme name in place instead of rebuilding Settings */
+    sb.querySelectorAll('.th').forEach(b=>{const on=b.dataset.th===curPal;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+      const tk=b.querySelector('.tick');if(on&&!tk)b.insertAdjacentHTML('beforeend',`<span class="tick">${SI.check}</span>`);else if(!on&&tk)tk.remove()});
+    const hd=sb.querySelector('.themes')?.previousElementSibling,nm=hd&&hd.querySelector('.sgh-r');
+    if(nm)nm.textContent=(THEMES.find(x=>x[0]===curPal)||[])[1]||'';else renderSettings();
+  }
+  /* colours come from CSS variables, so the screen underneath needs no rebuild */
+  if(live){void root.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('nosw')))}
 }
 loadCats();setPal((()=>{let p=null;try{p=localStorage.getItem('dl_pal')}catch(e){}return PAL[p]&&p!=='gamma'?p:'interstellar'})());
 const backupJSON=()=>JSON.stringify({app:'dayledger',v:2,saved:new Date().toISOString(),entries,phone,cats});
 const backupName=()=>`dayledger_backup_${key(new Date())}.json`;
 const shareable=data=>{try{const f=new File([data],backupName(),{type:'application/json'});return navigator.canShare&&navigator.canShare({files:[f]})?f:null}catch(e){return null}};
+let canShareB=null;const shareOk=()=>canShareB??(canShareB=!!shareable('{}'));
 function stampBackup(){try{localStorage.setItem('dl_lastbackup',new Date().toISOString())}catch(e){}setSync()}
 async function doBackup(){
   const m=$('bmsg'),n=entries.length;
@@ -194,11 +204,11 @@ function wheelEnd(e){
   if(Math.abs(v)<.004)colAnim(c,Math.round(c._p),160);else colFling(c,v);
 }
 document.addEventListener('pointerup',wheelEnd);document.addEventListener('pointercancel',wheelEnd);
-document.addEventListener('wheel',e=>{
+function onWheel(e){
   const c=wcolOf(e);if(!c)return;e.preventDefault();
   colStop(c);colMove(c,c._p+e.deltaY/WH*.8*(WHEEL_GAIN[c.dataset.col]||1));
   clearTimeout(c._wt);c._wt=setTimeout(()=>colAnim(c,Math.round(c._p),140),110);
-},{passive:false});
+}
 document.addEventListener('wchange',e=>{if(!e.target.closest('#tp'))return;const w=e.target.closest('.wheel').dataset.w;setTimeVal(w,wheelRead(w),true)});
 let tx=0,ty=0,tt=0,tok=false;
 document.addEventListener('touchstart',e=>{const p=e.touches[0];tx=p.clientX;ty=p.clientY;tt=Date.now();tok=e.touches.length===1&&!e.target.closest('.tbl,.esw,.ewk,input,.sheet,.scrim,.fsov,.wheel,.clk,.dial circle')&&tx>24&&tx<innerWidth-24},{passive:true});
@@ -225,9 +235,29 @@ function closeTop(){
 }
 let pushed=false,skipPop=0,stack=[];
 /* keep keyboard and screen reader focus inside the top panel, then give it back */
+/* keep input inside the open panel (the cheap stand-in for inert) */
+let modalTop=null;
+const behind=t=>modalTop&&modalTop.isConnected&&t instanceof Node&&t!==document&&t!==document.body&&t!==document.documentElement&&!modalTop.contains(t)&&!(t.parentElement||t).closest?.('#toast')&&t.id!=='toast';
+['pointerdown','mousedown','touchstart','click','keydown'].forEach(ev=>addEventListener(ev,e=>{
+  if(!e.isTrusted||!behind(e.target)||e.key==='Escape')return;
+  e.stopImmediatePropagation();if(ev==='click'||ev==='keydown')e.preventDefault();
+},true));
+addEventListener('focusin',e=>{if(behind(e.target)){const p=modalTop.querySelector('.sheet,.tpbox')||modalTop;p.focus({preventScroll:true})}},true);
+addEventListener('keydown',e=>{
+  if(e.key!=='Tab'||!modalTop||!modalTop.isConnected)return;
+  const f=[...modalTop.querySelectorAll('button,input,select,textarea,a[href],[tabindex]')].filter(x=>!x.disabled&&x.tabIndex>=0&&!x.hidden&&x.type!=='hidden'&&x.getClientRects().length);
+  if(!f.length){e.preventDefault();return}
+  const i=f.indexOf(document.activeElement);
+  if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}
+},true);
 function syncFocus(){
   const open=[...document.body.children].filter(x=>['es','st','cs','cds','fso','tp','vd'].includes(x.id)),top=open[open.length-1];
-  [...document.body.children].forEach(x=>{if(x.tagName!=='SCRIPT'&&x.id!=='toast')x.inert=!!top&&x!==top});
+  modalTop=top||null;
+  /* hide the background from assistive tech without restyling the whole page */
+  [...document.body.children].forEach(x=>{if(x.tagName==='SCRIPT'||x.id==='toast')return;const bg=!!top&&x!==top;
+    if(bg&&!('_ah' in x)){x._ah=x.getAttribute('aria-hidden');x.setAttribute('aria-hidden','true')}
+    else if(!bg&&('_ah' in x)){if(x._ah==null)x.removeAttribute('aria-hidden');else x.setAttribute('aria-hidden',x._ah);delete x._ah}});
+  if(top&&!top._l){top._l=1;top.addEventListener('touchmove',pullMove,{passive:false});if(top.id==='tp')top.addEventListener('wheel',onWheel,{passive:false})}
   const closed=stack.filter(s=>!open.includes(s.el));stack=stack.filter(s=>open.includes(s.el));
   if(top&&!stack.some(s=>s.el===top)){
     stack.push({el:top,from:closed.length?closed[0].from:document.activeElement});

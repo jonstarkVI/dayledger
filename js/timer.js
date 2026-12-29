@@ -23,7 +23,7 @@ function drawTimer(){
   const top=t&&t.end?`<div class="trun" style="--cc:${CATS[t.c]}"><div><b>${esc(t.c)}</b><small>Not saved yet</small></div><button type="button" data-tdrop aria-label="Discard">Cancel</button><button type="button" data-topen>Add note</button></div>`
     :t?`<div class="trun" style="--cc:${CATS[t.c]}"><div><b>${esc(t.c)}</b><span id="tclock">${clock(Date.now()-t.t)}</span></div><button type="button" data-tdrop aria-label="Cancel timer">Cancel</button><button type="button" data-tstop>Stop</button></div>`
     :'<p class="msg">What are you doing right now?</p>';
-  bar.innerHTML=top+`<div class="tpick">${topCats().filter(c=>!t||c!==t.c).map(c=>`<button type="button" data-tgo="${esc(c)}" style="--cc:${CATS[c]}">${esc(c)}</button>`).join('')}</div>`;
+  bar._h=null;bar.innerHTML=top+`<div class="tpick">${topCats().filter(c=>!t||c!==t.c).map(c=>`<button type="button" data-tgo="${esc(c)}" style="--cc:${CATS[c]}">${esc(c)}</button>`).join('')}</div>`;
 }
 function drawDock(t){
   const mid=!t?'':`<div class="trun" style="--cc:${CATS[t.c]||CATS.Other}"><b>${esc(t.c)}</b>`+(t.end
@@ -31,7 +31,10 @@ function drawDock(t){
     :`<span id="tclock">${clock(Date.now()-t.t)}</span><div><button type="button" data-tstop>Stop</button>`)
     +`<button type="button" data-tdrop aria-label="Cancel timer">Cancel</button></div></div>`;
   const short=c=>c;
-  bar.innerHTML=mid+`<div class="tpick">${topCats().map(c=>`<button type="button" data-tgo="${esc(c)}" class="${t&&t.c===c?'on':''}${getPins('dial').length?' pinned':''}" style="--cc:${CATS[c]}" aria-pressed="${!!(t&&t.c===c)}" aria-label="${t&&t.c===c?esc(c)+' timer running':'Start '+esc(c)+' timer'}"><i style="background:${CATS[c]}"></i><span>${esc(short(c))}</span></button>`).join('')}</div>`;
+  const pn=getPins('dial').length?' pinned':'';
+  bar.parentNode.classList.toggle('running',!!t);
+  const h=mid+`<div class="tpick">${topCats().map(c=>`<button type="button" data-tgo="${esc(c)}" class="${t&&t.c===c?'on':''}${pn}" style="--cc:${CATS[c]}" aria-pressed="${!!(t&&t.c===c)}" aria-label="${t&&t.c===c?esc(c)+' timer running':'Start '+esc(c)+' timer'}"><i style="background:${CATS[c]}"></i><span>${esc(short(c))}</span></button>`).join('')}</div>`;
+  if(bar._h!==h||t){bar._h=h;bar.innerHTML=h}
   liveArc();
 }
 /* the running timer grows on the ring, from its start time to now */
@@ -82,4 +85,5 @@ bar.addEventListener('click',ev=>{
 new MutationObserver(()=>{bar.hidden=view!=='day'}).observe(document.getElementById('app'),{childList:true,subtree:true});
 setInterval(()=>{const t=running(),el=document.getElementById('tclock');if(t&&el)el.textContent=clock(Date.now()-t.t);if(gam())liveArc()},1000);
 addEventListener('storage',e=>{if(e.key===TK)drawTimer()});
-drawTimer();
+/* loaded before app.js: the first render draws the timer with the Day screen */
+if($('app').children.length)drawTimer();

@@ -9,10 +9,11 @@ function donut(t,cap,used){
 }
 /* ---------- category detail sheet: tap a row under the donut ---------- */
 function closeCat(){const d=$('cds');if(d)d.remove()}
-function openCat(c){
+function openCat(c){return withIdx(()=>drawCat(c))}
+function drawCat(c){
   closeCat();
   const ks=days(),sc=view,tk=key(new Date());
-  const list=entries.filter(e=>e.c===c&&ks.includes(e.d)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.s-b.s);
+  const list=[];ks.forEach(k=>forDay(k).forEach(e=>{if(e.c===c)list.push(e)}));
   if(!list.length)return;
   const tt=totals(ks),all=sum(tt),tot=tt[c]||list.reduce((a,e)=>a+e.e-e.s,0),pct=all?Math.min(100,Math.round(tot/all*100)):0;   /* same total as the legend */
   const longest=Math.max(...list.map(e=>e.e-e.s)),avg=Math.round(tot/list.length),Cr=2*Math.PI*22;
@@ -23,16 +24,18 @@ function openCat(c){
     const others=entries.filter(e=>e.d===ks[0]&&e.c!==c);
     vis=`<div class="cd-sec">Where it fell in the day</div><div class="cd-tk">${others.map(e=>seg(e,'o')).join('')}${list.map(e=>seg(e,'m')).join('')}</div><div class="cd-ax"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span><span>12 am</span></div>`;
   }else{               /* one bar per day; tap a bar to jump to that day */
-    const per=ks.map(k=>list.filter(e=>e.d===k).reduce((a,e)=>a+e.e-e.s,0)),mx=Math.max(...per);
+    const byD={};list.forEach(e=>byD[e.d]=(byD[e.d]||0)+e.e-e.s);
+    const per=ks.map(k=>byD[k]||0),mx=Math.max(...per);
     vis=`<div class="cd-sec">${sc==='week'?'Day by day':'Through the month'}</div><div class="cd-bars${ks.length>8?' tight':''}">${ks.map((k,i)=>{
       const d=pk(k),lab=sc==='week'?fmt(d,{weekday:'narrow'}):(i===0||(i+1)%5===0?d.getDate():'');
       return`<div class="cd-b${per[i]?'':' z'}${k===tk?' t':''}"${per[i]?` data-go="${k}" title="${esc(fmt(d,{weekday:'short',day:'numeric',month:'short'}))}: ${dur(per[i]).trim()}"`:''}><div class="cd-bw"><i style="height:${per[i]?Math.max(10,per[i]/mx*100).toFixed(1):0}%"></i></div><small>${lab}</small></div>`}).join('')}</div>`;
   }
+  const dayTot={};list.forEach(x=>dayTot[x.d]=(dayTot[x.d]||0)+x.e-x.s);
   let rows='',last='';
   list.forEach((e,i)=>{
-    if(ks.length>1&&e.d!==last){last=e.d;const dt=pk(e.d),ds=list.filter(x=>x.d===e.d).reduce((a,x)=>a+x.e-x.s,0);
+    if(ks.length>1&&e.d!==last){last=e.d;const dt=pk(e.d),ds=dayTot[e.d];
       rows+=`<div class="cd-day"><b>${fmt(dt,{weekday:'long'})}</b><span>${fmt(dt,{day:'numeric',month:'short'})}</span><em>${dur(ds).trim()}</em></div>`}
-    rows+=`<button type="button" class="cd-c" data-cedit="${e.id}" style="--i:${Math.min(i,10)}"><div class="cd-tm"><div><small>From</small><b>${fmtT(e.s)}</b></div><span class="cd-ln"></span><div><small>To</small><b>${fmtT(e.e)}</b></div><span class="cd-d">${dur(e.e-e.s).trim()}</span></div>${e.n?`<p class="cd-n">${esc(e.n)}</p>`:''}</button>`;
+    rows+=`<button type="button" class="cd-c${i>6?' still':''}" data-cedit="${e.id}" style="--i:${Math.min(i,6)}"><div class="cd-tm"><div><small>From</small><b>${fmtT(e.s)}</b></div><span class="cd-ln"></span><div><small>To</small><b>${fmtT(e.e)}</b></div><span class="cd-d">${dur(e.e-e.s).trim()}</span></div>${e.n?`<p class="cd-n">${esc(e.n)}</p>`:''}</button>`;
   });
   const d=document.createElement('div');d.id='cds';
   d.innerHTML=`<div class="scrim" data-cdx="close"></div><div class="sheet cd-sheet" style="--cc:${CATS[c]}" role="dialog" aria-modal="true" aria-label="${c} sessions"><div class="grab"></div>

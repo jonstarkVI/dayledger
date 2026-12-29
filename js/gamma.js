@@ -47,7 +47,7 @@ function gamDay(k){
   rows=rows||'<div class="empty">No entries yet. Tap + to add one.</div>';
   return gamWeek(k)
     +`<div class="card edonut">${donut(t).replace(/<svg[\s\S]*?<\/svg>/,()=>gamDial(k,list))}</div>`
-    +`<div class="card${freshDay?' fresh':''}"><div class="chd"><h2>History</h2><span class="cnt">${list.length?list.length+(list.length>1?' entries':' entry'):''}</span></div><div class="ehist htl" id="hlist">${rows}</div></div>`;
+    +`<div class="card${freshDay?' fresh':''} hcard"><div class="chd"><h2>History</h2><span class="cnt">${list.length?list.length+(list.length>1?' entries':' entry'):''}</span></div><div class="ehist htl" id="hlist">${rows}</div></div>`;
 }
 
 /* ---------- slim category bar that replaces the donut after scrolling ---------- */
@@ -63,8 +63,8 @@ function gamMotion(){
   const k=key(cur),tot=sum(totals([k])),b=document.querySelector('.edonut .ringc b');
   const from=k===gDay?gTot:0;gDay=k;gTot=tot;
   if(b&&tot!==from&&!gCalm()){
-    const id=++gRoll,t0=performance.now();
-    const step=t=>{if(id!==gRoll)return;const p=Math.max(0,Math.min(1,(t-t0)/800)),v=Math.round(from+(tot-from)*(1-Math.pow(1-p,3)));b.textContent=dur(v).trim()||'0m';gamUnits();if(p<1)requestAnimationFrame(step)};
+    const id=++gRoll,t0=performance.now(),len=booting?320:400;let shown='';
+    const step=t=>{if(id!==gRoll)return;const p=Math.max(0,Math.min(1,(t-t0)/len)),v=Math.round(from+(tot-from)*(1-Math.pow(1-p,3))),x=dur(v).trim()||'0m';if(x!==shown){shown=x;b.innerHTML=unitHTML(x)}if(p<1)requestAnimationFrame(step)};
     step(t0);requestAnimationFrame(step);
   }
   const wk=document.querySelector('.ewk');
@@ -103,14 +103,16 @@ function gamAfterRender(){
   document.body.classList.remove('dock-away');gamDates();
   gamExtras();
   gamViewName();
-  todayBtn.hidden=!(gam()&&view==='day'&&key(cur)!==key(new Date()));
+  todayBtn.hidden=!(gam()&&view==='day'&&key(cur)!==key(new Date()));document.body.classList.toggle('has-today',!todayBtn.hidden);
   if(gam())gamLegend();
   document.body.classList.toggle('eday',gam()&&view==='day');
   if(gam()&&view==='day'){
     const t=totals([key(cur)]),tot=sum(t),cs=CN.filter(c=>t[c]).sort((a,b)=>t[b]-t[a]);
-    ebar.innerHTML=`<b>${$('label').textContent}</b><div class="eb">${cs.map(c=>`<i style="flex:${t[c]};background:${CATS[c]}"></i>`).join('')}</div><div class="ep">${cs.slice(0,5).map(c=>`<span><i style="background:${CATS[c]}"></i>${Math.round(t[c]/tot*100)}%</span>`).join('')}</div>`;
+    const eh=`<b>${$('label').textContent}</b><div class="eb">${cs.map(c=>`<i style="flex:${t[c]};background:${CATS[c]}"></i>`).join('')}</div><div class="ep">${cs.slice(0,5).map(c=>`<span><i style="background:${CATS[c]}"></i>${Math.round(t[c]/tot*100)}%</span>`).join('')}</div>`;
+    if(ebar._h!==eh){ebar._h=eh;ebar.innerHTML=eh}
   }
   if(gam()&&view==='day')gamMotion();else gDay='';
+  const dl=document.querySelector('#app .dial');if(dl&&!dl._h){dl._h=1;dl.addEventListener('touchmove',holdTouch,{passive:false})}
   gamPolish();gamUnits();gamScroll();gamRefresh();
   if(typeof drawTimer==='function')drawTimer();
 }
@@ -223,11 +225,11 @@ document.addEventListener('touchstart',e=>{
   const sh=e.target.closest('.sheet');if(!sh||sh.scrollTop>0||e.target.closest('.wheel,.clk,input,textarea,select'))return;
   const p=e.touches[0];pull={sh,x:p.clientX,y:p.clientY,dx:0,dy:0};
 },{passive:true});
-document.addEventListener('touchmove',e=>{
+function pullMove(e){
   if(!pull)return;const p=e.touches[0];pull.dx=p.clientX-pull.x;pull.dy=p.clientY-pull.y;
   if(pull.dy<-8||Math.abs(pull.dx)>Math.max(12,pull.dy)){pull=null;return}
   if(pull.dy>0&&e.cancelable)e.preventDefault();
-},{passive:false});
+}
 document.addEventListener('touchend',()=>{
   const q=pull;pull=null;if(!q||!q.sh.isConnected||q.dy<=90||q.dy<=Math.abs(q.dx)*1.4)return;
   closeTop();
@@ -246,15 +248,16 @@ function gamPolish(){
     c.classList.add('gday');gamTile(c);c.classList.toggle('now',c.dataset.go===key(new Date()));
   });
   document.querySelectorAll('#app .card .tbl').forEach(t=>{
-    const f=()=>t.classList.toggle('more',t.scrollWidth-t.clientWidth-t.scrollLeft>4);t.onscroll=f;requestAnimationFrame(f);
+    const f=()=>t.classList.toggle('more',t.scrollWidth-t.clientWidth-t.scrollLeft>4);if(t.onscroll)return;t.onscroll=f;requestAnimationFrame(f);
   });
 }
 
 /* smaller, softer "h" and "m" beside the numbers */
+const unitHTML=s=>s.replace(/(\d)([hm])/g,'$1<small class="u">$2</small>');
 function gamUnits(){
   if(!gam())return;
   document.querySelectorAll('#app .ringc b,#app .stats b,#app .erow>span,#app .lg .lt').forEach(el=>{
-    if(!el.querySelector('small')&&/^[\dhm ]+$/.test(el.textContent))el.innerHTML=el.textContent.replace(/(\d)([hm])/g,'$1<small class="u">$2</small>');
+    if(!el.querySelector('small')&&/^[\dhm ]+$/.test(el.textContent))el.innerHTML=unitHTML(el.textContent);
   });
 }
 
@@ -273,7 +276,7 @@ function gamExtras(){
   gamSky();
   if(view==='day'&&!gCalm())document.querySelectorAll('.dial .dseg').forEach((el,i)=>{
     if(!freshDay&&el.dataset.edit!==justAdded)return;
-    el.animate([{strokeDasharray:'0 1440'},{strokeDasharray:el.getAttribute('stroke-dasharray')}],{duration:380,delay:freshDay?Math.min(i,5)*30:0,easing:'cubic-bezier(.3,1.2,.4,1)',fill:'backwards'});
+    el.animate([{strokeDasharray:'0 1440'},{strokeDasharray:el.getAttribute('stroke-dasharray')}],{duration:booting?240:300,delay:freshDay&&!booting?Math.min(i,4)*20:0,easing:'cubic-bezier(.3,1.2,.4,1)',fill:'backwards'});
   });
   gamWelcome();
 }
@@ -326,4 +329,5 @@ function drawEnd(e){
   const g=drawRange(d);if(e.type==='pointerup'&&g.span){editId=null;msg='';openSheet({s:g.s,e:g.e})}
 }
 document.addEventListener('pointerup',drawEnd);document.addEventListener('pointercancel',drawEnd);
-document.addEventListener('touchmove',e=>{if(drawing)e.preventDefault()},{passive:false});
+/* blocking touch listeners sit only on the dial and on sheets, so ordinary scrolling never waits on script */
+function holdTouch(e){if(drawing)e.preventDefault()}

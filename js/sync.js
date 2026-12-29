@@ -435,9 +435,10 @@ function syncStart(){
   setInterval(()=>{if(meta.signed&&typeof setSync==='function')setSync()},60000);
   if(!meta.signed)return setState('out');
   if(!navigator.onLine)return setState('offline');
-  if(tokValid())return syncNow();
+  const afterPaint=f=>requestAnimationFrame(()=>setTimeout(f,0));   /* let the Day screen show first */
+  if(tokValid()){setState('syncing');return afterPaint(()=>{if(meta.signed&&!S.busy)syncNow()})}
   setState('reauth');   /* no usable token yet: the first tap anywhere asks Google for a fresh one */
-  acctPreload();
+  afterPaint(acctPreload);
 }
 /* A token lasts about an hour and the browser-only flow has no refresh token. Asking Google for a new
    one needs a pop-up, and pop-ups only open from a tap, so the first tap after expiry does it.
