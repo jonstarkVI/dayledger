@@ -4,6 +4,8 @@ const bar=document.createElement('section');bar.id='tbar';bar.setAttribute('aria
 const running=()=>{try{const t=JSON.parse(localStorage.getItem(TK));return t&&typeof t.c==='string'&&t.t>0?t:null}catch(e){return null}};
 /* the four quick buttons are chosen once and then stay where they are */
 function topCats(){
+  /* pinned shortcuts are exactly what shows around the dial; the saved automatic picks stay untouched so Reset brings them back */
+  const pins=getPins('dial');if(pins.length)return pins;
   let q=[];try{q=JSON.parse(localStorage.getItem('dl_quick'))||[]}catch(e){}
   const from=key(new Date(Date.now()-30*864e5)),n={};entries.forEach(e=>{if(e.d>=from)n[e.c]=(n[e.c]||0)+1});
   const out=[...new Set([...getPins('dial'),...q,...Object.keys(n).sort((a,b)=>n[b]-n[a]),'Study','Classes','Meals','Social Media',...CN])].filter(c=>CN.includes(c)&&c!=='Other').slice(0,4);
@@ -29,7 +31,7 @@ function drawDock(t){
     :`<span id="tclock">${clock(Date.now()-t.t)}</span><div><button type="button" data-tstop>Stop</button>`)
     +`<button type="button" data-tdrop aria-label="Cancel timer">Cancel</button></div></div>`;
   const short=c=>c;
-  bar.innerHTML=mid+`<div class="tpick">${topCats().map(c=>`<button type="button" data-tgo="${esc(c)}" class="${t&&t.c===c?'on':''}" style="--cc:${CATS[c]}" aria-pressed="${!!(t&&t.c===c)}" aria-label="${t&&t.c===c?esc(c)+' timer running':'Start '+esc(c)+' timer'}"><i style="background:${CATS[c]}"></i><span>${esc(short(c))}</span></button>`).join('')}</div>`;
+  bar.innerHTML=mid+`<div class="tpick">${topCats().map(c=>`<button type="button" data-tgo="${esc(c)}" class="${t&&t.c===c?'on':''}${getPins('dial').length?' pinned':''}" style="--cc:${CATS[c]}" aria-pressed="${!!(t&&t.c===c)}" aria-label="${t&&t.c===c?esc(c)+' timer running':'Start '+esc(c)+' timer'}"><i style="background:${CATS[c]}"></i><span>${esc(short(c))}</span></button>`).join('')}</div>`;
   liveArc();
 }
 /* the running timer grows on the ring, from its start time to now */

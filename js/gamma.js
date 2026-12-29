@@ -125,7 +125,7 @@ function fillSheet(){
   /* every category is shown; pinned ones come first (in pin order), then the rest by how often they are used */
   const n={};entries.forEach(e=>n[e.c]=(n[e.c]||0)+1);
   const pins=getPins('add'),rest=CN.filter(c=>!pins.includes(c)).sort((a,b)=>(n[b]||0)-(n[a]||0)),ord=[...pins,...rest];
-  b.querySelectorAll('.chip[data-c]').forEach(c=>{c.style.order=ord.indexOf(c.dataset.c)});
+  b.querySelectorAll('.chip[data-c]').forEach(c=>{c.style.order=ord.indexOf(c.dataset.c);c.classList.toggle('pinned',pins.includes(c.dataset.c))});
 }
 function openSheet(preset){
   const old=$('es');if(old)old.remove();
@@ -203,7 +203,8 @@ function swipeEnd(e){
   if(sh&&ok&&dy>90&&dy>Math.abs(dx)*1.4)closeSheet();
 }
 document.addEventListener('pointerup',swipeEnd);document.addEventListener('pointercancel',swipeEnd);
-document.addEventListener('click',e=>{if(e.timeStamp-swiped<250&&e.target.closest&&e.target.closest('.esw,.ewk,.dial')){e.stopPropagation();e.preventDefault()}},true);
+/* after a drag on the dial the click can land on the sheet's scrim (the arc is gone by then), which would close the sheet straight away, so swallow that click wherever it lands */
+document.addEventListener('click',e=>{if(e.timeStamp-swiped<250&&e.target.closest&&(e.target.closest('.esw,.ewk,.dial')||e.timeStamp-swiped<150&&document.getElementById('es'))){e.stopPropagation();e.preventDefault()}},true);
 
 /* Week and Month polish (Gamma only) */
 function gamPolish(){
@@ -250,7 +251,7 @@ function gamWelcome(){
   if(seen||entries.length||$('ewel'))return;
   const day=[['Sleep',0,420],['Meals',450,500],['Commute',510,560],['Work',570,780],['Meals',790,840],['Study',870,1040],['Exercise',1080,1150],['Leisure',1200,1340]];
   const d=document.createElement('dialog');d.id='ewel';
-  d.innerHTML=`<h2>See where your day goes</h2><svg class="dial" viewBox="0 0 120 120" aria-hidden="true">${day.map((x,i)=>`<circle r="50" cx="60" cy="60" pathLength="1440" transform="rotate(-90 60 60)" stroke="${(PAL[curPal]||PAL.gamma)[x[0]]}" stroke-dasharray="${x[2]-x[1]} ${1440-x[2]+x[1]}" stroke-dashoffset="${-x[1]}" style="animation-delay:${i*160}ms"/>`).join('')}</svg><p>This is a sample day. Yours starts empty: drag around the dial or tap + to add time.</p><button type="button" class="btn pri" autofocus>Start my day</button>`;
+  d.innerHTML=`<h2>See where your day goes</h2><svg class="dial" viewBox="0 0 120 120" aria-hidden="true">${day.map((x,i)=>`<circle r="50" cx="60" cy="60" pathLength="1440" transform="rotate(-90 60 60)" stroke="${(PAL[curPal]||PAL.interstellar)[x[0]]}" stroke-dasharray="${x[2]-x[1]} ${1440-x[2]+x[1]}" stroke-dashoffset="${-x[1]}" style="animation-delay:${i*160}ms"/>`).join('')}</svg><p>This is a sample day. Yours starts empty: drag around the dial or tap + to add time.</p><button type="button" class="btn pri" autofocus>Start my day</button>`;
   d.querySelector('button').onclick=()=>d.close();
   d.addEventListener('close',()=>{try{localStorage.setItem('dl_welcomed','1')}catch(e){}d.remove()});
   document.body.appendChild(d);d.showModal();
@@ -262,25 +263,35 @@ function dialPos(svg,e){
   const r=svg.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
   return{rad:Math.hypot(x,y)/r.width*120,min:(Math.atan2(x,-y)/(2*Math.PI)*1440+1440)%1440};
 }
+/* while dragging, the arc follows the finger exactly; it snaps to 5 minutes only when the finger lifts */
+const drawLive=d=>{const span=Math.min(1435,Math.abs(d.sum)),s=((d.sum<0?d.start+d.sum:d.start)%1440+1440)%1440;return{s,e:s+span,span}};
 const drawRange=d=>{const span=Math.round(Math.abs(d.sum)/5)*5,s=(Math.round((d.sum<0?d.start+d.sum:d.start)/5)*5+1440)%1440;return{s,e:s+span,span}};
 document.addEventListener('pointerdown',e=>{
   const svg=gam()&&e.isPrimary&&e.button<=0&&e.target.closest&&e.target.closest('#app .dial');if(!svg)return;
   const p=dialPos(svg,e);if(p.rad<41||p.rad>60)return;
-  drawing={svg,id:e.pointerId,start:p.min,last:p.min,sum:0,on:false,arc:null};
+  drawing={svg,id:e.pointerId,start:p.min,last:p.min,sum:0,on:false,arc:null,x:e.clientX,y:e.clientY,touch:e.pointerType!=='mouse'};
 });
-document.addEventListener('pointermove',e=>{
+function drawPaint(d){
+  if(!d.arc){d.arc=document.createElementNS('http://www.w3.org/2000/svg','circle');Object.entries({class:'ddraw',r:50,cx:60,cy:60,pathLength:1440,transform:'rotate(-90 60 60)'}).forEach(a=>d.arc.setAttribute(...a));d.svg.appendChild(d.arc);d.svg.classList.add('drawing')}
+  const g=drawLive(d);d.arc.setAttribute('stroke-dasharray',`${g.span} ${1440-g.span}`);d.arc.setAttribute('stroke-dashoffset',-g.s);
+  clearTimeout(gViewT);vname.textContent=fmtR(Math.round(g.s)%1440,Math.round(g.e)%1440);vname.classList.add('show');
+}
+function drawMove(e){
   const d=drawing;if(!d||e.pointerId!==d.id)return;
   const m=dialPos(d.svg,e).min;d.sum=Math.max(-1435,Math.min(1435,d.sum+((m-d.last+2160)%1440-720)));d.last=m;
-  if(!d.on&&Math.abs(d.sum)<15)return;
-  d.on=true;
-  if(!d.arc){d.arc=document.createElementNS('http://www.w3.org/2000/svg','circle');Object.entries({class:'ddraw',r:50,cx:60,cy:60,pathLength:1440,transform:'rotate(-90 60 60)'}).forEach(a=>d.arc.setAttribute(...a));d.svg.appendChild(d.arc)}
-  const g=drawRange(d);d.arc.setAttribute('stroke-dasharray',`${g.span} ${1440-g.span}`);d.arc.setAttribute('stroke-dashoffset',-g.s);
-  clearTimeout(gViewT);vname.textContent=fmtR(g.s,g.e%1440);vname.classList.add('show');
+  /* a tap or tiny finger wobble stays a tap (which edits the entry); a drag starts after ~10px of finger travel (5px for a mouse) */
+  if(!d.on&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<(d.touch?10:5))return;
+  d.on=true;drawPaint(d);
+}
+document.addEventListener('pointermove',e=>{
+  const d=drawing;if(!d||e.pointerId!==d.id)return;
+  const list=e.getCoalescedEvents?e.getCoalescedEvents():null;
+  if(list&&list.length){for(const c of list)drawMove(c)}else drawMove(e);
 });
 function drawEnd(e){
   const d=drawing;if(!d||e.pointerId!==d.id)return;drawing=null;
   if(!d.on)return;
-  d.arc.remove();vname.classList.remove('show');swiped=e.timeStamp;
+  d.arc.remove();d.svg.classList.remove('drawing');vname.classList.remove('show');swiped=e.timeStamp;
   const g=drawRange(d);if(e.type==='pointerup'&&g.span){editId=null;msg='';openSheet({s:g.s,e:g.e})}
 }
 document.addEventListener('pointerup',drawEnd);document.addEventListener('pointercancel',drawEnd);

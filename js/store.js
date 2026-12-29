@@ -1,10 +1,11 @@
 const PAL={
 beta:{Work:'#0A84FF',Classes:'#FFD60A',Study:'#BF5AF2',Exercise:'#30D158',Meals:'#FF9F0A',Sleep:'#5E5CE6',Commute:'#66D4CF',Leisure:'#F472B6',Social:'#C79A6B',"Social Media":'#FF453A',Chores:'#A3E635',Other:'#8E8E93'},
 aurora:{Work:'#5AA9FF',Classes:'#4FF0B4',Study:'#A78BFA',Exercise:'#7CFF6B',Meals:'#FFC15A',Sleep:'#6B7AA8',Commute:'#3CC7E8',Leisure:'#FF7ED1',Social:'#FF9A5C',"Social Media":'#FF4D6D',Chores:'#2DD4BF',Other:'#9AA7C0'},
-gamma:{Work:'#6EA8FF',Classes:'#F2CF66',Study:'#B794F6',Exercise:'#6FD59A',Meals:'#FFA266',Sleep:'#7670E8',Commute:'#6AD3D8',Leisure:'#F58FC2',Social:'#D3AC85',"Social Media":'#FF7D7D',Chores:'#B5D56A',Other:'#A6A9C4'}};
+gamma:{Work:'#6EA8FF',Classes:'#F2CF66',Study:'#B794F6',Exercise:'#6FD59A',Meals:'#FFA266',Sleep:'#7670E8',Commute:'#6AD3D8',Leisure:'#F58FC2',Social:'#D3AC85',"Social Media":'#FF7D7D',Chores:'#B5D56A',Other:'#A6A9C4'},
+interstellar:{Work:'#A9D4F5',Classes:'#F6B544',Study:'#E9D3AC',Exercise:'#5FC3B4',Meals:'#F07A3A',Sleep:'#5B6FD6',Commute:'#86B3C9',Leisure:'#D98A86',Social:'#C9A27A',"Social Media":'#C2453A',Chores:'#B9A24E',Other:'#8E877C'}};
 const CATS={};
 let CN=[];
-let cats=[],pendDel=null,selNew=null,curPal='gamma',newColor='#0A84FF';
+let cats=[],pendDel=null,selNew=null,curPal='interstellar',newColor='#0A84FF';
 const SW=['#FF453A','#FF9F0A','#FFD60A','#30D158','#66D4CF','#0A84FF','#5E5CE6','#BF5AF2','#F472B6','#A3E635','#C79A6B','#8E8E93'];
 const cleanName=v=>String(v).replace(/[<>&"'`]/g,'').trim().slice(0,24);
 function loadCats(){
@@ -35,7 +36,7 @@ function freeColors(n,skip){
 }
 /* chosen colours go first; a default that looks like one already in use is swapped */
 function paintCats(){
-  const r=document.documentElement.style,pal=PAL[curPal]||PAL.gamma;
+  const r=document.documentElement.style,pal=PAL[curPal]||PAL.interstellar;
   Object.keys(SHOWN).forEach(k=>delete SHOWN[k]);
   cats.slice().sort((a,b)=>hexOk(b.c)-hexOk(a.c)).forEach(x=>{
     let c=(hexOk(x.c)?x.c:(pal[x.n]||'#8E8E93')).toLowerCase();

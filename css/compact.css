@@ -1,0 +1,40 @@
+/* ---------- Compact preview v3: the older look, tighter spacing ----------
+   Kept from the redesign: the new Day date strip only.
+   Restored: the older Day dial (js/gamma.js reverted), bottom navigation and + button,
+   original card, tile and heading styles. No added grey fills or grouped containers.
+   History is untouched.
+--------------------------------------------------------------------------- */
+
+/* Tighter vertical rhythm */
+:root[data-pal] .wrap{padding-top:10px}
+:root[data-pal] .top{margin-bottom:4px}
+:root[data-pal] .nav{margin-bottom:10px}
+
+/* Day dial: original ring, slightly less space above and below it */
+:root[data-pal] #app .edonut{padding:2px 0 4px;margin-bottom:8px}
+:root[data-pal] .edonut .donut{gap:12px}
+:root[data-pal] #app .edonut .emore{min-height:30px}
+
+/* Week / Month cards: slightly less padding, smaller gaps between cards */
+:root[data-pal] #app .card:not(.edonut):not(.fresh){padding:13px 14px;margin-bottom:9px}
+:root[data-pal] #app .card:not(.fresh) h2{margin-bottom:8px}
+:root[data-pal] .stats{gap:6px;margin-bottom:8px}
+:root[data-pal] .stats>div{padding:8px 12px}
+:root[data-pal] #app .card:not(.edonut) .donut{gap:12px}
+:root[data-pal] .tbl td{padding-top:4px;padding-bottom:4px}
+
+/* Sheets: slightly tighter spacing, original look */
+:root[data-pal] #esb .ahd{margin-bottom:6px}
+:root[data-pal] #esb .tgrp{margin-bottom:8px}
+:root[data-pal] #esb .fld{margin-bottom:7px}
+:root[data-pal] #cds .cd-sec{margin-top:12px;margin-bottom:7px}
+:root[data-pal] #cds .cd-list{gap:6px}
+
+/* Day date strip: the new design, kept as approved */
+:root[data-pal] #app .ewk{padding:5px;gap:3px;margin-bottom:10px;border-radius:22px;background:color-mix(in srgb,var(--ink) 7%,var(--bg))}
+:root[data-pal] #app .ewk button{border:0;border-radius:17px!important;padding:6px 0 7px;min-height:50px;color:var(--mut)}
+:root[data-pal] #app .ewk button b{font-size:16px;font-weight:800}
+:root[data-pal] #app .ewk .on{background:var(--acc)!important;color:var(--onacc)!important;border-color:transparent!important}
+:root[data-pal] #app .ewk .on span,:root[data-pal] #app .ewk .on b{color:var(--onacc)}
+:root[data-pal] #app .ewk .td b::after{background:var(--acc)}
+:root[data-pal] #app .ewk .on.td b::after{background:var(--onacc)}

@@ -157,11 +157,13 @@
 .dial circle{fill:none;stroke-width:13}
 .dial .dtrk{stroke:var(--dialtrk)}
 .dial .dseg,.dial .egap{cursor:pointer;pointer-events:stroke}
-.dial .dseg:active{stroke-width:16}
+#app .dial{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#app .dial.drawing .dseg,#app .dial.drawing .egap{pointer-events:none}
+.dial .dseg:active{filter:brightness(1.12)}
 .dial .egap{stroke:rgba(255,255,255,.11)}
-.dial .egap:active{stroke:var(--acc)}
+.dial .egap:active{stroke:rgba(255,255,255,.18)}
 .dial [role=button]:focus{outline:none}
-.dial [role=button]:focus-visible{stroke:var(--ink);stroke-width:17}
+.dial [role=button]:focus-visible{stroke-width:16;filter:brightness(1.25) drop-shadow(0 0 3px var(--ink))}
 .dial text{fill:var(--mut);font:700 5px var(--font);text-anchor:middle}
 .dial .dnow{stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;pointer-events:none}
 :root[data-pal] .edonut .ringc b{font-size:40px;letter-spacing:-.04em}
@@ -450,7 +452,7 @@ body[data-sky=night]{--sky:rgba(95,105,255,.38)}body[data-sky=dawn]{--sky:rgba(2
 /* History timeline (Option A), compact: scrolls inside the same fixed-height .ehist area */
 .ehist.htl{gap:0;padding:2px 0}
 .htl .htev{border-radius:14px;overflow:hidden}
-.htl .htev>.el{left:auto;right:58px}.htl .htev>.er{right:8px}
+.htl .htev>.el{left:8px;right:auto}.htl .htev>.er{right:8px}
 .htl .htev .erow{display:grid;grid-template-columns:46px 26px minmax(0,1fr) 40px;column-gap:6px;align-items:stretch;min-height:0;padding:0 0 6px;border-radius:14px;background:var(--card)}
 :root[data-pal] .htl .htev .erow{padding-left:0}
 .htl .htt{padding-top:8px;text-align:right;font-size:12px;font-weight:700;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -587,3 +589,892 @@ body[data-sky=night]{--sky:rgba(95,105,255,.38)}body[data-sky=dawn]{--sky:rgba(2
 :root[data-pal] #stb .sfoot .xi{width:auto;height:auto;background:none;color:var(--mut);margin-top:1px}
 :root[data-pal] #stb .sfoot .xi svg{width:16px;height:16px}
 @media (max-width:370px){:root[data-pal] #stb{padding-left:12px;padding-right:12px}:root[data-pal] #stb .themes{gap:8px}:root[data-pal] #stb .th{padding:6px 6px 8px}:root[data-pal] #stb .th i.tpv{height:74px}:root[data-pal] #stb .stt small{font-size:12px}}
+
+/* pinned shortcuts are marked, so a pin shows even when that category was already on screen */
+#esb .chip[data-c].pinned{position:relative;border-color:color-mix(in srgb,var(--cc) 70%,transparent)}
+#esb .chip[data-c].pinned::after{content:"";position:absolute;top:4px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--cc);box-shadow:0 0 0 2px var(--card)}
+#tbar.dock .tpick button.pinned{border-color:color-mix(in srgb,var(--cc) 65%,transparent)}
+#tbar.dock .tpick button.pinned::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--cc)}
+
+/* ===================== INTERSTELLAR theme (appearance only) ===================== */
+:root[data-pal="interstellar"]{
+  --page:#050506;--bg:#050506;--card:#0E0E11;--solid:#0E0E11;--gl:#050506;--inset:#0E0E11;
+  --field:#16161A;--line:rgba(200,210,225,.12);--ln:rgba(200,210,225,.12);--thumb:rgba(200,210,225,.18);
+  --ink:#F1EEE8;--mut:#9AA5B1;--acc:#F0A64B;--onacc:#1A0F04;--pmin:22;--prng:50;color-scheme:dark;
+  --row:#151518;--cell:#17171B;--cellfoot:#202025;--dialtrk:#121215;--tabbg:rgba(8,8,10,.9);--tabdot:#4C5158;
+  --fab1:#FFD79A;--fab2:#E8893A;--fabglow:rgba(240,150,70,.38);
+}
+/* deep black space, a sparse star field and a faint warm dust band */
+:root[data-pal="interstellar"] body{
+  background:
+    radial-gradient(0.6px 0.6px at 41.1% 88.9%,rgba(225,235,245,0.78) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 38.0% 2.0%,rgba(225,235,245,0.89) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 11.7% 75.0%,rgba(225,235,245,0.81) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 62.6% 78.6%,rgba(225,235,245,0.39) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 20.6% 68.5%,rgba(225,235,245,0.77) 50%,transparent 100%),
+    radial-gradient(1.3px 1.3px at 89.6% 63.6%,rgba(225,235,245,0.74) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 58.9% 90.2%,rgba(225,235,245,0.75) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 80.7% 93.0%,rgba(225,235,245,0.77) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 14.4% 13.1%,rgba(225,235,245,0.61) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 38.3% 32.2%,rgba(255,226,190,0.63) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 26.7% 84.0%,rgba(225,235,245,0.31) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 94.6% 31.8%,rgba(225,235,245,0.46) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 9.1% 12.8%,rgba(225,235,245,0.72) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 66.9% 49.8%,rgba(255,226,190,0.72) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 38.4% 28.0%,rgba(225,235,245,0.34) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 79.8% 40.5%,rgba(225,235,245,0.43) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 9.6% 98.6%,rgba(225,235,245,0.78) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 54.3% 10.1%,rgba(225,235,245,0.30) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 58.5% 23.4%,rgba(225,235,245,0.47) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 63.3% 38.9%,rgba(225,235,245,0.52) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 50.4% 86.4%,rgba(225,235,245,0.42) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 53.6% 70.0%,rgba(225,235,245,0.88) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 36.1% 78.9%,rgba(225,235,245,0.66) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 35.2% 65.3%,rgba(255,226,190,0.73) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 73.5% 88.6%,rgba(225,235,245,0.42) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 36.5% 27.1%,rgba(225,235,245,0.60) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 17.0% 55.0%,rgba(255,226,190,0.64) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 26.5% 87.6%,rgba(225,235,245,0.45) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 72.8% 91.7%,rgba(225,235,245,0.40) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 4.1% 64.0%,rgba(225,235,245,0.85) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 21.0% 75.1%,rgba(255,226,190,0.37) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 53.2% 81.0%,rgba(225,235,245,0.75) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 4.9% 0.5%,rgba(225,235,245,0.78) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 65.2% 59.7%,rgba(255,226,190,0.89) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 86.3% 3.5%,rgba(225,235,245,0.42) 50%,transparent 100%),
+    radial-gradient(1.3px 1.3px at 27.7% 72.9%,rgba(225,235,245,0.47) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 67.5% 49.6%,rgba(225,235,245,0.75) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 80.2% 67.4%,rgba(225,235,245,0.75) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 80.8% 89.5%,rgba(225,235,245,0.62) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 36.3% 53.2%,rgba(225,235,245,0.67) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 43.3% 81.1%,rgba(225,235,245,0.50) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 72.5% 58.6%,rgba(225,235,245,0.65) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 79.8% 78.7%,rgba(225,235,245,0.69) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 84.0% 52.8%,rgba(225,235,245,0.38) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 11.3% 88.6%,rgba(225,235,245,0.61) 50%,transparent 100%),
+    radial-gradient(1.3px 1.3px at 6.4% 34.6%,rgba(255,226,190,0.87) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 10.5% 91.0%,rgba(225,235,245,0.44) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 5.3% 87.9%,rgba(225,235,245,0.54) 50%,transparent 100%),
+    radial-gradient(1.3px 1.3px at 24.5% 29.1%,rgba(255,226,190,0.62) 50%,transparent 100%),
+    radial-gradient(1.3px 1.3px at 31.3% 4.0%,rgba(225,235,245,0.73) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 63.1% 64.6%,rgba(225,235,245,0.51) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 42.3% 70.6%,rgba(255,226,190,0.64) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 54.6% 0.1%,rgba(225,235,245,0.65) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 92.8% 27.3%,rgba(255,226,190,0.57) 50%,transparent 100%),
+    radial-gradient(1.3px 1.3px at 68.3% 67.5%,rgba(255,226,190,0.33) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 88.8% 87.6%,rgba(225,235,245,0.27) 50%,transparent 100%),
+    radial-gradient(1.3px 1.3px at 2.8% 84.2%,rgba(225,235,245,0.78) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 10.6% 28.0%,rgba(255,226,190,0.40) 50%,transparent 100%),
+    radial-gradient(1.3px 1.3px at 42.2% 74.8%,rgba(225,235,245,0.29) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 1.5% 43.6%,rgba(255,226,190,0.52) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 77.8% 60.5%,rgba(255,226,190,0.25) 50%,transparent 100%),
+    radial-gradient(1.3px 1.3px at 23.1% 70.2%,rgba(225,235,245,0.75) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 97.2% 13.9%,rgba(225,235,245,0.52) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 78.0% 73.3%,rgba(225,235,245,0.59) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 40.0% 82.0%,rgba(225,235,245,0.42) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 98.2% 3.4%,rgba(225,235,245,0.83) 50%,transparent 100%),
+    radial-gradient(1.3px 1.3px at 19.7% 74.8%,rgba(255,226,190,0.82) 50%,transparent 100%),
+    radial-gradient(1.3px 1.3px at 1.0% 18.6%,rgba(225,235,245,0.65) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 12.9% 20.5%,rgba(225,235,245,0.85) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 11.1% 73.2%,rgba(255,226,190,0.34) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 14.6% 88.3%,rgba(225,235,245,0.83) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 49.5% 73.4%,rgba(225,235,245,0.63) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 60.7% 77.0%,rgba(225,235,245,0.51) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 89.1% 99.4%,rgba(255,226,190,0.39) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 16.5% 70.6%,rgba(225,235,245,0.87) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 76.6% 94.5%,rgba(225,235,245,0.73) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 32.7% 60.3%,rgba(225,235,245,0.67) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 22.1% 20.3%,rgba(225,235,245,0.34) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 67.4% 33.9%,rgba(225,235,245,0.41) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 54.0% 79.3%,rgba(225,235,245,0.42) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 74.8% 30.8%,rgba(225,235,245,0.39) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 41.2% 3.7%,rgba(225,235,245,0.25) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 61.1% 64.7%,rgba(225,235,245,0.35) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 82.7% 10.6%,rgba(255,226,190,0.41) 50%,transparent 100%),
+    radial-gradient(1.3px 1.3px at 6.5% 12.1%,rgba(255,226,190,0.31) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 62.4% 24.9%,rgba(255,226,190,0.51) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 54.3% 68.0%,rgba(255,226,190,0.48) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 71.6% 67.5%,rgba(255,226,190,0.63) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 66.3% 68.2%,rgba(225,235,245,0.31) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 97.9% 11.2%,rgba(225,235,245,0.62) 50%,transparent 100%),
+    radial-gradient(900px 260px at 50% 330px,rgba(240,150,70,.10),transparent 70%),
+    radial-gradient(700px 500px at 50% -200px,rgba(120,140,170,.08),transparent 70%),
+    #050506;
+  background-attachment:fixed;
+}
+:root[data-pal="interstellar"] #app .card{
+  background:linear-gradient(180deg,rgba(20,20,24,.92),rgba(12,12,15,.94));
+  box-shadow:inset 0 0 0 1px rgba(210,215,225,.08),inset 0 1px 0 rgba(255,235,210,.05),0 14px 36px rgba(0,0,0,.55);
+}
+:root[data-pal="interstellar"] #app .edonut{background:none;box-shadow:none}
+:root[data-pal="interstellar"] .top h1{color:#F4F1EB;letter-spacing:.01em}
+:root[data-pal="interstellar"] #cloud,:root[data-pal="interstellar"] .top .gear{background:rgba(22,22,26,.85);border:1px solid rgba(200,210,225,.14)}
+:root[data-pal="interstellar"] #cloud svg,:root[data-pal="interstellar"] .top .gear svg{stroke:#C9D3DE}
+:root[data-pal="interstellar"] .ewk .on{
+  background:linear-gradient(180deg,rgba(240,166,75,.26),rgba(232,137,58,.12));
+  border-color:rgba(245,180,100,.9);color:#FFF4E4;
+  box-shadow:0 0 20px rgba(240,150,70,.28),inset 0 1px 0 rgba(255,230,200,.2);
+}
+/* dial = black hole: event horizon in the centre, thin photon ring, lensed light arc over the top */
+:root[data-pal="interstellar"] body[data-sky]{--sky:rgba(0,0,0,0)}
+:root[data-pal="interstellar"] .edonut .dial{
+  border-radius:50%;
+  background:radial-gradient(circle closest-side,
+    #000 0 40%,#020202 56%,#050404 63%,rgba(255,190,110,.55) 66.2%,rgba(255,170,90,.18) 68.5%,transparent 72%);
+}
+:root[data-pal="interstellar"] .dial text{fill:#B8B2A8}
+:root[data-pal="interstellar"] .dial .dnow{stroke:#FFE2B8;filter:drop-shadow(0 0 4px #F0A64B)}
+:root[data-pal="interstellar"] .dial .egap{stroke:rgba(255,220,180,.10)}
+/* accretion disk: a flat glowing band crossing behind the hole, brighter on the approaching side */
+:root[data-pal="interstellar"] .edonut .ringw::before{
+  inset:auto;left:50%;top:50%;width:124%;height:17%;transform:translate(-50%,-50%) rotate(-8deg);
+  border-radius:50%;z-index:-1;
+  background:linear-gradient(90deg,rgba(255,150,60,0) 0%,rgba(255,170,80,.55) 14%,#FFD9A0 36%,#FFF3DC 50%,#FFC27A 66%,rgba(240,130,50,.5) 86%,rgba(255,150,60,0) 100%);
+  filter:blur(3px);
+  box-shadow:0 0 30px 6px rgba(255,150,60,.28);
+}
+/* lensed image of the disk: light bent over the top of the hole, plus the glow under it */
+:root[data-pal="interstellar"] .edonut .ringw::after{
+  content:"";position:absolute;left:50%;top:50%;width:100%;aspect-ratio:1;transform:translate(-50%,-50%);
+  border-radius:50%;pointer-events:none;z-index:-1;
+  background:
+    radial-gradient(circle closest-side,transparent 0 88.5%,rgba(255,214,160,.0) 89%,rgba(255,206,140,.55) 90.2%,rgba(255,170,90,.22) 92%,transparent 94%),
+    radial-gradient(ellipse 62% 62% at 50% 50%,rgba(255,160,80,.16),transparent 70%);
+  -webkit-mask:linear-gradient(180deg,#000 0 50%,rgba(0,0,0,.35) 62%,rgba(0,0,0,.55) 100%);
+  mask:linear-gradient(180deg,#000 0 50%,rgba(0,0,0,.35) 62%,rgba(0,0,0,.55) 100%);
+}
+:root[data-pal="interstellar"] #tbar.dock .tpick button,:root[data-pal="interstellar"] .edonut .leg .lg[data-cat]{
+  background:linear-gradient(180deg,rgba(26,26,30,.94),rgba(14,14,17,.96));box-shadow:inset 0 0 0 1px rgba(210,215,225,.12),0 6px 16px rgba(0,0,0,.5);
+}
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .leg .lg[data-cat]{background:linear-gradient(160deg,#1A1A1E,#121215);box-shadow:inset 0 0 0 1px rgba(210,215,225,.06)}
+:root[data-pal="interstellar"] .stats>div{background:linear-gradient(180deg,#1A1A1E,#121215);box-shadow:inset 0 0 0 1px rgba(210,215,225,.07)}
+/* history timeline */
+:root[data-pal="interstellar"] .htl .htev .erow{background:transparent}
+:root[data-pal="interstellar"] .htl .hnode{background:#0E0E11;box-shadow:0 0 0 3px #0E0E11}
+:root[data-pal="interstellar"] .htl .hrail::before{background:rgba(210,215,225,.14)}
+/* sheets */
+:root[data-pal="interstellar"] .sheet{
+  background:radial-gradient(460px 180px at 50% 0,rgba(240,150,70,.10),transparent 70%),linear-gradient(180deg,#131316,#08080A);
+  border-color:rgba(210,215,225,.12);box-shadow:0 -20px 60px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,225,190,.10);
+}
+:root[data-pal="interstellar"] #esb .mic{background:linear-gradient(135deg,#FFD79A,#E8893A);color:#1A0F04;box-shadow:0 6px 18px rgba(240,150,70,.35)}
+:root[data-pal="interstellar"] .btn.pri{background:linear-gradient(180deg,#FFD08A,#F0A64B 55%,#E0863A)!important;border-color:transparent!important;color:#1A0F04!important;box-shadow:0 8px 22px rgba(240,150,70,.3)!important}
+:root[data-pal="interstellar"] #efab{background:radial-gradient(circle at 32% 26%,#FFE9C4,#FFC77A 40%,#EE9440 80%,#C96A22 100%);box-shadow:0 10px 28px rgba(240,140,60,.42),inset 0 1px 0 rgba(255,255,255,.6)}
+:root[data-pal="interstellar"] #tabs::before{box-shadow:inset 0 0 0 1px rgba(210,215,225,.10)}
+:root[data-pal="interstellar"] #tabs button.on::after{background:linear-gradient(90deg,#FFD08A,#E8893A);border-color:transparent;box-shadow:0 0 10px rgba(240,150,70,.5)}
+/* Interstellar: brighter lensed arc crowning the hole, and a thin bright photon ring */
+:root[data-pal="interstellar"] .edonut .ringw::after{
+  background:
+    radial-gradient(circle closest-side,transparent 0 88.8%,rgba(255,226,180,.85) 89.8%,rgba(255,190,110,.45) 91%,rgba(255,160,80,.12) 93%,transparent 94.5%),
+    radial-gradient(ellipse 62% 62% at 50% 50%,rgba(255,160,80,.16),transparent 70%);
+}
+:root[data-pal="interstellar"] .edonut .dial{
+  background:radial-gradient(circle closest-side,
+    #000 0 40%,#020202 56%,#050404 62.5%,rgba(255,214,150,.9) 65.6%,rgba(255,180,100,.35) 67.4%,rgba(255,160,80,.08) 70%,transparent 72.5%);
+}
+
+/* ===== Interstellar v2: Gargantua black hole ===== */
+:root[data-pal="interstellar"]{
+  --page:#020308;--bg:#020308;--card:#0A0D16;--solid:#0B0E17;--gl:#020308;--inset:#0A0D16;
+  --ink:#F4F1EA;--mut:#A6B0C0;--acc:#F2A955;
+  --row:#12151F;--cell:#12151F;--cellfoot:#1A1E2A;--dialtrk:#0B0D14;--tabbg:rgba(6,8,14,.88);
+}
+/* deep space: cool black void, faint blue nebula, warm glow from the hole, star field */
+:root[data-pal="interstellar"] body{
+  background:
+    radial-gradient(1.5px 1.5px at 45.2% 56.0%,rgba(200,214,255,0.84) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 19.0% 80.4%,rgba(214,228,255,0.89) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 9.4% 30.3%,rgba(255,214,170,0.67) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 63.4% 59.5%,rgba(255,214,170,0.99) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 73.9% 65.0%,rgba(214,228,255,0.85) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 6.0% 19.0%,rgba(255,232,205,0.71) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 32.6% 59.1%,rgba(255,214,170,0.66) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 29.4% 0.5%,rgba(214,228,255,0.62) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 40.7% 55.1%,rgba(214,228,255,0.77) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 75.8% 51.3%,rgba(214,228,255,0.39) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 40.0% 84.7%,rgba(214,228,255,0.72) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 84.7% 0.1%,rgba(214,228,255,0.91) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 47.0% 98.0%,rgba(200,214,255,0.83) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 62.9% 77.9%,rgba(214,228,255,0.55) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 33.3% 96.4%,rgba(255,214,170,0.43) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 10.1% 6.0%,rgba(200,214,255,0.75) 50%,transparent 100%),
+    radial-gradient(0.7px 0.7px at 18.8% 50.9%,rgba(255,232,205,0.60) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 11.7% 42.1%,rgba(200,214,255,0.35) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 30.4% 88.5%,rgba(200,214,255,0.46) 50%,transparent 100%),
+    radial-gradient(0.7px 0.7px at 64.2% 10.0%,rgba(214,228,255,0.48) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 1.0% 61.0%,rgba(214,228,255,0.58) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 9.0% 58.3%,rgba(214,228,255,0.36) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 37.2% 45.3%,rgba(214,228,255,0.95) 50%,transparent 100%),
+    radial-gradient(0.7px 0.7px at 86.7% 18.3%,rgba(214,228,255,0.54) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 81.8% 24.9%,rgba(255,214,170,0.45) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 94.0% 19.7%,rgba(200,214,255,0.96) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 7.8% 4.7%,rgba(214,228,255,0.37) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 23.8% 70.5%,rgba(200,214,255,0.60) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 49.1% 52.0%,rgba(255,232,205,0.43) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 55.9% 85.2%,rgba(214,228,255,0.52) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 74.9% 6.9%,rgba(214,228,255,0.83) 50%,transparent 100%),
+    radial-gradient(0.7px 0.7px at 4.7% 28.2%,rgba(214,228,255,0.41) 50%,transparent 100%),
+    radial-gradient(0.7px 0.7px at 89.1% 98.0%,rgba(214,228,255,0.70) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 47.5% 35.7%,rgba(214,228,255,0.93) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 59.8% 7.5%,rgba(214,228,255,0.79) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 13.7% 7.2%,rgba(255,214,170,0.86) 50%,transparent 100%),
+    radial-gradient(0.7px 0.7px at 4.4% 93.6%,rgba(214,228,255,0.83) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 35.2% 68.5%,rgba(255,232,205,0.87) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 94.4% 3.0%,rgba(200,214,255,0.87) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 66.2% 37.9%,rgba(214,228,255,0.72) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 9.1% 11.6%,rgba(255,214,170,0.88) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 33.0% 93.4%,rgba(200,214,255,0.83) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 8.4% 75.0%,rgba(214,228,255,0.54) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 48.1% 23.0%,rgba(200,214,255,0.65) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 66.0% 48.6%,rgba(214,228,255,0.57) 50%,transparent 100%),
+    radial-gradient(0.7px 0.7px at 67.8% 20.3%,rgba(214,228,255,0.80) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 66.0% 44.2%,rgba(255,214,170,0.55) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 25.1% 63.4%,rgba(255,232,205,0.88) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 22.0% 92.1%,rgba(255,232,205,0.43) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 35.1% 89.6%,rgba(214,228,255,0.78) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 82.2% 11.3%,rgba(214,228,255,0.78) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 83.1% 38.3%,rgba(255,214,170,0.90) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 83.9% 98.2%,rgba(214,228,255,0.80) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 27.8% 60.8%,rgba(214,228,255,0.69) 50%,transparent 100%),
+    radial-gradient(0.7px 0.7px at 64.9% 56.4%,rgba(214,228,255,0.59) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 2.5% 83.0%,rgba(214,228,255,0.82) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 98.4% 11.5%,rgba(255,214,170,0.73) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 64.0% 36.9%,rgba(214,228,255,0.76) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 82.4% 25.6%,rgba(200,214,255,0.80) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 71.4% 17.9%,rgba(200,214,255,0.82) 50%,transparent 100%),
+    radial-gradient(0.7px 0.7px at 69.7% 52.0%,rgba(255,214,170,0.59) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 90.6% 8.7%,rgba(255,232,205,0.74) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 19.7% 88.7%,rgba(200,214,255,0.58) 50%,transparent 100%),
+    radial-gradient(1.0px 1.0px at 65.3% 50.3%,rgba(255,214,170,0.63) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 98.2% 9.9%,rgba(255,232,205,0.48) 50%,transparent 100%),
+    radial-gradient(1.0px 1.0px at 98.0% 97.7%,rgba(255,214,170,0.51) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 85.6% 34.9%,rgba(214,228,255,0.37) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 55.0% 76.8%,rgba(214,228,255,0.98) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 80.9% 6.4%,rgba(214,228,255,0.45) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 68.7% 91.6%,rgba(200,214,255,0.74) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 90.1% 51.8%,rgba(255,232,205,0.98) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 57.9% 68.9%,rgba(200,214,255,0.61) 50%,transparent 100%),
+    radial-gradient(0.7px 0.7px at 29.0% 72.9%,rgba(200,214,255,0.66) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 25.7% 67.1%,rgba(214,228,255,0.53) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 96.8% 52.4%,rgba(200,214,255,0.76) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 11.4% 0.5%,rgba(214,228,255,0.71) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 51.6% 40.1%,rgba(255,214,170,0.64) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 16.7% 93.1%,rgba(255,232,205,0.82) 50%,transparent 100%),
+    radial-gradient(0.7px 0.7px at 26.9% 47.3%,rgba(255,232,205,0.55) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 52.5% 10.9%,rgba(214,228,255,0.89) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 12.9% 77.9%,rgba(214,228,255,0.37) 50%,transparent 100%),
+    radial-gradient(1.0px 1.0px at 22.7% 68.7%,rgba(214,228,255,0.78) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 62.0% 10.5%,rgba(200,214,255,0.86) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 25.1% 19.8%,rgba(255,214,170,0.71) 50%,transparent 100%),
+    radial-gradient(0.7px 0.7px at 41.3% 52.9%,rgba(255,214,170,0.67) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 53.4% 21.8%,rgba(200,214,255,0.86) 50%,transparent 100%),
+    radial-gradient(1.0px 1.0px at 58.7% 13.6%,rgba(214,228,255,0.89) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 60.3% 89.1%,rgba(214,228,255,0.48) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 88.8% 13.4%,rgba(214,228,255,0.43) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 25.9% 9.7%,rgba(255,214,170,0.86) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 12.6% 40.3%,rgba(200,214,255,0.41) 50%,transparent 100%),
+    radial-gradient(1.0px 1.0px at 68.2% 91.1%,rgba(200,214,255,0.42) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 63.5% 34.3%,rgba(255,232,205,0.83) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 10.6% 3.7%,rgba(214,228,255,0.74) 50%,transparent 100%),
+    radial-gradient(0.7px 0.7px at 11.5% 17.2%,rgba(255,214,170,0.94) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 9.5% 6.2%,rgba(214,228,255,0.72) 50%,transparent 100%),
+    radial-gradient(1.0px 1.0px at 32.7% 46.7%,rgba(200,214,255,0.61) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 37.3% 63.4%,rgba(214,228,255,0.86) 50%,transparent 100%),
+    radial-gradient(1.0px 1.0px at 40.8% 36.0%,rgba(214,228,255,0.59) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 60.5% 9.5%,rgba(214,228,255,0.54) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 80.2% 70.5%,rgba(214,228,255,0.87) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 50.4% 98.3%,rgba(214,228,255,0.52) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 74.4% 77.8%,rgba(214,228,255,0.74) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 88.0% 69.5%,rgba(255,232,205,0.93) 50%,transparent 100%),
+    radial-gradient(1.0px 1.0px at 20.7% 18.5%,rgba(214,228,255,0.53) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 1.1% 35.6%,rgba(255,214,170,0.49) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 29.9% 21.6%,rgba(200,214,255,0.87) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 7.7% 51.5%,rgba(255,214,170,0.89) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 12.0% 39.5%,rgba(214,228,255,0.42) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 73.9% 25.7%,rgba(214,228,255,0.85) 50%,transparent 100%),
+    radial-gradient(520px 300px at 50% 300px,rgba(255,150,70,.20),rgba(255,120,50,.06) 55%,transparent 75%),
+    radial-gradient(900px 420px at 85% -80px,rgba(70,100,170,.22),transparent 70%),
+    radial-gradient(700px 380px at -10% 70%,rgba(50,80,150,.16),transparent 70%),
+    linear-gradient(180deg,#04060E 0%,#020308 45%,#03040A 100%);
+  background-attachment:fixed;
+}
+/* cards: dark glass over space, thin cold edge with a warm top rim */
+:root[data-pal="interstellar"] #app .card{
+  background:
+    radial-gradient(120% 60% at 50% 0%,rgba(255,180,100,.06),transparent 60%),
+    linear-gradient(180deg,rgba(16,20,32,.78),rgba(8,10,18,.84));
+  box-shadow:inset 0 0 0 1px rgba(170,195,230,.10),inset 0 1px 0 rgba(255,220,180,.12),0 18px 40px rgba(0,0,0,.55);
+}
+:root[data-pal="interstellar"] #app .edonut{background:none;box-shadow:none}
+:root[data-pal="interstellar"] #cloud,:root[data-pal="interstellar"] .top .gear{background:rgba(12,16,28,.7);border:1px solid rgba(180,200,230,.18)}
+
+/* ---- the dial as Gargantua ---- */
+/* event horizon: pure black core, thin white-hot photon ring just inside the category ring */
+:root[data-pal="interstellar"] .edonut .dial{
+  border-radius:50%;
+  background:radial-gradient(circle closest-side,
+    #000 0 60%,#000 62.2%,rgba(255,236,205,.55) 63.4%,#FFF6E4 64.6%,#FFD9A0 65.8%,rgba(255,170,90,.35) 67.4%,rgba(255,150,70,.08) 69.5%,transparent 71%);
+}
+:root[data-pal="interstellar"] .dial text{fill:#CFC6B8}
+/* back of the accretion disk: flat bright band crossing behind the hole, Doppler-bright on the left */
+:root[data-pal="interstellar"] .edonut .ringw::before{
+  content:"";position:absolute;inset:auto;left:50%;top:50%;width:132%;height:15%;
+  transform:translate(-50%,-50%);border-radius:50%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse 50% 9% at 50% 50%,#FFFFFF 0%,#FFF4DE 30%,rgba(255,214,150,.95) 55%,rgba(255,170,80,.55) 78%,rgba(255,140,60,0) 100%),
+    radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,190,110,.55) 0%,rgba(255,150,70,.25) 45%,rgba(255,130,50,0) 100%);
+  -webkit-mask:linear-gradient(90deg,transparent 0%,#000 12%,#000 88%,transparent 100%);
+  mask:linear-gradient(90deg,transparent 0%,#000 12%,#000 88%,transparent 100%);
+  filter:drop-shadow(0 0 10px rgba(255,170,90,.55));
+}
+/* lensed image of the disk: halo bent over the top and under the bottom of the hole */
+:root[data-pal="interstellar"] .edonut .ringw::after{
+  content:"";position:absolute;left:50%;top:50%;width:100%;aspect-ratio:1;transform:translate(-50%,-50%);
+  border-radius:50%;pointer-events:none;z-index:-1;
+  background:
+    radial-gradient(circle closest-side,transparent 0 93.2%,rgba(255,214,150,.35) 93.8%,#FFEBC8 95%,#FFF8EA 95.8%,#FFD49A 96.8%,rgba(255,170,90,.45) 98.2%,rgba(255,140,60,.12) 99.4%,transparent 100%),
+    radial-gradient(circle closest-side,transparent 0 90%,rgba(255,170,90,.18) 94%,transparent 100%);
+  -webkit-mask:linear-gradient(180deg,#000 0 40%,rgba(0,0,0,.25) 47%,rgba(0,0,0,.25) 53%,rgba(0,0,0,.8) 60%,rgba(0,0,0,.8) 100%);
+  mask:linear-gradient(180deg,#000 0 40%,rgba(0,0,0,.25) 47%,rgba(0,0,0,.25) 53%,rgba(0,0,0,.8) 60%,rgba(0,0,0,.8) 100%);
+  filter:drop-shadow(0 0 8px rgba(255,180,100,.45));
+}
+/* front of the accretion disk: the same band passing in front of the hole and across the ring at 3 and 9 o'clock */
+:root[data-pal="interstellar"] .edonut .ringc::before{
+  content:"";position:absolute;left:50%;top:50%;width:132%;height:15%;
+  transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:1;
+  background:
+    radial-gradient(ellipse 50% 9% at 50% 50%,#FFFFFF 0%,#FFF4DE 30%,rgba(255,214,150,.95) 55%,rgba(255,170,80,.55) 78%,rgba(255,140,60,0) 100%),
+    radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,190,110,.45) 0%,rgba(255,150,70,.2) 45%,rgba(255,130,50,0) 100%);
+  -webkit-mask:
+    linear-gradient(90deg,transparent 0%,#000 12%,#000 88%,transparent 100%),
+    radial-gradient(circle closest-side at 50% 50%,transparent 0 62.5%,#000 63.5%);
+  -webkit-mask-composite:source-in;
+  mask:
+    linear-gradient(90deg,transparent 0%,#000 12%,#000 88%,transparent 100%),
+    radial-gradient(circle closest-side at 50% 50%,transparent 0 62.5%,#000 63.5%);
+  mask-composite:intersect;
+}
+:root[data-pal="interstellar"] .edonut .ringc b,:root[data-pal="interstellar"] .edonut .ringc span{position:relative;z-index:2}
+:root[data-pal="interstellar"] .edonut .ringc b{color:#FFF8EE;text-shadow:0 0 14px rgba(0,0,0,.9),0 0 4px #000}
+:root[data-pal="interstellar"] .edonut .ringc span{color:#D8CFC2;text-shadow:0 0 8px #000,0 0 3px #000}
+
+/* sheets: same deep space */
+:root[data-pal="interstellar"] .sheet{
+  background:
+    radial-gradient(1px 1px at 12% 18%,rgba(220,230,255,.7) 50%,transparent 100%),
+    radial-gradient(1px 1px at 82% 9%,rgba(255,230,200,.7) 50%,transparent 100%),
+    radial-gradient(1px 1px at 64% 30%,rgba(220,230,255,.5) 50%,transparent 100%),
+    radial-gradient(1px 1px at 30% 6%,rgba(220,230,255,.6) 50%,transparent 100%),
+    radial-gradient(1.4px 1.4px at 92% 40%,rgba(220,230,255,.6) 50%,transparent 100%),
+    radial-gradient(1px 1px at 6% 62%,rgba(255,230,200,.5) 50%,transparent 100%),
+    radial-gradient(1px 1px at 48% 80%,rgba(220,230,255,.45) 50%,transparent 100%),
+    radial-gradient(1px 1px at 74% 70%,rgba(220,230,255,.5) 50%,transparent 100%),
+    radial-gradient(520px 200px at 50% -20px,rgba(255,160,80,.22),rgba(255,130,60,.06) 60%,transparent 80%),
+    radial-gradient(500px 300px at 100% 0,rgba(70,100,170,.20),transparent 70%),
+    linear-gradient(180deg,#0A0E1A 0%,#05070E 60%,#030409 100%);
+  border-color:rgba(180,200,230,.14);box-shadow:0 -20px 60px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,220,180,.18);
+}
+:root[data-pal="interstellar"] #tabs{background:rgba(6,8,14,.86)}
+/* v2 fixes */
+:root[data-pal="interstellar"] .dial text{fill:#E6DCCB;stroke:#000;stroke-width:2.2px;paint-order:stroke fill;stroke-linejoin:round}
+:root[data-pal="interstellar"] .edonut .ringc b{text-shadow:0 0 3px #000,0 0 8px #000,0 0 16px rgba(0,0,0,.95),0 1px 2px #000}
+:root[data-pal="interstellar"] .edonut .ringc span{color:#E8DFD2;text-shadow:0 0 3px #000,0 0 8px #000,0 0 14px #000}
+:root[data-pal="interstellar"] .edonut .dial text[x="28"],:root[data-pal="interstellar"] .edonut .dial text[x="92"]{transform:translateY(-9px)}
+/* v2b: longer disk, slimmer halo */
+:root[data-pal="interstellar"] .edonut .ringw::before,
+:root[data-pal="interstellar"] .edonut .ringc::before{width:150%;height:13%}
+:root[data-pal="interstellar"] .edonut .ringw::after{
+  background:
+    radial-gradient(circle closest-side,transparent 0 93.6%,rgba(255,214,150,.35) 94.1%,#FFEBC8 95%,#FFF8EA 95.6%,#FFD49A 96.3%,rgba(255,170,90,.40) 97.6%,rgba(255,140,60,.10) 99%,transparent 100%);
+}
+/* Week / Month summary rings: a small Gargantua echo */
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringw{position:relative;isolation:isolate}
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringw::before{
+  content:"";position:absolute;left:50%;top:50%;width:150%;height:12%;transform:translate(-50%,-50%);border-radius:50%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse 50% 10% at 50% 50%,#FFFFFF 0%,#FFF4DE 30%,rgba(255,214,150,.95) 55%,rgba(255,170,80,.5) 78%,rgba(255,140,60,0) 100%),
+    radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,190,110,.5),rgba(255,150,70,.2) 45%,rgba(255,130,50,0) 100%);
+  -webkit-mask:linear-gradient(90deg,transparent 0%,#000 14%,#000 86%,transparent 100%);
+  mask:linear-gradient(90deg,transparent 0%,#000 14%,#000 86%,transparent 100%);
+}
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringw::after{
+  content:"";position:absolute;left:50%;top:50%;width:112%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle closest-side,transparent 0 90%,rgba(255,226,180,.75) 92%,rgba(255,190,110,.35) 95%,transparent 100%);
+}
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringw svg{
+  border-radius:50%;
+  background:radial-gradient(circle closest-side,#000 0 62%,rgba(255,236,205,.5) 64%,#FFF3DC 65.5%,rgba(255,180,100,.3) 68%,transparent 71%);
+}
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringc::before{
+  content:"";position:absolute;left:50%;top:50%;width:150%;height:12%;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:1;
+  background:
+    radial-gradient(ellipse 50% 10% at 50% 50%,#FFFFFF 0%,#FFF4DE 30%,rgba(255,214,150,.95) 55%,rgba(255,170,80,.5) 78%,rgba(255,140,60,0) 100%),
+    radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,190,110,.4),rgba(255,150,70,.18) 45%,rgba(255,130,50,0) 100%);
+  -webkit-mask:
+    linear-gradient(90deg,transparent 0%,#000 14%,#000 86%,transparent 100%),
+    radial-gradient(circle closest-side at 50% 50%,transparent 0 62%,#000 63%);
+  -webkit-mask-composite:source-in;
+  mask:
+    linear-gradient(90deg,transparent 0%,#000 14%,#000 86%,transparent 100%),
+    radial-gradient(circle closest-side at 50% 50%,transparent 0 62%,#000 63%);
+  mask-composite:intersect;
+}
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringc b,
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringc span{position:relative;z-index:2;text-shadow:0 0 3px #000,0 0 8px #000,0 0 14px #000}
+/* v2c: carry the sky into cards */
+:root[data-pal="interstellar"] #app .card{
+  background:
+    radial-gradient(1px 1px at 14% 12%,rgba(220,230,255,.55) 50%,transparent 100%),
+    radial-gradient(1px 1px at 86% 8%,rgba(255,230,200,.55) 50%,transparent 100%),
+    radial-gradient(1.3px 1.3px at 92% 62%,rgba(220,230,255,.45) 50%,transparent 100%),
+    radial-gradient(1px 1px at 6% 78%,rgba(220,230,255,.4) 50%,transparent 100%),
+    radial-gradient(1px 1px at 70% 94%,rgba(255,230,200,.4) 50%,transparent 100%),
+    radial-gradient(1px 1px at 38% 4%,rgba(220,230,255,.5) 50%,transparent 100%),
+    radial-gradient(90% 38% at 50% -6%,rgba(255,170,90,.13),transparent 70%),
+    radial-gradient(70% 50% at 100% 0%,rgba(80,110,180,.14),transparent 70%),
+    linear-gradient(180deg,rgba(15,19,32,.80),rgba(7,9,17,.86));
+}
+:root[data-pal="interstellar"] #app .edonut{background:none;box-shadow:none}
+:root[data-pal="interstellar"] .stats>div{background:linear-gradient(180deg,rgba(26,31,46,.72),rgba(14,17,27,.72));box-shadow:inset 0 0 0 1px rgba(180,200,230,.09),inset 0 1px 0 rgba(255,225,190,.06)}
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .leg .lg[data-cat],
+:root[data-pal="interstellar"] .edonut .leg .lg[data-cat]{background:linear-gradient(180deg,rgba(24,29,44,.78),rgba(12,15,24,.82));box-shadow:inset 0 0 0 1px rgba(180,200,230,.11)}
+/* settings: Interstellar theme preview shows the black hole */
+:root[data-pal] #stb .th[data-th="interstellar"] i.tpv{
+  background:
+    radial-gradient(1px 1px at 18% 22%,rgba(220,230,255,.8) 50%,transparent 100%),
+    radial-gradient(1px 1px at 80% 16%,rgba(255,230,200,.8) 50%,transparent 100%),
+    radial-gradient(1px 1px at 70% 80%,rgba(220,230,255,.6) 50%,transparent 100%),
+    radial-gradient(1px 1px at 24% 84%,rgba(220,230,255,.6) 50%,transparent 100%),
+    radial-gradient(80% 50% at 50% 46%,rgba(255,160,80,.22),transparent 70%),
+    radial-gradient(90% 60% at 100% 0,#0E1730,#020308 70%) !important;
+}
+:root[data-pal] #stb .th[data-th="interstellar"] .tpv .dial{
+  background:
+    linear-gradient(90deg,transparent,#FFE7BE 18%,#FFFDF6 50%,#FFC98A 82%,transparent) center/170% 7% no-repeat,
+    radial-gradient(circle closest-side,transparent 0 84%,#FFE9C6 86%,#FFD49A 89%,rgba(255,170,90,.25) 94%,transparent 97%),
+    conic-gradient(#5B6FD6 0 35%,#A9D4F5 35% 62%,#F6B544 62% 80%,#E9D3AC 80%) !important;
+  box-shadow:none;
+}
+:root[data-pal] #stb .th[data-th="interstellar"] .tpv .dial u{background:#000 !important;box-shadow:0 0 0 1.5px #FFE9C6,0 0 6px rgba(255,190,110,.8)}
+
+/* ===================== Interstellar v3: showpiece Gargantua ===================== */
+/* drifting star layer + nebula, behind everything */
+:root[data-pal="interstellar"] body::before{
+  content:"";position:fixed;inset:-60px;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(1.6px 1.6px at 12% 18%,rgba(255,240,220,.95) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 28% 9%,rgba(200,220,255,.8) 50%,transparent 100%),
+    radial-gradient(2px 2px at 71% 14%,rgba(255,236,210,.9) 50%,transparent 100%),
+    radial-gradient(1px 1px at 88% 27%,rgba(210,225,255,.7) 50%,transparent 100%),
+    radial-gradient(1.4px 1.4px at 6% 44%,rgba(220,230,255,.8) 50%,transparent 100%),
+    radial-gradient(1px 1px at 93% 58%,rgba(255,226,190,.75) 50%,transparent 100%),
+    radial-gradient(1.8px 1.8px at 17% 73%,rgba(205,222,255,.85) 50%,transparent 100%),
+    radial-gradient(1px 1px at 81% 86%,rgba(255,235,210,.7) 50%,transparent 100%),
+    radial-gradient(1.3px 1.3px at 42% 92%,rgba(215,228,255,.8) 50%,transparent 100%),
+    radial-gradient(1px 1px at 60% 66%,rgba(255,230,205,.55) 50%,transparent 100%),
+    radial-gradient(1.1px 1.1px at 35% 38%,rgba(210,225,255,.6) 50%,transparent 100%),
+    radial-gradient(1px 1px at 52% 22%,rgba(255,240,225,.6) 50%,transparent 100%),
+    radial-gradient(520px 360px at 12% 8%,rgba(64,92,170,.20),transparent 70%),
+    radial-gradient(460px 320px at 96% 62%,rgba(120,70,60,.14),transparent 70%),
+    radial-gradient(700px 260px at 50% 36%,rgba(255,150,70,.10),transparent 72%);
+  animation:isDrift 90s linear infinite alternate;
+  will-change:transform;
+}
+@keyframes isDrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-26px,-40px,0)}}
+@keyframes isShimmer{0%,100%{opacity:.92}50%{opacity:1}}
+@keyframes isBreathe{0%,100%{opacity:.75}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  :root[data-pal="interstellar"] body::before{animation:none}
+  :root[data-pal="interstellar"] .edonut .ringw::before,
+  :root[data-pal="interstellar"] .edonut .ringw::after,
+  :root[data-pal="interstellar"] .edonut .ringc::before{animation:none!important}
+}
+
+/* ---- Gargantua, seen from slightly above the disk plane ----
+   back disk + lensed arcs sit behind the dial; the near side of the disk
+   crosses the lower part of the shadow, below the centre numbers */
+:root[data-pal="interstellar"] .edonut .dial{
+  border-radius:50%;
+  background:radial-gradient(circle closest-side,
+    #000 0 61%,#000 62.4%,rgba(255,240,215,.65) 63.3%,#FFF8EA 64.3%,#FFD9A2 65.4%,rgba(255,170,90,.38) 67%,rgba(255,150,70,.08) 69.4%,transparent 71%);
+}
+/* restore hour labels to their places: the disk no longer crosses them */
+:root[data-pal="interstellar"] .edonut .dial text[x="28"],
+:root[data-pal="interstellar"] .edonut .dial text[x="92"]{transform:none}
+
+/* back of the disk: wide band low across the hole, Doppler-bright on the left */
+:root[data-pal="interstellar"] .edonut .ringw::before{
+  content:"";position:absolute;inset:auto;left:50%;top:68%;
+  width:156%;height:20%;transform:translate(-50%,-50%);
+  border-radius:50%;z-index:-1;pointer-events:none;
+  background:
+    /* fine disk lanes */
+    repeating-linear-gradient(180deg,rgba(255,255,255,.0) 0 2px,rgba(90,40,10,.22) 2.6px 3.4px,rgba(255,255,255,.0) 4px 6px),
+    /* bright core line */
+    radial-gradient(ellipse 50% 7% at 46% 50%,#FFFFFF 0%,#FFF6E2 34%,rgba(255,220,160,.95) 58%,rgba(255,170,80,.5) 80%,rgba(255,140,60,0) 100%),
+    /* body of the disk, hotter and whiter on the approaching (left) side */
+    radial-gradient(ellipse 50% 34% at 40% 50%,rgba(255,244,222,.95) 0%,rgba(255,206,140,.75) 38%,rgba(255,150,70,.35) 68%,rgba(230,110,40,0) 100%),
+    radial-gradient(ellipse 50% 46% at 62% 50%,rgba(255,170,90,.55) 0%,rgba(220,100,40,.25) 50%,rgba(200,80,30,0) 100%);
+  -webkit-mask:
+    linear-gradient(90deg,transparent 0%,#000 10%,#000 90%,transparent 100%),
+    radial-gradient(ellipse 50% 50% at 50% 50%,#000 0 96%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask:
+    linear-gradient(90deg,transparent 0%,#000 10%,#000 90%,transparent 100%);
+  filter:drop-shadow(0 0 14px rgba(255,160,80,.55)) drop-shadow(0 0 34px rgba(255,120,50,.28));
+  animation:isShimmer 7s ease-in-out infinite;
+}
+/* lensed image: tall halo over the top of the hole, fainter arc beneath */
+:root[data-pal="interstellar"] .edonut .ringw::after{
+  content:"";position:absolute;left:50%;top:50%;width:101%;aspect-ratio:1;transform:translate(-50%,-50%);
+  border-radius:50%;pointer-events:none;z-index:-1;
+  background:
+    radial-gradient(circle closest-side,transparent 0 93.4%,rgba(255,220,165,.35) 94%,#FFEBC8 95%,#FFF9EC 95.7%,#FFD49A 96.6%,rgba(255,170,90,.42) 98%,rgba(255,140,60,.10) 99.3%,transparent 100%),
+    radial-gradient(circle closest-side,transparent 0 90%,rgba(255,170,90,.16) 95%,transparent 100%);
+  -webkit-mask:linear-gradient(180deg,#000 0 46%,rgba(0,0,0,.55) 52%,rgba(0,0,0,.55) 70%,rgba(0,0,0,.85) 80%,rgba(0,0,0,.85) 100%);
+  mask:linear-gradient(180deg,#000 0 46%,rgba(0,0,0,.55) 52%,rgba(0,0,0,.55) 70%,rgba(0,0,0,.85) 80%,rgba(0,0,0,.85) 100%);
+  filter:drop-shadow(0 0 10px rgba(255,180,100,.5));
+  animation:isBreathe 9s ease-in-out infinite;
+}
+/* near side of the disk, in front of the shadow and the ring, below the numbers */
+:root[data-pal="interstellar"] .edonut .ringc::before{
+  content:"";position:absolute;left:50%;top:68%;
+  width:156%;height:20%;transform:translate(-50%,-50%);
+  border-radius:50%;pointer-events:none;z-index:1;
+  background:
+    repeating-linear-gradient(180deg,rgba(255,255,255,.0) 0 2px,rgba(90,40,10,.22) 2.6px 3.4px,rgba(255,255,255,.0) 4px 6px),
+    radial-gradient(ellipse 50% 7% at 46% 50%,#FFFFFF 0%,#FFF6E2 34%,rgba(255,220,160,.95) 58%,rgba(255,170,80,.5) 80%,rgba(255,140,60,0) 100%),
+    radial-gradient(ellipse 50% 34% at 40% 50%,rgba(255,244,222,.95) 0%,rgba(255,206,140,.75) 38%,rgba(255,150,70,.35) 68%,rgba(230,110,40,0) 100%),
+    radial-gradient(ellipse 50% 46% at 62% 50%,rgba(255,170,90,.55) 0%,rgba(220,100,40,.25) 50%,rgba(200,80,30,0) 100%);
+  -webkit-mask:
+    linear-gradient(90deg,transparent 0%,#000 10%,#000 90%,transparent 100%),
+    linear-gradient(180deg,transparent 0%,#000 30%,#000 100%);
+  -webkit-mask-composite:source-in;
+  mask:
+    linear-gradient(90deg,transparent 0%,#000 10%,#000 90%,transparent 100%),
+    linear-gradient(180deg,transparent 0%,#000 30%,#000 100%);
+  mask-composite:intersect;
+  filter:drop-shadow(0 0 12px rgba(255,160,80,.5));
+}
+:root[data-pal="interstellar"] .edonut .ringc b,
+:root[data-pal="interstellar"] .edonut .ringc span{position:relative;z-index:2;text-shadow:0 0 10px rgba(0,0,0,.8)}
+:root[data-pal="interstellar"] .edonut .ringc b{color:#FFF9F0}
+:root[data-pal="interstellar"] .edonut .ringc span{color:#D9D0C3}
+
+/* Week / Month rings: same Gargantua, disk below the numbers */
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringw::before,
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringc::before{
+  top:70%;height:18%;
+  background:
+    repeating-linear-gradient(180deg,rgba(255,255,255,.0) 0 1.5px,rgba(90,40,10,.2) 2px 2.6px,rgba(255,255,255,.0) 3px 4.5px),
+    radial-gradient(ellipse 50% 8% at 46% 50%,#FFFFFF 0%,#FFF6E2 34%,rgba(255,220,160,.95) 58%,rgba(255,170,80,.5) 80%,rgba(255,140,60,0) 100%),
+    radial-gradient(ellipse 50% 36% at 40% 50%,rgba(255,244,222,.95) 0%,rgba(255,206,140,.75) 38%,rgba(255,150,70,.35) 68%,rgba(230,110,40,0) 100%),
+    radial-gradient(ellipse 50% 46% at 62% 50%,rgba(255,170,90,.55) 0%,rgba(220,100,40,.25) 50%,rgba(200,80,30,0) 100%);
+}
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringw::before{transform:translate(-50%,-50%)}
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringc::before{
+  transform:translate(-50%,-50%);
+  -webkit-mask:linear-gradient(90deg,transparent 0%,#000 14%,#000 86%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 30%,#000 100%);
+  -webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,transparent 0%,#000 14%,#000 86%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 30%,#000 100%);
+  mask-composite:intersect;
+}
+
+/* tesseract-like faint light lattice on the other screens */
+:root[data-pal="interstellar"] body::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    repeating-linear-gradient(90deg,rgba(170,200,255,.035) 0 1px,transparent 1px 46px),
+    repeating-linear-gradient(0deg,rgba(170,200,255,.028) 0 1px,transparent 1px 46px),
+    radial-gradient(380px 380px at 100% 100%,rgba(120,160,255,.08),transparent 70%);
+  -webkit-mask:linear-gradient(180deg,transparent 0%,#000 30%,#000 100%);
+  mask:linear-gradient(180deg,transparent 0%,#000 30%,#000 100%);
+}
+/* v3b: thin, bright disk sitting between the centre text and 12 pm */
+:root[data-pal="interstellar"] .edonut .ringw::before,
+:root[data-pal="interstellar"] .edonut .ringc::before{
+  top:71%;height:9%;
+  background:
+    repeating-linear-gradient(180deg,rgba(255,255,255,0) 0 1.5px,rgba(110,50,12,.28) 2px 2.6px,rgba(255,255,255,0) 3px 4.5px),
+    radial-gradient(ellipse 50% 12% at 44% 50%,#FFFFFF 0%,#FFF7E6 36%,rgba(255,222,166,.95) 60%,rgba(255,170,80,.45) 82%,rgba(255,140,60,0) 100%),
+    radial-gradient(ellipse 50% 50% at 36% 50%,rgba(255,240,214,.9) 0%,rgba(255,200,130,.6) 40%,rgba(255,150,70,.25) 70%,rgba(230,110,40,0) 100%),
+    radial-gradient(ellipse 50% 60% at 66% 50%,rgba(255,160,80,.5) 0%,rgba(220,100,40,.22) 50%,rgba(200,80,30,0) 100%);
+}
+:root[data-pal="interstellar"] .edonut .ringc::before{
+  -webkit-mask:linear-gradient(90deg,transparent 0%,#000 10%,#000 90%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 22%,#000 100%);
+  mask:linear-gradient(90deg,transparent 0%,#000 10%,#000 90%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 22%,#000 100%);
+}
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringw::before,
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringc::before{top:72%;height:9%}
+/* v3c: slimmer disk */
+:root[data-pal="interstellar"] .edonut .ringw::before,
+:root[data-pal="interstellar"] .edonut .ringc::before{
+  top:71.5%;height:6%;
+  background:
+    repeating-linear-gradient(180deg,rgba(255,255,255,0) 0 1px,rgba(110,50,12,.30) 1.4px 1.9px,rgba(255,255,255,0) 2.2px 3.2px),
+    radial-gradient(ellipse 50% 16% at 44% 50%,#FFFFFF 0%,#FFF7E6 36%,rgba(255,222,166,.95) 60%,rgba(255,170,80,.4) 82%,rgba(255,140,60,0) 100%),
+    radial-gradient(ellipse 50% 50% at 34% 50%,rgba(255,240,214,.85) 0%,rgba(255,200,130,.5) 40%,rgba(255,150,70,.2) 70%,rgba(230,110,40,0) 100%),
+    radial-gradient(ellipse 50% 55% at 68% 50%,rgba(255,160,80,.42) 0%,rgba(220,100,40,.18) 50%,rgba(200,80,30,0) 100%);
+}
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringw::before,
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringc::before{top:72%;height:6.5%}
+/* v3d: SVG Gargantua */
+:root[data-pal="interstellar"] .edonut .ringw::before{
+  content:"";position:absolute;inset:auto;left:50%;top:50%;width:150%;height:150%;
+  transform:translate(-50%,-50%);border-radius:0;z-index:-1;pointer-events:none;
+  background:url(../img/gargantua-back.png) center/100% 100% no-repeat;
+  -webkit-mask:none;mask:none;filter:none;
+}
+:root[data-pal="interstellar"] .edonut .ringc::before{
+  content:"";position:absolute;left:50%;top:50%;width:150%;height:150%;
+  transform:translate(-50%,-50%);border-radius:0;pointer-events:none;z-index:1;
+  background:url(../img/gargantua-front.png) center/100% 100% no-repeat;
+  -webkit-mask:none;mask:none;filter:none;
+}
+:root[data-pal="interstellar"] .edonut .ringw::after{background:none;filter:none;animation:none}
+/* v3e */
+:root[data-pal="interstellar"] .edonut .ringw::after{
+  background:
+    radial-gradient(circle closest-side,transparent 0 93.4%,rgba(255,220,165,.35) 94%,#FFEBC8 95%,#FFF9EC 95.7%,#FFD49A 96.6%,rgba(255,170,90,.42) 98%,rgba(255,140,60,.10) 99.3%,transparent 100%);
+  -webkit-mask:linear-gradient(180deg,#000 0 40%,rgba(0,0,0,.15) 50%,transparent 58%);
+  mask:linear-gradient(180deg,#000 0 40%,rgba(0,0,0,.15) 50%,transparent 58%);
+  filter:drop-shadow(0 0 10px rgba(255,180,100,.5));
+}
+:root[data-pal="interstellar"] .edonut .dial text[x="60"][y="99"]{transform:translateY(-24px)}
+/* v3f: summary rings use the SVG Gargantua */
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringw::before{
+  left:50%;top:50%;width:170%;height:170%;transform:translate(-50%,-50%);border-radius:0;
+  background:url(../img/gargantua-back.png) center/100% 100% no-repeat;-webkit-mask:none;mask:none;filter:none;
+}
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringc::before{
+  left:50%;top:50%;width:170%;height:170%;transform:translate(-50%,-50%);border-radius:0;
+  background:url(../img/gargantua-front.png) center/100% 100% no-repeat;-webkit-mask:none;mask:none;filter:none;
+}
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringw::after{
+  width:112%;
+  background:radial-gradient(circle closest-side,transparent 0 90%,rgba(255,226,180,.7) 92%,rgba(255,190,110,.3) 95%,transparent 100%);
+  -webkit-mask:linear-gradient(180deg,#000 0 40%,transparent 58%);mask:linear-gradient(180deg,#000 0 40%,transparent 58%);
+}
+/* v4: the old rectangular box-shadow on the back disk leaked through and drew a hard band across the header */
+:root[data-pal="interstellar"] .edonut .ringw::before,
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringw::before{box-shadow:none}
+/* v4b: hour labels back at their natural places */
+:root[data-pal="interstellar"] .edonut .dial text[x="60"][y="99"]{transform:none}
+/* v4c: 12 pm sits low in the hole, clear of "logged" and just above the disk glow */
+:root[data-pal="interstellar"] .edonut .dial text[x="60"][y="99"]{transform:translateY(-12px)}
+/* v4d: the near side of the disk passes behind the category ring so every segment stays readable */
+:root[data-pal="interstellar"] .edonut .ringc::before{
+  -webkit-mask:radial-gradient(circle closest-side,#000 0 42%,transparent 43.6% 55%,#000 56.6%);
+  mask:radial-gradient(circle closest-side,#000 0 42%,transparent 43.6% 55%,#000 56.6%);
+}
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringc::before{
+  -webkit-mask:radial-gradient(circle closest-side,#000 0 39%,transparent 40.6% 53%,#000 54.6%);
+  mask:radial-gradient(circle closest-side,#000 0 39%,transparent 40.6% 53%,#000 54.6%);
+}
+/* v4e: keep the far side of the disk off the category ring too, on the Day dial and the Week/Month rings */
+:root[data-pal="interstellar"] .edonut .ringw::before{
+  -webkit-mask:radial-gradient(circle closest-side,#000 0 42%,transparent 43.6% 55%,#000 56.6%);
+  mask:radial-gradient(circle closest-side,#000 0 42%,transparent 43.6% 55%,#000 56.6%);
+}
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringw::before{
+  -webkit-mask:radial-gradient(circle closest-side,#000 0 39%,transparent 40.6% 53%,#000 54.6%);
+  mask:radial-gradient(circle closest-side,#000 0 39%,transparent 40.6% 53%,#000 54.6%);
+}
+
+/* ===== v5: thinner, smoother rings that belong to the black hole ===== */
+/* Day dial: stroke 10 in the 120 viewBox (was 13). Butt caps keep the joins flat and neat. */
+:root[data-pal="interstellar"] .edonut .dial circle{stroke-width:10;stroke-linecap:butt;shape-rendering:geometricPrecision}
+:root[data-pal="interstellar"] .edonut .dial .dseg:active{stroke-width:12}
+:root[data-pal="interstellar"] .edonut .dial [role=button]:focus-visible{stroke-width:12.5}
+:root[data-pal="interstellar"] .edonut .dial .dlive,:root[data-pal="interstellar"] .edonut .dial .ddraw{stroke-width:10}
+/* Week / Month rings: same slimmer band */
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut svg circle{stroke-width:10;stroke-linecap:butt;shape-rendering:geometricPrecision}
+
+/* segments lit like matter around the hole: bright rim toward the shadow, falling off outward, soft glow in their own colour */
+:root[data-pal="interstellar"] .edonut .ringc::after{
+  content:"";position:absolute;inset:-5.263%;pointer-events:none;z-index:0;border-radius:50%;
+  background:radial-gradient(circle closest-side,
+    transparent 0 74.2%,rgba(255,244,224,.55) 75%,rgba(255,236,210,.18) 77%,rgba(255,255,255,.04) 82%,rgba(0,0,0,.10) 88%,rgba(0,0,0,.38) 91.4%,transparent 92.2%);
+  mix-blend-mode:soft-light;
+}
+:root[data-pal="interstellar"] .edonut .dial .dseg{filter:drop-shadow(0 0 1.2px rgba(255,236,210,.35))}
+/* hairline gold rails hugging the ring, inside and outside, tying it to the photon ring */
+:root[data-pal="interstellar"] .edonut .dial{
+  background:radial-gradient(circle closest-side,
+    #000 0 61%,#000 62.4%,rgba(255,240,215,.65) 63.3%,#FFF8EA 64.3%,#FFD9A2 65.4%,rgba(255,170,90,.38) 67%,rgba(255,150,70,.08) 69.4%,transparent 71%,
+    transparent 72.6%,rgba(255,214,160,.22) 73.2%,rgba(255,226,184,.42) 73.7%,rgba(255,214,160,.16) 74.3%,transparent 74.8%,
+    transparent 92%,rgba(255,214,160,.14) 92.5%,rgba(255,230,196,.55) 93%,rgba(255,190,120,.22) 93.7%,transparent 94.6%);
+}
+
+/* disk masks follow the slimmer ring so the disk meets the ring edges cleanly */
+:root[data-pal="interstellar"] .edonut .ringc::before,
+:root[data-pal="interstellar"] .edonut .ringw::before{
+  -webkit-mask:radial-gradient(circle closest-side,#000 0 43.2%,transparent 44.3% 54.4%,#000 55.5%);
+  mask:radial-gradient(circle closest-side,#000 0 43.2%,transparent 44.3% 54.4%,#000 55.5%);
+}
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringc::before,
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringw::before{
+  -webkit-mask:radial-gradient(circle closest-side,#000 0 41%,transparent 42.1% 52%,#000 53.1%);
+  mask:radial-gradient(circle closest-side,#000 0 41%,transparent 42.1% 52%,#000 53.1%);
+}
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringc::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;border-radius:50%;
+  background:radial-gradient(circle closest-side,
+    transparent 0 70.8%,rgba(255,244,224,.55) 71.7%,rgba(255,236,210,.16) 74%,rgba(0,0,0,.08) 84%,rgba(0,0,0,.36) 88%,transparent 89%);
+  mix-blend-mode:soft-light;
+}
+
+/* ===== v5: film motifs in the sky, drawn in SVG: wormhole, Endurance, tesseract, ice and water worlds ===== */
+/* keep the starfield and nebula underneath the motifs */
+:root[data-pal="interstellar"] body{
+  background:
+    url(../img/sky-motifs.png) center top/cover no-repeat fixed,
+    radial-gradient(1.5px 1.5px at 45.2% 56.0%,rgba(200,214,255,0.84) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 19.0% 80.4%,rgba(214,228,255,0.89) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 9.4% 30.3%,rgba(255,214,170,0.67) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 63.4% 59.5%,rgba(255,214,170,0.99) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 73.9% 65.0%,rgba(214,228,255,0.85) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 6.0% 19.0%,rgba(255,232,205,0.71) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 32.6% 59.1%,rgba(255,214,170,0.66) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 29.4% 0.5%,rgba(214,228,255,0.62) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 40.7% 55.1%,rgba(214,228,255,0.77) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 75.8% 51.3%,rgba(214,228,255,0.39) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 40.0% 84.7%,rgba(214,228,255,0.72) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 84.7% 0.1%,rgba(214,228,255,0.91) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 47.0% 98.0%,rgba(200,214,255,0.83) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 62.9% 77.9%,rgba(214,228,255,0.55) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 33.3% 96.4%,rgba(255,214,170,0.43) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 10.1% 6.0%,rgba(200,214,255,0.75) 50%,transparent 100%),
+    radial-gradient(0.7px 0.7px at 18.8% 50.9%,rgba(255,232,205,0.60) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 11.7% 42.1%,rgba(200,214,255,0.35) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 30.4% 88.5%,rgba(200,214,255,0.46) 50%,transparent 100%),
+    radial-gradient(0.7px 0.7px at 64.2% 10.0%,rgba(214,228,255,0.48) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 1.0% 61.0%,rgba(214,228,255,0.58) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 9.0% 58.3%,rgba(214,228,255,0.36) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 37.2% 45.3%,rgba(214,228,255,0.95) 50%,transparent 100%),
+    radial-gradient(0.7px 0.7px at 86.7% 18.3%,rgba(214,228,255,0.54) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 81.8% 24.9%,rgba(255,214,170,0.45) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 94.0% 19.7%,rgba(200,214,255,0.96) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 7.8% 4.7%,rgba(214,228,255,0.37) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 23.8% 70.5%,rgba(200,214,255,0.60) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 49.1% 52.0%,rgba(255,232,205,0.43) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 55.9% 85.2%,rgba(214,228,255,0.52) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 74.9% 6.9%,rgba(214,228,255,0.83) 50%,transparent 100%),
+    radial-gradient(0.7px 0.7px at 4.7% 28.2%,rgba(214,228,255,0.41) 50%,transparent 100%),
+    radial-gradient(0.7px 0.7px at 89.1% 98.0%,rgba(214,228,255,0.70) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 47.5% 35.7%,rgba(214,228,255,0.93) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 59.8% 7.5%,rgba(214,228,255,0.79) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 13.7% 7.2%,rgba(255,214,170,0.86) 50%,transparent 100%),
+    radial-gradient(0.7px 0.7px at 4.4% 93.6%,rgba(214,228,255,0.83) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 35.2% 68.5%,rgba(255,232,205,0.87) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 94.4% 3.0%,rgba(200,214,255,0.87) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 66.2% 37.9%,rgba(214,228,255,0.72) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 9.1% 11.6%,rgba(255,214,170,0.88) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 33.0% 93.4%,rgba(200,214,255,0.83) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 8.4% 75.0%,rgba(214,228,255,0.54) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 48.1% 23.0%,rgba(200,214,255,0.65) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 66.0% 48.6%,rgba(214,228,255,0.57) 50%,transparent 100%),
+    radial-gradient(0.7px 0.7px at 67.8% 20.3%,rgba(214,228,255,0.80) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 66.0% 44.2%,rgba(255,214,170,0.55) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 25.1% 63.4%,rgba(255,232,205,0.88) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 22.0% 92.1%,rgba(255,232,205,0.43) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 35.1% 89.6%,rgba(214,228,255,0.78) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 82.2% 11.3%,rgba(214,228,255,0.78) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 83.1% 38.3%,rgba(255,214,170,0.90) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 83.9% 98.2%,rgba(214,228,255,0.80) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 27.8% 60.8%,rgba(214,228,255,0.69) 50%,transparent 100%),
+    radial-gradient(0.7px 0.7px at 64.9% 56.4%,rgba(214,228,255,0.59) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 2.5% 83.0%,rgba(214,228,255,0.82) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 98.4% 11.5%,rgba(255,214,170,0.73) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 64.0% 36.9%,rgba(214,228,255,0.76) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 82.4% 25.6%,rgba(200,214,255,0.80) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 71.4% 17.9%,rgba(200,214,255,0.82) 50%,transparent 100%),
+    radial-gradient(0.7px 0.7px at 69.7% 52.0%,rgba(255,214,170,0.59) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 90.6% 8.7%,rgba(255,232,205,0.74) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 19.7% 88.7%,rgba(200,214,255,0.58) 50%,transparent 100%),
+    radial-gradient(1.0px 1.0px at 65.3% 50.3%,rgba(255,214,170,0.63) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 98.2% 9.9%,rgba(255,232,205,0.48) 50%,transparent 100%),
+    radial-gradient(1.0px 1.0px at 98.0% 97.7%,rgba(255,214,170,0.51) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 85.6% 34.9%,rgba(214,228,255,0.37) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 55.0% 76.8%,rgba(214,228,255,0.98) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 80.9% 6.4%,rgba(214,228,255,0.45) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 68.7% 91.6%,rgba(200,214,255,0.74) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 90.1% 51.8%,rgba(255,232,205,0.98) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 57.9% 68.9%,rgba(200,214,255,0.61) 50%,transparent 100%),
+    radial-gradient(0.7px 0.7px at 29.0% 72.9%,rgba(200,214,255,0.66) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 25.7% 67.1%,rgba(214,228,255,0.53) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 96.8% 52.4%,rgba(200,214,255,0.76) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 11.4% 0.5%,rgba(214,228,255,0.71) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 51.6% 40.1%,rgba(255,214,170,0.64) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 16.7% 93.1%,rgba(255,232,205,0.82) 50%,transparent 100%),
+    radial-gradient(0.7px 0.7px at 26.9% 47.3%,rgba(255,232,205,0.55) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 52.5% 10.9%,rgba(214,228,255,0.89) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 12.9% 77.9%,rgba(214,228,255,0.37) 50%,transparent 100%),
+    radial-gradient(1.0px 1.0px at 22.7% 68.7%,rgba(214,228,255,0.78) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 62.0% 10.5%,rgba(200,214,255,0.86) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 25.1% 19.8%,rgba(255,214,170,0.71) 50%,transparent 100%),
+    radial-gradient(0.7px 0.7px at 41.3% 52.9%,rgba(255,214,170,0.67) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 53.4% 21.8%,rgba(200,214,255,0.86) 50%,transparent 100%),
+    radial-gradient(1.0px 1.0px at 58.7% 13.6%,rgba(214,228,255,0.89) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 60.3% 89.1%,rgba(214,228,255,0.48) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 88.8% 13.4%,rgba(214,228,255,0.43) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 25.9% 9.7%,rgba(255,214,170,0.86) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 12.6% 40.3%,rgba(200,214,255,0.41) 50%,transparent 100%),
+    radial-gradient(1.0px 1.0px at 68.2% 91.1%,rgba(200,214,255,0.42) 50%,transparent 100%),
+    radial-gradient(0.8px 0.8px at 63.5% 34.3%,rgba(255,232,205,0.83) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 10.6% 3.7%,rgba(214,228,255,0.74) 50%,transparent 100%),
+    radial-gradient(0.7px 0.7px at 11.5% 17.2%,rgba(255,214,170,0.94) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 9.5% 6.2%,rgba(214,228,255,0.72) 50%,transparent 100%),
+    radial-gradient(1.0px 1.0px at 32.7% 46.7%,rgba(200,214,255,0.61) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 37.3% 63.4%,rgba(214,228,255,0.86) 50%,transparent 100%),
+    radial-gradient(1.0px 1.0px at 40.8% 36.0%,rgba(214,228,255,0.59) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 60.5% 9.5%,rgba(214,228,255,0.54) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 80.2% 70.5%,rgba(214,228,255,0.87) 50%,transparent 100%),
+    radial-gradient(0.9px 0.9px at 50.4% 98.3%,rgba(214,228,255,0.52) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 74.4% 77.8%,rgba(214,228,255,0.74) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 88.0% 69.5%,rgba(255,232,205,0.93) 50%,transparent 100%),
+    radial-gradient(1.0px 1.0px at 20.7% 18.5%,rgba(214,228,255,0.53) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 1.1% 35.6%,rgba(255,214,170,0.49) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 29.9% 21.6%,rgba(200,214,255,0.87) 50%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 7.7% 51.5%,rgba(255,214,170,0.89) 50%,transparent 100%),
+    radial-gradient(0.6px 0.6px at 12.0% 39.5%,rgba(214,228,255,0.42) 50%,transparent 100%),
+    radial-gradient(1.2px 1.2px at 73.9% 25.7%,rgba(214,228,255,0.85) 50%,transparent 100%),
+    radial-gradient(520px 300px at 50% 300px,rgba(255,150,70,.20),rgba(255,120,50,.06) 55%,transparent 75%),
+    radial-gradient(900px 420px at 85% -80px,rgba(70,100,170,.22),transparent 70%),
+    radial-gradient(700px 380px at -10% 70%,rgba(50,80,150,.16),transparent 70%),
+    linear-gradient(180deg,#04060E 0%,#020308 45%,#03040A 100%);
+  background-attachment:fixed;
+}
+
+/* v5: film-title typography: wide, quiet, tracked capitals for the small labels */
+:root[data-pal="interstellar"] .top h1{letter-spacing:.16em;font-weight:600;text-transform:uppercase;font-size:22px}
+:root[data-pal="interstellar"] .edonut .ringc span,
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringc span{letter-spacing:.22em;text-transform:uppercase;font-size:10px}
+:root[data-pal="interstellar"] .edonut .leg .lg,
+:root[data-pal="interstellar"] .stats>div span{letter-spacing:.06em}
+
+/* ===== v6: restore the original pie-chart ring (stroke 13 on Day, 14 on Week/Month) and flat segment style ===== */
+/* pressed/focus states keep the dial selection fix: no thickening on press, focus ring stays 16 */
+:root[data-pal="interstellar"] .edonut .dial circle{stroke-width:13}
+:root[data-pal="interstellar"] .edonut .dial .dlive{stroke-width:13}
+:root[data-pal="interstellar"] .edonut .dial .ddraw{stroke-width:16}
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut svg circle.seg,
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut svg circle.trk{stroke-width:14}
+:root[data-pal="interstellar"] .edonut .ringc::after,
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringc::after{content:none}
+:root[data-pal="interstellar"] .edonut .dial .dseg{filter:none}
+:root[data-pal="interstellar"] .edonut .dial{
+  background:radial-gradient(circle closest-side,
+    #000 0 61%,#000 62.4%,rgba(255,240,215,.65) 63.3%,#FFF8EA 64.3%,#FFD9A2 65.4%,rgba(255,170,90,.38) 67%,rgba(255,150,70,.08) 69.4%,transparent 71%);
+}
+/* disk cut-outs sized for the original ring so the bottom segments stay readable */
+:root[data-pal="interstellar"] .edonut .ringc::before,
+:root[data-pal="interstellar"] .edonut .ringw::before{
+  -webkit-mask:radial-gradient(circle closest-side,#000 0 42%,transparent 43.6% 55%,#000 56.6%);
+  mask:radial-gradient(circle closest-side,#000 0 42%,transparent 43.6% 55%,#000 56.6%);
+}
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringc::before,
+:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringw::before{
+  -webkit-mask:radial-gradient(circle closest-side,#000 0 39%,transparent 40.6% 53%,#000 54.6%);
+  mask:radial-gradient(circle closest-side,#000 0 39%,transparent 40.6% 53%,#000 54.6%);
+}

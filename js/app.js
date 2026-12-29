@@ -71,7 +71,7 @@ document.addEventListener('click',ev=>{
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('today').onclick=()=>{cur=new Date();cur.setHours(12,0,0,0);editId=null;msg='';render()};
 let tmode=(()=>{let v=null;try{v=localStorage.getItem('dl_tmode')}catch(e){}return/^(clock|wheel)$/.test(v)?v:'wheel'})(),xscope='day';
-const THEMES=[['aurora','Aurora','linear-gradient(135deg,#3B1E8A,#4FF0B4)'],['beta','Beta','#000'],['gamma','Gamma','linear-gradient(135deg,#C8F560,#101312)']];
+const THEMES=[['aurora','Aurora','linear-gradient(135deg,#3B1E8A,#4FF0B4)'],['beta','Beta','#000'],['interstellar','Interstellar','radial-gradient(circle at 30% 30%,#C9D8FF,#6E8CFF 50%,#04061A)']];
 const ICO={dl:'<svg class="svi" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>',ul:'<svg class="svi" viewBox="0 0 24 24"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 19h14"/></svg>'};
 function scopeLabel(sc){
   const ks=days(sc),a=pk(ks[0]),b=pk(ks[ks.length-1]);
@@ -99,7 +99,7 @@ const SI={dl:'<svg class="svi" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 
  gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
  cloud:'<svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.5 1.5A3.8 3.8 0 0 1 17.5 18z"/></svg>'};
 /* mini preview of each theme: [page background, title bar, dial segments..., tab bar, active tab]. Unknown themes fall back to their swatch colour. */
-const THEME_LOOK={aurora:['#0B1033','#E8ECFF',['#4FF0B4','#8B7CFF','#FF7AB6','#3A3470'],'rgba(255,255,255,.12)','#4FF0B4'],beta:['#09090B','#FFFFFF',['#FFFFFF','#A1A1AA','#52525B','#27272A'],'#1C1C1F','#FFFFFF'],gamma:['#101312','#F2F5F0',['#C8F560','#7FD1B9','#F2B36B','#2A312E'],'#1B201E','#C8F560']};
+const THEME_LOOK={aurora:['#0B1033','#E8ECFF',['#4FF0B4','#8B7CFF','#FF7AB6','#3A3470'],'rgba(255,255,255,.12)','#4FF0B4'],beta:['#09090B','#FFFFFF',['#FFFFFF','#A1A1AA','#52525B','#27272A'],'#1C1C1F','#FFFFFF'],gamma:['#101312','#F2F5F0',['#C8F560','#7FD1B9','#F2B36B','#2A312E'],'#1B201E','#C8F560'],interstellar:['#050506','#F4F1EB',['#F0A64B','#FFD9A0','#8FA6BC','#1A1A1E'],'rgba(255,255,255,.10)','#F0A64B']};
 function themeCard(x){
   const on=x[0]===curPal,L=THEME_LOOK[x[0]];
   const pv=L?`<i class="tpv" style="background:${L[0]}"><span class="bar"><b style="background:${L[1]}"></b><em style="background:${L[4]}"></em></span><span class="dial" style="background:conic-gradient(${L[2][0]} 0 35%,${L[2][1]} 35% 62%,${L[2][2]} 62% 80%,${L[2][3]} 80%)"><u style="background:${L[0]}"></u></span><span class="tabs" style="background:${L[3]}"><u style="background:${L[4]}"></u><u></u><u></u></span></i>`
@@ -132,17 +132,17 @@ function renderSettings(){
   sb.scrollTop=top;
 }
 function setPal(p){
-  curPal=PAL[p]?p:'gamma';
+  curPal=PAL[p]&&p!=='gamma'?p:'interstellar';   /* Gamma is retired: it lands on Interstellar */
   if($('es'))closeSheet();
   document.documentElement.dataset.pal=curPal;
-  const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content={gamma:'#101312',aurora:'#0B1033',beta:'#09090B'}[curPal];
+  const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content={gamma:'#101312',aurora:'#0B1033',beta:'#09090B',interstellar:'#020308'}[curPal];
   try{localStorage.setItem('dl_pal',curPal)}catch(e){}
   rebuildCats();
   document.querySelectorAll('.th').forEach(b=>b.classList.toggle('on',b.dataset.th===curPal));
   if($('stb'))renderSettings();   /* move the tick and theme name in the redesigned picker */
   if($('app').children.length)render();
 }
-loadCats();setPal((()=>{let p=null;try{p=localStorage.getItem('dl_pal')}catch(e){}return PAL[p]?p:'gamma'})());
+loadCats();setPal((()=>{let p=null;try{p=localStorage.getItem('dl_pal')}catch(e){}return PAL[p]&&p!=='gamma'?p:'interstellar'})());
 const backupJSON=()=>JSON.stringify({app:'dayledger',v:2,saved:new Date().toISOString(),entries,phone,cats});
 const backupName=()=>`dayledger_backup_${key(new Date())}.json`;
 const shareable=data=>{try{const f=new File([data],backupName(),{type:'application/json'});return navigator.canShare&&navigator.canShare({files:[f]})?f:null}catch(e){return null}};
