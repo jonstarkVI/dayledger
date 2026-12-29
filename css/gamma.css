@@ -592,9 +592,7 @@ body[data-sky=night]{--sky:rgba(95,105,255,.38)}body[data-sky=dawn]{--sky:rgba(2
 
 /* pinned shortcuts are marked, so a pin shows even when that category was already on screen */
 #esb .chip[data-c].pinned{position:relative;border-color:color-mix(in srgb,var(--cc) 70%,transparent)}
-#esb .chip[data-c].pinned::after{content:"";position:absolute;top:4px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--cc);box-shadow:0 0 0 2px var(--card)}
 #tbar.dock .tpick button.pinned{border-color:color-mix(in srgb,var(--cc) 65%,transparent)}
-#tbar.dock .tpick button.pinned::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--cc)}
 
 /* ===================== INTERSTELLAR theme (appearance only) ===================== */
 :root[data-pal="interstellar"]{

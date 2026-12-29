@@ -50,7 +50,7 @@ function tableHTML(ks,t){
   const cs=CN.filter(c=>t[c]);if(!cs.length)return'';
   const tk=key(new Date()),dts=ks.map(k=>totals([k])),mx={};
   cs.forEach(c=>mx[c]=Math.max(...dts.map(x=>x[c])));
-  const head=`<tr><th class="sticky">Day</th>${cs.map(c=>`<th><span class="hw"><i style="background:${CATS[c]}"></i><span class="hn">${c}</span></span></th>`).join('')}<th class="tot">Total</th></tr>`;
+  const head=`<tr><th class="sticky">Day</th>${cs.map(c=>`<th><span class="hw"><span class="hn">${c}</span></span></th>`).join('')}<th class="tot">Total</th></tr>`;
   const body=ks.map((k,i)=>{const dt=dts[i],d=pk(k);
     return`<tr data-go="${k}"${k===tk?' class="today"':''}><td class="sticky">${fmt(d,{weekday:'short'})} ${d.getDate()}</td>${cs.map(c=>dt[c]?`<td><span class="pill" style="--cc:${CATS[c]};--r:${(dt[c]/mx[c]).toFixed(3)}">${dual(dt[c])}</span></td>`:'<td class="z">–</td>').join('')}<td class="tot"><b>${sum(dt)?dual(sum(dt)):'–'}</b></td></tr>`}).join('');
   const foot=`<tr><td class="sticky">Total</td>${cs.map(c=>`<td><b>${dual(t[c])}</b></td>`).join('')}<td class="tot"><b>${dual(sum(t))}</b></td></tr>`;
