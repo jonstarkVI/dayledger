@@ -41,7 +41,7 @@ function gamDay(k){
     const inside=!nowDone&&nowM>=e.s&&nowM<e.e;
     const inNow=(inside?'<div class="hinow"><i></i><span></span><b>Now · '+fmtT(nowM)+'</b></div>':'');
     const hblk=e.tt
-      ?'<div class="hblk tt-class" style="min-height:'+mh+'px"><div class="hr1"><span class="tt-title"><b>'+esc(e.c)+'</b><span class="tt-tag">Timetable</span></span><span class="hdu">'+duH(mins)+'</span></div><div class="hmeta">'+fmtR(e.s,e.e)+'</div>'+inNow+'<div class="tt-skiprow"><span class="tt-note">'+esc(e.n||'')+'</span><button type="button" class="tt-skipb" data-tt-skip="'+e.id+'">Skip today</button></div></div>'
+      ?'<div class="hblk tt-class" style="min-height:'+mh+'px"><div class="hr1"><span class="tt-title"><b>'+esc(e.c)+'</b><span class="tt-tag">Timetable</span></span><span class="hdu">'+duH(mins)+'</span></div><div class="hmeta">'+fmtR(e.s,e.e)+(e.n?' · <span class="nt">'+esc(e.n)+'</span>':'')+'</div>'+inNow+'</div>'
       :'<div class="hblk" style="min-height:'+mh+'px"><div class="hr1"><b>'+esc(e.c)+'</b><span class="hdu">'+duH(mins)+'</span></div><div class="hmeta">'+fmtR(e.s,e.e)+(e.n?' · <span class="nt">'+esc(e.n)+'</span>':'')+'</div>'+inNow+'</div>';
     rows+='<div class="esw htev'+(ix===0?' first':'')+(ix===list.length-1?' last':'')+'" data-id="'+e.id+'" style="--c:'+CATS[e.c]+'"><span class="el">Repeat</span><span class="er">Delete</span><div class="erow'+(e.id===justAdded?' new':'')+'"><div class="htt">'+hm12(e.s)+'<small>'+(t.p?'PM':'AM')+'</small></div><div class="hrail"><span class="hnode"><i data-cat="'+esc(e.c)+'" style="background:'+CATS[e.c]+'"></i></span></div>'+hblk+'<button type="button" class="hedit" data-edit="'+e.id+'" aria-label="Edit '+esc(e.c)+'">'+PEN+'</button></div></div>';
     if(inside)nowDone=true;
@@ -130,6 +130,7 @@ function fillSheet(){
   b.innerHTML='<div class="grab"></div>'+form(k)+(ex?`<button type="button" class="btn edel" data-del="${ex.id}">Delete entry</button>`:'')+'<button type="button" class="link" data-esx aria-label="Close">×</button>';
   if(typeof entryRepeatHTML==='function'){const fr=b.querySelector('.frow');if(fr)fr.insertAdjacentHTML('beforebegin',entryRepeatHTML(ex))}
   b.dataset.cats=CN.join('|');initForm();
+  if(!editId&&typeof mountTtFill==='function')mountTtFill(b,k);
   /* pinned ones come first (in pin order), then the rest by how often they are used */
   const n={};entries.forEach(e=>n[e.c]=(n[e.c]||0)+1);
   const pins=getPins('add'),rest=CN.filter(c=>!pins.includes(c)).sort((a,b)=>(n[b]||0)-(n[a]||0)),ord=[...pins,...rest];
@@ -228,7 +229,7 @@ function swipeEnd(e){
 let pull=null;
 document.addEventListener('touchstart',e=>{
   pull=null;if(e.touches.length!==1||!e.target.closest)return;
-  const sh=e.target.closest('.sheet');if(!sh||sh.scrollTop>0||e.target.closest('.wheel,.clk,input,textarea,select'))return;
+  const sh=e.target.closest('.sheet');if(!sh||sh.scrollTop>0||e.target.closest('.wheel,.clk,input,textarea,select,.tt-fillwrap'))return;
   const p=e.touches[0];pull={sh,x:p.clientX,y:p.clientY,dx:0,dy:0};
 },{passive:true});
 function pullMove(e){

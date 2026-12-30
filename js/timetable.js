@@ -1,6 +1,6 @@
 /* Weekly class timetable — works across all themes (Interstellar, Aurora, Beta).
-   Handles storage, auto-logging (no duplicates/overlaps/backfill/resurrection),
-   editor UI, voice parsing, "Repeat every week", "Skip today", and "Repeat last <weekday>'s classes?". */
+   Handles storage, one-tap filling (no duplicates/overlaps),
+   editor UI, voice parsing, "Repeat every week", and "Repeat last <weekday>'s classes?". */
 const TT_KEY='dl_tt';
 const TT_SUG_DISMISS='dl_tt_sug_dismiss';
 const TT_DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
@@ -54,6 +54,8 @@ function cleanTimetable(raw){
       if(ids.length)out.skips[k]=ids;
     });
   }
+  if(typeof raw.fillOff==='boolean')out.fillOff=raw.fillOff;
+  if(Array.isArray(raw.fillHide))out.fillHide=[...new Set(raw.fillHide.filter(d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d)))];
   return out;
 }
 
@@ -74,12 +76,12 @@ function saveTimetable(silent){
 }
 
 function timetableExport(){
-  return{v:1,u:ttData.u||0,since:ttData.since||'',items:ttData.items.map(x=>({...x,days:[...x.days]})),skips:Object.fromEntries(Object.entries(ttData.skips).map(([k,v])=>[k,[...v]]))};
+  return{v:1,u:ttData.u||0,since:ttData.since||'',items:ttData.items.map(x=>({...x,days:[...x.days]})),skips:Object.fromEntries(Object.entries(ttData.skips).map(([k,v])=>[k,[...v]])),...(typeof ttData.fillOff==='boolean'?{fillOff:ttData.fillOff}:{}),...(Array.isArray(ttData.fillHide)?{fillHide:[...ttData.fillHide]}:{})};
 }
 
 function mergeTimetableBackup(raw){
   const inc=cleanTimetable(raw);
-  if(!inc.items.length&&!Object.keys(inc.skips).length)return 0;
+  if(!inc.items.length&&!Object.keys(inc.skips).length&&typeof inc.fillOff!=='boolean'&&!inc.fillHide)return 0;
   let added=0;
   const have=new Set(ttData.items.map(x=>x.id));
   inc.items.forEach(x=>{if(!have.has(x.id)){ttData.items.push(x);have.add(x.id);added++}});
@@ -89,6 +91,8 @@ function mergeTimetableBackup(raw){
     ttData.skips[d]=[...curS];
   });
   if(inc.since&&(!ttData.since||inc.since<ttData.since))ttData.since=inc.since;
+  if(typeof inc.fillOff==='boolean')ttData.fillOff=inc.fillOff;
+  if(inc.fillHide)ttData.fillHide=[...new Set([...(ttData.fillHide||[]),...inc.fillHide])];
   saveTimetable();
   return added;
 }
@@ -104,41 +108,12 @@ function mergeTimetableSync(remoteRaw){
   }));
   const win=r.u>(ttData.u||0)?r:ttData;
   const since=(ttData.since&&r.since)?(ttData.since<r.since?ttData.since:r.since):(ttData.since||r.since||'');
-  ttData={v:1,u:Math.max(ttData.u||0,r.u||0),since,items:win.items.map(x=>({...x,days:[...x.days]})),skips};
+  const fill={};
+  const setting=typeof win.fillOff==='boolean'?win.fillOff:(win===r?ttData.fillOff:r.fillOff);
+  if(typeof setting==='boolean')fill.fillOff=setting;
+  if(ttData.fillHide||r.fillHide)fill.fillHide=[...new Set([...(ttData.fillHide||[]),...(r.fillHide||[])])];
+  ttData={v:1,u:Math.max(ttData.u||0,r.u||0),since,...fill,items:win.items.map(x=>({...x,days:[...x.days]})),skips};
   saveTimetable(true);
-}
-
-/* Auto-log timetable classes from rule.since (never before setup) up to today.
-   Never duplicates, never overlaps, never resurrects skipped or deleted classes. */
-function applyTimetable(){
-  if(!ttData.items.length)return false;
-  const today=key(new Date());
-  const d0=pk(today);d0.setDate(d0.getDate()-13);
-  const floor=key(d0);
-  let added=false;
-  for(let i=0;i<14;i++){
-    const dObj=pk(floor);dObj.setDate(dObj.getDate()+i);
-    const d=key(dObj);
-    if(d>today)break;
-    const dow=ttDow(d);
-    const skipped=new Set(ttData.skips[d]||[]);
-    const dayList=entries.filter(e=>e.d===d);
-    ttData.items.forEach(rule=>{
-      const since=rule.since||ttData.since||today;
-      if(d<since)return;
-      if(!rule.days.includes(dow))return;
-      if(skipped.has(rule.id))return;
-      if(dayList.some(e=>e.tt===rule.id))return;
-      if(dayList.some(e=>e.s<rule.e&&e.e>rule.s))return;
-      const rec={
-        id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
-        d,s:rule.s,e:rule.e,c:ttCategory(rule),n:rule.n||'',tt:rule.id
-      };
-      entries.push(rec);dayList.push(rec);added=true;
-    });
-  }
-  if(added)persist();
-  return added;
 }
 
 function noteTimetableSkip(entry){
@@ -156,25 +131,6 @@ function undoTimetableSkip(entry){
   ttData.skips[entry.d]=ttData.skips[entry.d].filter(id=>id!==entry.tt);
   if(!ttData.skips[entry.d].length)delete ttData.skips[entry.d];
   saveTimetable();
-}
-
-function skipTimetableEntry(id){
-  const gone=entries.find(x=>x.id===id);if(!gone)return;
-  entries=entries.filter(x=>x.id!==id);
-  noteTimetableSkip(gone);
-  if(editId===id)editId=null;
-  msg='';persist();render();
-  const old=$('toast');if(old)old.remove();
-  const d=document.createElement('div');d.id='toast';d.setAttribute('role','status');
-  d.innerHTML='<span>Skipped for today</span><button type="button">Undo</button>';
-  d.querySelector('button').onclick=()=>{
-    if(!entries.some(x=>x.id===gone.id)){
-      if(!CN.includes(gone.c))gone.c='Other';
-      entries.push(gone);undoTimetableSkip(gone);persist();render();
-    }
-    d.remove();
-  };
-  document.body.appendChild(d);setTimeout(()=>{if(d.isConnected)d.remove()},6000);
 }
 
 /* ---------- "Repeat every week" toggle in entry editor ---------- */
@@ -224,6 +180,7 @@ function ttDismissSug(k){
 }
 
 function repeatLastClassesInfo(k){
+  if(ttData.items.some(r=>r.days.includes(ttDow(k))))return null;
   if(ttSugDismissed()===k)return null;
   const cat=ttCategory();
   const todayList=forDay(k);
@@ -265,7 +222,7 @@ function applyRepeatLast(k){
 /* ---------- Settings row ---------- */
 function timetableSettingsRowHTML(){
   const n=ttData.items.length;
-  const sub=n?(n+(n===1?' class':' classes')+' set · filled in automatically'):'Your weekly classes, filled in automatically';
+  const sub=n?(n+(n===1?' class':' classes')+' set · add with one tap'):'Your weekly classes, ready to add with one tap';
   return '<div class="slist tt-srow-wrap"><button type="button" class="srow tt-srow" data-tt-open>'
     +'<span class="xi c-acc">'+TT_CAL_ICO+'</span>'
     +'<span>Timetable<small>'+esc(sub)+'</small></span>'
@@ -405,7 +362,7 @@ function startTtVoice(){
         added++;
       }
     });
-    saveTimetable();applyTimetable();render();
+    saveTimetable();render();
     ttDay=parsed[0].days[0];
     ttVoiceMsg='✓ Added '+added+(added===1?' class':' classes')+' from “'+said+'”.';
     renderTimetableSheet();
@@ -481,6 +438,7 @@ function renderTimetableSheet(){
       +'<svg class="tt-vgo" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>'
     +'</button>'
     +'<div class="msg tt-vstatus" id="tt-vstatus" role="status">'+esc(ttVoiceMsg)+'</div>'
+    +'<button type="button" class="tt-fill-toggle" role="switch" aria-checked="'+(!ttData.fillOff)+'" data-tt-fill-toggle><span>Suggest classes in Add entry</span><span class="tt-sw'+(!ttData.fillOff?' on':'')+'" aria-hidden="true"></span></button>'
     +'<div class="tt-days">'+dayTabs+'</div>'
     +'<div class="tt-dayhd"><span>'+TT_FULL[ttDay]+' classes</span>'
       +(list.length?'<button type="button" class="btn sm tt-copybtn" data-tt-copy>'+TT_COPY_ICO+'Copy day</button>':'')
@@ -521,9 +479,13 @@ document.addEventListener('input',e=>{
 
 document.addEventListener('click',e=>{
   const t=e.target;if(!t.closest)return;
-  /* Skip today button inside History row (stop propagation so Edit sheet doesn't open) */
-  const sk=t.closest('[data-tt-skip]');
-  if(sk){e.stopPropagation();e.preventDefault();skipTimetableEntry(sk.dataset.ttSkip);return}
+  const ft=t.closest('[data-tt-fill-toggle]');
+  if(ft){
+    if(ttData.fillOff)delete ttData.fillOff;else ttData.fillOff=true;
+    saveTimetable();
+    const on=!ttData.fillOff;ft.setAttribute('aria-checked',String(on));ft.querySelector('.tt-sw').classList.toggle('on',on);
+    render();return;
+  }
   /* Repeat last weekday's classes strip */
   const rp=t.closest('[data-tt-repeat]');
   if(rp){applyRepeatLast(rp.dataset.ttRepeat);return}
@@ -562,7 +524,7 @@ document.addEventListener('click',e=>{
     const src=ttData.items.filter(x=>x.days.includes(ttDay));
     src.forEach(r=>{targets.forEach(d=>{if(!r.days.includes(d))r.days.push(d)});r.days.sort((a,b)=>a-b)});
     ttCopyOpen=false;ttCopySel.clear();
-    saveTimetable();applyTimetable();render();
+    saveTimetable();render();
     ttVoiceMsg='Copied '+src.length+(src.length===1?' class':' classes')+' to '+targets.map(i=>TT_DAYS[i]).join(', ')+'.';
     renderTimetableSheet();return;
   }
@@ -604,7 +566,7 @@ document.addEventListener('click',e=>{
     }
     ttDay=ttForm.days[0];
     ttForm={days:[ttDay],s:840,e:930,n:''};
-    saveTimetable();applyTimetable();render();renderTimetableSheet();
+    saveTimetable();render();renderTimetableSheet();
     return;
   }
   /* Delete class */
@@ -616,4 +578,153 @@ document.addEventListener('click',e=>{
     saveTimetable();render();renderTimetableSheet();
     return;
   }
+});
+
+
+/* ---------- One-tap timetable suggestion in the Add entry sheet ---------- */
+function ttFillPending(k){
+  if(!ttData.items.length)return[];
+  const dow=ttDow(k),existing=entries.filter(e=>e.d===k),out=[];
+  ttData.items.filter(r=>r.days.includes(dow)).sort((a,b)=>a.s-b.s||a.e-b.e).forEach(r=>{
+    if(existing.some(e=>e.tt===r.id||(e.s<r.e&&e.e>r.s)))return;
+    if(out.some(e=>e.s<r.e&&e.e>r.s))return;
+    out.push(r);
+  });
+  return out;
+}
+function ttFillClock(m){
+  const h=Math.floor(m/60)%24,mi=m%60;
+  return(h%12||12)+(mi?':'+String(mi).padStart(2,'0'):'')+' '+(h>=12?'PM':'AM');
+}
+function ttFillHTML(k){
+  if(editId||!ttData.items.length||ttData.fillOff||(ttData.fillHide||[]).includes(k))return'';
+  const list=ttFillPending(k);if(!list.length)return'';
+  const s=Math.min(...list.map(r=>r.s)),e=Math.max(...list.map(r=>r.e));
+  const shown=list.length>4?list.slice(0,3):list;
+  const full=list.map(r=>(String(r.n||'').trim()||ttCategory(r))+' '+ttFmtRange(r.s,r.e)).join(', ');
+  const title="Fill "+TT_FULL[ttDow(k)]+"'s classes";
+  const sub=list.length+(list.length===1?' class, ':' classes, ')+ttFillClock(s)+' to '+ttFillClock(e);
+  const blocks=shown.map(r=>{
+    const n=String(r.n||'').trim()||ttCategory(r);
+    return '<span class="tt-fill-block" title="'+esc(n+' · '+ttFmtRange(r.s,r.e))+'"><span>'+esc(n)+'</span></span>';
+  }).join('')+(list.length>4?'<span class="tt-fill-block tt-fill-more"><span>+'+(list.length-3)+' more</span></span>':'');
+  return '<div class="tt-fillwrap"><button type="button" class="tt-fill" data-tt-fill="'+esc(k)+'" aria-label="'+esc(title+'. '+sub+'. '+full)+'" aria-description="Swipe left or right to hide for this day.">'
+    +'<span class="tt-fill-head"><span class="tt-fill-text"><span class="tt-fill-title">'+esc(title)+'</span><span class="tt-fill-sub">'+esc(sub)+'</span></span>'
+    +'<svg class="tt-fill-plus" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>'
+    +'<span class="tt-fill-bars">'+blocks+'</span></button></div>';
+}
+function mountTtFill(b,k){
+  const html=ttFillHTML(k),tg=b.querySelector('#tg');if(!html||!tg)return;
+  tg.insertAdjacentHTML('beforebegin',html);
+  const el=b.querySelector('.tt-fill'),c=getComputedStyle(tg),h=b.querySelector('.ahd h2'),tl=tg.querySelector('.tl');
+  for(const p of ['background','border','border-radius','box-shadow'])el.style.setProperty(p,c.getPropertyValue(p),'important');
+  if(h)el.style.setProperty('--tt-fill-ink',getComputedStyle(h).color);
+  if(tl)el.style.setProperty('--tt-fill-mut',getComputedStyle(tl).color);
+}
+const ttFillReduced=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function ttFillAnimate(el,kind){
+  const wrap=el.closest('.tt-fillwrap');if(!wrap||wrap.dataset.busy)return;
+  wrap.dataset.busy='1';
+  if(ttFillReduced()||!el.animate){wrap.remove();return}
+  const h=wrap.getBoundingClientRect().height;
+  wrap.style.overflow='hidden';wrap.style.height=h+'px';
+  try{
+    if(kind==='fill'){
+      el.querySelectorAll('.tt-fill-block').forEach((block,i)=>{
+        const f=block.querySelector('.tt-fill-sweep')||document.createElement('i');
+        f.className='tt-fill-sweep';f.setAttribute('aria-hidden','true');
+        if(!f.parentNode)block.appendChild(f);
+        f.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:65,delay:i*15,fill:'forwards',easing:'ease-out'});
+      });
+    }else{
+      el.animate([{transform:el.style.transform||'translateX(0)',opacity:1},{transform:'translateX('+(kind==='left'?'-100%':'100%')+')',opacity:0}],{duration:100,fill:'forwards',easing:'ease-in'});
+    }
+    wrap.animate([
+      {height:h+'px',marginBottom:'8px',opacity:1,offset:0},
+      {height:h+'px',marginBottom:'8px',opacity:1,offset:.5},
+      {height:'0px',marginBottom:'0px',opacity:0,offset:1}
+    ],{duration:200,fill:'forwards',easing:'ease-in-out'});
+  }catch(e){wrap.remove();return}
+  setTimeout(()=>wrap.remove(),200);
+}
+
+let ttFillGesture=null,ttFillSuppress=0;
+function ttFillDo(el){
+  const wrap=el.closest('.tt-fillwrap');if(!wrap||wrap.dataset.busy)return;
+  const k=el.getAttribute('data-tt-fill'),card=el.closest('.card[data-dk]');
+  if(editId||!card||card.dataset.dk!==k+'|'||ttData.fillOff){wrap.remove();return}
+  const list=ttFillPending(k);
+  if(!list.length){wrap.remove();return}
+  list.forEach(r=>{
+    entries.push({id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),d:k,s:r.s,e:r.e,c:ttCategory(r),n:r.n||'',tt:r.id});
+    if(ttData.skips[k]&&ttData.skips[k].includes(r.id))undoTimetableSkip({d:k,tt:r.id});
+  });
+  const ok=persist();
+  ttFillAnimate(el,'fill');
+  if($('toast'))$('toast').remove();
+  savedToast(ok?'Added '+list.length+(list.length===1?' class.':' classes.'):'Couldn’t save to this device (storage full or blocked). Save a backup in Settings.');
+  render();
+}
+function ttFillDismiss(el,dir){
+  const wrap=el.closest('.tt-fillwrap');if(!wrap||wrap.dataset.busy)return;
+  const k=el.getAttribute('data-tt-fill');
+  const cut=new Date();cut.setDate(cut.getDate()-60);const floor=key(cut);
+  ttData.fillHide=[...new Set([...(ttData.fillHide||[]).filter(d=>d>=floor),k])];
+  saveTimetable();
+  ttFillAnimate(el,dir<0?'left':'right');
+}
+
+document.addEventListener('pointerdown',e=>{
+  const el=e.target.closest&&e.target.closest('#esb .tt-fill');
+  ttFillSuppress=0;ttFillGesture=null;
+  if(!el||!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;
+  const wrap=el.closest('.tt-fillwrap');if(wrap&&wrap.dataset.busy)return;
+  ttFillGesture={el,id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,axis:''};
+},true);
+document.addEventListener('pointermove',e=>{
+  const g=ttFillGesture;if(!g||e.pointerId!==g.id)return;
+  const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  if(!g.axis){
+    if(Math.abs(dy)>8&&Math.abs(dy)>=Math.abs(dx)){g.axis='y';return}
+    if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3){
+      g.axis='x';
+      try{g.el.setPointerCapture(e.pointerId)}catch(_){}
+    }
+  }
+  if(g.axis==='x'){
+    g.dx=dx;
+    g.el.style.transition='none';g.el.style.transform='translateX('+dx+'px)';
+    g.el.style.opacity=String(Math.max(.35,1-Math.abs(dx)/Math.max(1,g.el.offsetWidth)));
+    if(e.cancelable)e.preventDefault();
+  }
+},true);
+function ttFillEnd(e,cancelled){
+  const g=ttFillGesture;if(!g||e.pointerId!==g.id)return;
+  ttFillGesture=null;
+  if(g.axis!=='x')return;
+  ttFillSuppress=Date.now();
+  if(!cancelled&&Math.abs(g.dx)>=Math.min(70,g.el.offsetWidth*.2)){
+    ttFillDismiss(g.el,g.dx);
+  }else{
+    g.el.style.transition=ttFillReduced()?'none':'transform .12s ease-out,opacity .12s ease-out';
+    g.el.style.transform='';g.el.style.opacity='';
+  }
+}
+document.addEventListener('pointerup',e=>ttFillEnd(e,false),true);
+document.addEventListener('pointercancel',e=>ttFillEnd(e,true),true);
+
+window.addEventListener('click',e=>{
+  const el=e.target.closest&&e.target.closest('#esb [data-tt-fill]');
+  const suppressed=ttFillSuppress&&Date.now()-ttFillSuppress<700&&e.detail!==0;
+  if(!el&&!suppressed)return;
+  // Only swallow a follow-up click on the entry sheet immediately after swiping.
+  if(suppressed&&!(e.target.closest&&e.target.closest('#es')))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(suppressed){ttFillSuppress=0;return}
+  if(el)ttFillDo(el);
+},true);
+document.addEventListener('keydown',e=>{
+  const el=e.target.closest&&e.target.closest('#esb [data-tt-fill]');
+  if(el&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();ttFillDismiss(el,-1)}
 });

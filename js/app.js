@@ -231,7 +231,6 @@ document.addEventListener('visibilitychange',()=>{
   if(now===seenDay){if(!busy&&view==='day'&&key(cur)===now&&!drawing&&!sw)render();return}   /* bring the Now marker up to date */
   if($('es'))return;   /* don't move an open entry to another day */
   if(key(cur)===seenDay&&!editId){cur=pk(now);msg=''}
-  if(typeof applyTimetable==='function')applyTimetable();
   seenDay=now;render();
 });
 /* ---------- overlays: Android Back and Escape close the top one ---------- */

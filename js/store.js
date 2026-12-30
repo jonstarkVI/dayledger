@@ -260,7 +260,7 @@ function loadStored(){
   if(changed||catsChanged)persist();
 }
 function init(){
-  loadSyncState();loadStored();if(typeof loadTimetable==='function'){loadTimetable();applyTimetable()}
+  loadSyncState();loadStored();if(typeof loadTimetable==='function'){loadTimetable()}
   if(entries.some(e=>!e.u)){entries.forEach(e=>{if(!e.u)e.u=Date.now()});persist()}   /* this device's copy wins the first merge */
   snapSync();render();syncStart();
   const later=()=>{try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
