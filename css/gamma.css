@@ -1282,3 +1282,7 @@ body:has(#cs) #es{visibility:hidden}
 
 @media (prefers-reduced-motion:reduce){#csb .cnew,#csb .nxb,#csb .icell.pop,#csb .slot.pop,#csb #nccell.pop{animation:none}}
 #csb .nxmode button:focus-visible,#csb .nxgo:focus-visible,#csb .nxx:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* theme switch: one quick crossfade for every direction (see switchPal in js/app.js) */
+html.thx::view-transition-group(root){animation-duration:.3s;animation-timing-function:ease}
+html.thx::view-transition-old(root),html.thx::view-transition-new(root){animation-duration:.3s;animation-timing-function:ease}

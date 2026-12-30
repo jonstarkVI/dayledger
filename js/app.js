@@ -59,7 +59,7 @@ document.addEventListener('click',ev=>{
   const pd=t.closest('[data-pdel]');if(pd){const k=key(cur);phone[k].apps.splice(+pd.dataset.pdel,1);persist();return render()}
   if(t.closest('#gear'))return openSettings();
   if(t.closest('[data-sx]'))return closeSettings();
-  const th=t.closest('[data-th]');if(th)return setPal(th.dataset.th);
+  const th=t.closest('[data-th]');if(th)return switchPal(th.dataset.th);
   const tmb=t.closest('[data-tm]');if(tmb)return setTmode(tmb.dataset.tm);
   const scb=t.closest('[data-sc]');if(scb){xscope=scb.dataset.sc;return renderSettings()}
   const ckm=t.closest('[data-ckm]');if(ckm)return clockMode(ckm.closest('.clk'),ckm.dataset.ckm);
@@ -153,6 +153,22 @@ function setPal(p){
   if(typeof syncRecapTheme==='function')syncRecapTheme();
   if(live&&wasInter!==(curPal==='interstellar'))render();
   if(live){void root.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('nosw')))}
+}
+/* Theme switches crossfade from the old look to the new one (about 300 ms) in every direction.
+   The browser snapshots the screen first, applies the new theme underneath, then fades the snapshot out,
+   so the heavy work of entering or leaving Interstellar happens behind the old picture instead of as a freeze.
+   Falls back to the plain instant swap without the View Transitions API or with reduced motion; startup stays instant. */
+let palVT=null;
+function switchPal(p){
+  const next=PAL[p]&&p!=='gamma'?p:'interstellar';
+  const live=!!$('app').children.length;
+  if(!live||next===curPal||typeof document.startViewTransition!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches)return setPal(p);
+  if(palVT)palVT.skipTransition();
+  const root=document.documentElement;root.classList.add('thx');
+  let vt;
+  try{vt=document.startViewTransition(()=>setPal(p))}catch(e){root.classList.remove('thx');return setPal(p)}
+  palVT=vt;
+  vt.finished.catch(()=>{}).then(()=>{if(palVT===vt){palVT=null;root.classList.remove('thx')}});
 }
 loadCats();setPal((()=>{let p=null;try{p=localStorage.getItem('dl_pal')}catch(e){}return PAL[p]&&p!=='gamma'?p:'interstellar'})());
 const backupJSON=()=>JSON.stringify({app:'dayledger',v:2,saved:new Date().toISOString(),entries,phone,cats,...(typeof timetableExport==='function'?{timetable:timetableExport()}:{})});
