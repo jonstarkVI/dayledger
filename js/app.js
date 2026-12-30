@@ -84,6 +84,7 @@ function openSettings(){
   d.innerHTML='<div class="scrim" data-sx="close"></div><div class="sheet" id="stb"></div>';
   document.body.appendChild(d);renderSettings();
   setTimeout(()=>{if($('st'))acctPreload()},350);   /* after the sheet has slid in */
+  setTimeout(()=>{if($('st'))warmInterstellar()},400);   /* decode Interstellar's pictures before a theme tap */
 }
 function closeSettings(){const d=$('st');if(d)d.remove()}
 const SI={dl:'<svg class="svi" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>',ul:'<svg class="svi" viewBox="0 0 24 24"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 19h14"/></svg>',
@@ -151,8 +152,8 @@ function setPal(p){
     if(nm)nm.textContent=(THEMES.find(x=>x[0]===curPal)||[])[1]||'';else renderSettings();
   }
   if(typeof syncRecapTheme==='function')syncRecapTheme();
-  if(live&&wasInter!==(curPal==='interstellar'))render();
-  if(live){void root.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('nosw')))}
+  if(live){void root.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>{   /* while a theme crossfade runs, keep transitions off until it ends (removing nosw recalcs style for the whole page) */
+    const vt=palVT;if(vt)vt.finished.catch(()=>{}).then(()=>{if(!palVT)root.classList.remove('nosw')});else root.classList.remove('nosw')}))}
 }
 /* Theme switches crossfade from the old look to the new one (about 300 ms) in every direction.
    The browser snapshots the screen first, applies the new theme underneath, then fades the snapshot out,
@@ -312,3 +313,17 @@ addEventListener('storage',e=>{
 });
 init();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* Interstellar's star field, film motifs and black-hole pictures are only loaded the first time the theme is shown.
+   Decoding them while Settings is open makes the first switch into Interstellar start sooner. Skipped when Interstellar is already on. */
+let interWarm=false;
+function warmInterstellar(){
+  if(interWarm||curPal==='interstellar')return;interWarm=true;
+  const urls=new Set(['img/sky-motifs.png','img/gargantua-back.png','img/gargantua-front.png']);
+  try{for(const ss of document.styleSheets){let rules;try{rules=ss.cssRules}catch(e){continue}
+    const walk=rs=>{for(const r of rs){if(r.cssRules)walk(r.cssRules);if(r.selectorText&&r.selectorText.includes('interstellar')&&r.style){for(const m of r.style.cssText.matchAll(/url\(("|')?(.*?)\1\)/g))if(m[2].startsWith('data:image/svg'))urls.add(m[2])}}};
+    walk(rules)}}catch(e){}
+  const d=document.createElement('div');d.id='iswarm';d.setAttribute('aria-hidden','true');
+  d.style.cssText='position:fixed;left:-9999px;top:0;width:4px;height:4px;overflow:hidden;opacity:.01;pointer-events:none';
+  urls.forEach(u=>{const s=document.createElement('i');s.style.cssText='display:block;width:2px;height:2px';s.style.backgroundImage='url("'+String(u).replace(/"/g,'%22')+'")';d.appendChild(s)});
+  document.body.appendChild(d);
+}

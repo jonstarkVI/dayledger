@@ -384,6 +384,29 @@ function closeRecapSheet(){
 
 function syncRecapTheme(){
   if(!rcIsInter()&&$('rcsh'))closeRecapSheet();
+  syncRecapDom();
+}
+/* Theme switch: add or remove only the Interstellar recap elements instead of re-rendering the whole view.
+   Produces the same markup render() would: the Day "Your week is ready" strip and the Week summary Share header. */
+function syncRecapDom(){
+  const app=$('app');if(!app||!app.children.length)return;
+  if(view==='day'){
+    const k=days('day')[0],have=app.querySelector(':scope > .rc-strip'),html=recapStripHTML(k);
+    if(html&&!have){
+      const tpl=document.createElement('template');tpl.innerHTML=html;
+      const tt=app.querySelector(':scope > .tt-strip'),dial=app.querySelector(':scope > .card.edonut');
+      if(tt)tt.before(tpl.content);else if(dial)dial.before(tpl.content);
+    }else if(!html&&have)have.remove();
+  }else if(view==='week'){
+    const card=app.querySelector(':scope > .card');if(!card)return;
+    const hd=card.querySelector(':scope > .rc-wkhd'),btn=recapShareBtnHTML();
+    if(btn&&!hd){
+      const h2=card.querySelector(':scope > h2');if(!h2||h2.textContent!=='Week summary')return;
+      const d=document.createElement('div');d.className='rc-wkhd';h2.replaceWith(d);d.appendChild(h2);d.insertAdjacentHTML('beforeend',btn);
+    }else if(!btn&&hd){
+      const h2=hd.querySelector('h2');if(h2)hd.replaceWith(h2);else hd.remove();
+    }
+  }
 }
 
 function rcDownload(blob,name){
