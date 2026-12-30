@@ -28,7 +28,9 @@ function saveEntry(quiet){
   const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const c=$('fc').value,n=$('fn').value.trim();
   let o;parts.forEach(([d,a,b])=>{o=o||forDay(d).find(x=>x.id!==editId&&x.s<b&&x.e>a)});
-  const recs=parts.map(([d,a,b],i)=>({id:!i&&editId?editId:newId(),d,s:a,e:b,c,n}));
+  const prevEx=editId&&entries.find(x=>x.id===editId);
+  const recs=parts.map(([d,a,b],i)=>({id:!i&&editId?editId:newId(),d,s:a,e:b,c,n,...(!i&&prevEx&&prevEx.tt?{tt:prevEx.tt}:{})}));
+  const repEl=$('tt-rep');if(repEl&&typeof handleEntryRepeat==='function')handleEntryRepeat(recs[0],repEl.getAttribute('aria-checked')==='true',prevEx&&prevEx.tt);
   entries=entries.filter(x=>x.id!==editId).concat(recs);selNew=c;justAdded=recs[0].id;
   msg=o?`Saved. Overlaps with ${o.c} (${fmtR(o.s,o.e)}).`:parts.length>1?'Saved as two entries, split at midnight.':'Saved.';
   editId=null;if(!persist())msg='Couldn’t save to this device (storage full or blocked). Save a backup in Settings.';

@@ -253,14 +253,14 @@ function loadStored(){
     }
     if(!c)c='Other';
     if(c!==e.c)changed=true;
-    entries.push({id:e.id,d:e.d,s:e.s,e:e.e,c,n:String(e.n==null?'':e.n).slice(0,120),u:Number.isFinite(e.u)?e.u:0});
+    entries.push({id:e.id,d:e.d,s:e.s,e:e.e,c,n:String(e.n==null?'':e.n).slice(0,120),u:Number.isFinite(e.u)?e.u:0,...(typeof e.tt==='string'&&/^[\w-]{1,64}$/.test(e.tt)?{tt:e.tt}:{})});
   });
   if(rejected.length){stash('daytracker_rejected_'+Date.now(),JSON.stringify(rejected));changed=true;loadWarn=rejected.length+(rejected.length>1?' saved entries were':' saved entry was')+' invalid and kept aside, not shown.'}
   if(catsChanged)saveCats();
   if(changed||catsChanged)persist();
 }
 function init(){
-  loadSyncState();loadStored();
+  loadSyncState();loadStored();if(typeof loadTimetable==='function'){loadTimetable();applyTimetable()}
   if(entries.some(e=>!e.u)){entries.forEach(e=>{if(!e.u)e.u=Date.now()});persist()}   /* this device's copy wins the first merge */
   snapSync();render();syncStart();
   const later=()=>{try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}

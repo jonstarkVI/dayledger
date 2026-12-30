@@ -72,7 +72,8 @@ function openFs(){
 function closeFs(){const d=$('fso');if(d){d.remove();document.body.style.overflow=''}}
 function weekView(ks){
   const t=totals(ks);
-  return`<div class="card"><h2>Week summary</h2>${stats(ks,t)}${donut(t)}</div>${tableCard(ks,t)}`;
+  const sbtn=typeof recapShareBtnHTML==='function'?recapShareBtnHTML():'';
+  return`<div class="card">${sbtn?`<div class="rc-wkhd"><h2>Week summary</h2>${sbtn}</div>`:'<h2>Week summary</h2>'}${stats(ks,t)}${donut(t)}</div>${tableCard(ks,t)}`;
 }
 function monthView(ks){
   const t=totals(ks),first=pk(ks[0]),off=(first.getDay()+6)%7,mx=Math.max(60,...ks.map(k=>sum(totals([k]))));

@@ -39,13 +39,18 @@ function gamDay(k){
     if(!nowDone&&nowM<e.s){rows+=nowRow;nowDone=true}
     const t=t12(e.s),mins=Math.max(0,e.e-e.s),mh=50+Math.round(12*Math.min(1,mins/240));
     const inside=!nowDone&&nowM>=e.s&&nowM<e.e;
-    rows+='<div class="esw htev'+(ix===0?' first':'')+(ix===list.length-1?' last':'')+'" data-id="'+e.id+'" style="--c:'+CATS[e.c]+'"><span class="el">Repeat</span><span class="er">Delete</span><div class="erow'+(e.id===justAdded?' new':'')+'"><div class="htt">'+hm12(e.s)+'<small>'+(t.p?'PM':'AM')+'</small></div><div class="hrail"><span class="hnode"><i data-cat="'+esc(e.c)+'" style="background:'+CATS[e.c]+'"></i></span></div><div class="hblk" style="min-height:'+mh+'px"><div class="hr1"><b>'+esc(e.c)+'</b><span class="hdu">'+duH(mins)+'</span></div><div class="hmeta">'+fmtR(e.s,e.e)+(e.n?' · <span class="nt">'+esc(e.n)+'</span>':'')+'</div>'+(inside?'<div class="hinow"><i></i><span></span><b>Now · '+fmtT(nowM)+'</b></div>':'')+'</div><button type="button" class="hedit" data-edit="'+e.id+'" aria-label="Edit '+esc(e.c)+'">'+PEN+'</button></div></div>';
+    const inNow=(inside?'<div class="hinow"><i></i><span></span><b>Now · '+fmtT(nowM)+'</b></div>':'');
+    const hblk=e.tt
+      ?'<div class="hblk tt-class" style="min-height:'+mh+'px"><div class="hr1"><span class="tt-title"><b>'+esc(e.c)+'</b><span class="tt-tag">Timetable</span></span><span class="hdu">'+duH(mins)+'</span></div><div class="hmeta">'+fmtR(e.s,e.e)+'</div>'+inNow+'<div class="tt-skiprow"><span class="tt-note">'+esc(e.n||'')+'</span><button type="button" class="tt-skipb" data-tt-skip="'+e.id+'">Skip today</button></div></div>'
+      :'<div class="hblk" style="min-height:'+mh+'px"><div class="hr1"><b>'+esc(e.c)+'</b><span class="hdu">'+duH(mins)+'</span></div><div class="hmeta">'+fmtR(e.s,e.e)+(e.n?' · <span class="nt">'+esc(e.n)+'</span>':'')+'</div>'+inNow+'</div>';
+    rows+='<div class="esw htev'+(ix===0?' first':'')+(ix===list.length-1?' last':'')+'" data-id="'+e.id+'" style="--c:'+CATS[e.c]+'"><span class="el">Repeat</span><span class="er">Delete</span><div class="erow'+(e.id===justAdded?' new':'')+'"><div class="htt">'+hm12(e.s)+'<small>'+(t.p?'PM':'AM')+'</small></div><div class="hrail"><span class="hnode"><i data-cat="'+esc(e.c)+'" style="background:'+CATS[e.c]+'"></i></span></div>'+hblk+'<button type="button" class="hedit" data-edit="'+e.id+'" aria-label="Edit '+esc(e.c)+'">'+PEN+'</button></div></div>';
     if(inside)nowDone=true;
     prevEnd=prevEnd==null?e.e:Math.max(prevEnd,e.e);
   });
   if(list.length&&!nowDone){rows+=nowRow;nowDone=true}
   rows=rows||'<div class="empty">No entries yet. Tap + to add one.</div>';
-  return gamWeek(k)
+  const strips=(typeof recapStripHTML==='function'?recapStripHTML(k):'')+(typeof repeatLastStripHTML==='function'?repeatLastStripHTML(k):'');
+  return gamWeek(k)+strips
     +`<div class="card edonut">${donut(t).replace(/<svg[\s\S]*?<\/svg>/,()=>gamDial(k,list))}</div>`
     +`<div class="card${freshDay?' fresh':''} hcard"><div class="chd"><h2>History</h2><span class="cnt">${list.length?list.length+(list.length>1?' entries':' entry'):''}</span></div><div class="ehist htl" id="hlist">${rows}</div></div>`;
 }
@@ -123,6 +128,7 @@ function closeSheet(){const d=$('es');if(d){if(typeof stopVoice==='function')sto
 function fillSheet(){
   const k=key(cur),ex=editId&&entries.find(e=>e.id===editId),b=$('esb');
   b.innerHTML='<div class="grab"></div>'+form(k)+(ex?`<button type="button" class="btn edel" data-del="${ex.id}">Delete entry</button>`:'')+'<button type="button" class="link" data-esx aria-label="Close">×</button>';
+  if(typeof entryRepeatHTML==='function'){const fr=b.querySelector('.frow');if(fr)fr.insertAdjacentHTML('beforebegin',entryRepeatHTML(ex))}
   b.dataset.cats=CN.join('|');initForm();
   /* pinned ones come first (in pin order), then the rest by how often they are used */
   const n={};entries.forEach(e=>n[e.c]=(n[e.c]||0)+1);
@@ -179,7 +185,7 @@ const fab=document.createElement('button');fab.id='efab';fab.type='button';fab.t
 fab.onclick=()=>{editId=null;msg='';openSheet()};
 function deleteWithUndo(id){
   const gone=entries.find(x=>x.id===id);if(!gone)return;
-  entries=entries.filter(x=>x.id!==id);msg='';persist();render();undoToast(gone);
+  entries=entries.filter(x=>x.id!==id);if(typeof noteTimetableSkip==='function')noteTimetableSkip(gone);msg='';persist();render();undoToast(gone);
 }
 document.addEventListener('click',e=>{
   const t=e.target;if(!t.closest)return;

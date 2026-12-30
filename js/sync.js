@@ -26,7 +26,7 @@ let tomb={};                 /* {entryId: deletedAtMs} so a delete on one device
 let cu=0;                    /* when the category list last changed (whole list: newest wins) */
 let chg=0;                   /* counts local edits; lets a sync notice "something changed while I was uploading" */
 let ready=false;             /* change tracking starts once the stored data has been loaded */
-const SIG={e:new Map(),p:new Map(),c:''};   /* what each record looked like at the last snapshot */
+const SIG={e:new Map(),p:new Map(),c:'',tt:''};   /* what each record looked like at the last snapshot */
 let meta={signed:false,owner:null,email:'',fileId:null,last:0,dirty:false};
 const S={state:'out',err:'',msg:'',mode:'main',pending:null,confirmWipe:false,bad:false,busy:false,again:false,t:null,gAt:0,firstTime:false};
 let gTok=null,tokExp=0,tokP=null,tc=null,tcWait=null,gsiP=null;
@@ -53,12 +53,13 @@ function storeTok(){
    signature, stamps changed ones with an update time (u), turns removals into tombstones,
    marks the data "dirty" and schedules a debounced upload. app.js needs no other changes
    for sync to notice an edit. */
-const eSig=e=>e.d+'|'+e.s+'|'+e.e+'|'+e.c+'|'+e.n;
+const eSig=e=>e.d+'|'+e.s+'|'+e.e+'|'+e.c+'|'+e.n+'|'+(e.tt||'');
 const pSig=p=>JSON.stringify([p.t||0,(p.apps||[]).map(a=>[a.n,a.m,!!a.s])]);
 function snapSync(){
   SIG.e=new Map(entries.map(e=>[e.id,{s:eSig(e),u:e.u||0}]));
   SIG.p=new Map(Object.keys(phone).map(k=>[k,{s:pSig(phone[k]),u:phone[k].u||0}]));
   SIG.c=JSON.stringify(cats);
+  SIG.tt=typeof timetableExport==='function'?JSON.stringify(timetableExport()):'';
   ready=true;
 }
 function track(){
@@ -77,17 +78,19 @@ function track(){
   });
   const cs=JSON.stringify(cats);
   if(cs!==SIG.c){SIG.c=cs;cu=now;ch=true}
+  const tts=typeof timetableExport==='function'?JSON.stringify(timetableExport()):'';
+  if(tts&&tts!==SIG.tt){SIG.tt=tts;ch=true}
   if(ch){chg++;meta.dirty=true;scheduleSync()}
 }
 
 /* ---------- the data file ---------- */
-const payload=()=>({app:'dayledger',v:3,journal:!!meta.journalDone,saved:new Date().toISOString(),entries,phone,cats,cu,tomb});
+const payload=()=>({app:'dayledger',v:3,journal:!!meta.journalDone,saved:new Date().toISOString(),entries,phone,cats,cu,tomb,...(typeof timetableExport==='function'?{timetable:timetableExport()}:{})});
 /* a stable text form, so "did anything differ?" is a string comparison */
 const canon=d=>JSON.stringify([
-  d.entries.map(e=>[e.id,e.d,e.s,e.e,e.c,e.n,e.u||0]).sort((a,b)=>a[0]<b[0]?-1:1),
+  d.entries.map(e=>[e.id,e.d,e.s,e.e,e.c,e.n,e.tt||'',e.u||0]).sort((a,b)=>a[0]<b[0]?-1:1),
   Object.keys(d.phone).sort().map(k=>[k,d.phone[k].t||0,(d.phone[k].apps||[]).map(a=>[a.n,a.m,!!a.s]),d.phone[k].u||0]),
   d.cats.map(c=>[c.n,c.c||'']),d.cu||0,
-  Object.keys(d.tomb).sort().map(k=>[k,d.tomb[k]])]);
+  Object.keys(d.tomb).sort().map(k=>[k,d.tomb[k]]),d.timetable||null]);
 
 /* validate whatever came back from Drive: never trust it */
 function cleanRemote(j){
@@ -96,14 +99,14 @@ function cleanRemote(j){
   j.entries.forEach(x=>{
     if(!x||typeof x!=='object'||typeof x.id!=='string'||!/^[\w-]{1,128}$/.test(x.id)||ids.has(x.id)||!/^\d{4}-\d\d-\d\d$/.test(x.d)||!Number.isFinite(x.s)||!Number.isFinite(x.e)||x.s<0||x.e>1440||x.e<=x.s)return;
     ids.add(x.id);
-    es.push({id:x.id,d:x.d,s:x.s,e:x.e,c:cleanName(x.c==null?'':x.c)||'Other',n:String(x.n==null?'':x.n).slice(0,120),u:Number.isFinite(x.u)?x.u:0});
+    es.push({id:x.id,d:x.d,s:x.s,e:x.e,c:cleanName(x.c==null?'':x.c)||'Other',n:String(x.n==null?'':x.n).slice(0,120),u:Number.isFinite(x.u)?x.u:0,...(typeof x.tt==='string'&&/^[\w-]{1,64}$/.test(x.tt)?{tt:x.tt}:{})});
   });
   if(j.phone&&typeof j.phone==='object'&&!Array.isArray(j.phone))Object.keys(j.phone).forEach(k=>{
     const p=j.phone[k];if(!/^\d{4}-\d\d-\d\d$/.test(k)||!p||typeof p!=='object')return;
     P[k]={t:Math.max(0,Math.round(+p.t)||0),apps:(Array.isArray(p.apps)?p.apps:[]).filter(a=>a&&typeof a.n==='string'&&+a.m>0).map(a=>({n:a.n.slice(0,40),m:Math.round(+a.m),s:!!a.s})),u:Number.isFinite(p.u)?p.u:0};
   });
   if(j.tomb&&typeof j.tomb==='object'&&!Array.isArray(j.tomb))Object.keys(j.tomb).forEach(k=>{if(Number.isFinite(j.tomb[k]))T[k]=j.tomb[k]});
-  return{entries:es,phone:P,cats:Array.isArray(j.cats)?sanitizeCats(j.cats):null,cu:Number.isFinite(j.cu)?j.cu:0,tomb:T};
+  return{entries:es,phone:P,cats:Array.isArray(j.cats)?sanitizeCats(j.cats):null,cu:Number.isFinite(j.cu)?j.cu:0,tomb:T,timetable:j.timetable&&typeof cleanTimetable==='function'?cleanTimetable(j.timetable):null};
 }
 
 /* Merge Drive's copy into this device's data. Runs synchronously, so nothing the user types
@@ -133,6 +136,7 @@ function mergeData(r){
     C.splice(Math.max(0,C.findIndex(x=>x.n==='Other')),0,src?{...src}:{n:e.c});
   });
   entries=Array.from(M.values());phone=P;cats=C;cu=CU;tomb=T;
+  if(r.timetable&&typeof mergeTimetableSync==='function')mergeTimetableSync(r.timetable);
   rebuildCats();snapSync();persist();saveCats();
 }
 

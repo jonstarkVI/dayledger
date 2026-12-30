@@ -15,7 +15,7 @@ function undoToast(rec){
   const old=$('toast');if(old)old.remove();
   const d=document.createElement('div');d.id='toast';d.setAttribute('role','status');
   d.innerHTML='<span>Entry deleted</span><button type="button">Undo</button>';
-  d.querySelector('button').onclick=()=>{if(!entries.some(x=>x.id===rec.id)){if(!CN.includes(rec.c))rec.c='Other';entries.push(rec);persist();render()}d.remove()};
+  d.querySelector('button').onclick=()=>{if(!entries.some(x=>x.id===rec.id)){if(!CN.includes(rec.c))rec.c='Other';entries.push(rec);if(typeof undoTimetableSkip==='function')undoTimetableSkip(rec);persist();render()}d.remove()};
   document.body.appendChild(d);setTimeout(()=>d.remove(),6000);
 }
 function move(n){
@@ -30,7 +30,7 @@ document.addEventListener('click',ev=>{
   const del=t.closest('[data-del]');
   if(del){
     const id=del.dataset.del,row=del.closest('.row');if(row&&row.classList.contains('out'))return;
-    const go=()=>{const gone=entries.find(x=>x.id===id);entries=entries.filter(x=>x.id!==id);if(editId===id)editId=null;msg='';persist();render();if(gone)undoToast(gone)};
+    const go=()=>{const gone=entries.find(x=>x.id===id);entries=entries.filter(x=>x.id!==id);if(typeof noteTimetableSkip==='function')noteTimetableSkip(gone);if(editId===id)editId=null;msg='';persist();render();if(gone)undoToast(gone)};
     if(row&&!matchMedia('(prefers-reduced-motion:reduce)').matches){row.classList.add('out');setTimeout(go,230)}else go();
     return;
   }
@@ -121,6 +121,7 @@ function renderSettings(){
   ${sgh(SI.clock,'Time entry')}
   <div class="grp modes">${mode('clock','Clock','Round clock face','<span class="clk"></span>')}${mode('wheel','Wheel','Scroll wheels','<span class="whl"><span><i>08</i><b>09</b><i>10</i></span><span><i>29</i><b>30</b><i>31</i></span></span>')}</div>
   <div class="shint">${hints[tmode]}</div>
+  ${typeof timetableSettingsRowHTML==='function'?timetableSettingsRowHTML():''}
   ${acctHTML()}
   ${sgh(SI.dl,'Export CSV',lbl)}
   <div class="grp"><div class="segm scope">${[['day','Day'],['week','Week'],['month','Month']].map(x=>`<button type="button" class="${x[0]===xscope?'on':''}" data-sc="${x[0]}">${x[1]}</button>`).join('')}</div>
@@ -133,6 +134,7 @@ function renderSettings(){
   if(top)sb.scrollTop=top;
 }
 function setPal(p){
+  const wasInter=curPal==='interstellar';
   curPal=PAL[p]&&p!=='gamma'?p:'interstellar';   /* Gamma is retired: it lands on Interstellar */
   if($('es'))closeSheet();
   const root=document.documentElement,live=!!$('app').children.length;
@@ -148,11 +150,12 @@ function setPal(p){
     const hd=sb.querySelector('.themes')?.previousElementSibling,nm=hd&&hd.querySelector('.sgh-r');
     if(nm)nm.textContent=(THEMES.find(x=>x[0]===curPal)||[])[1]||'';else renderSettings();
   }
-  /* colours come from CSS variables, so the screen underneath needs no rebuild */
+  if(typeof syncRecapTheme==='function')syncRecapTheme();
+  if(live&&wasInter!==(curPal==='interstellar'))render();
   if(live){void root.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('nosw')))}
 }
 loadCats();setPal((()=>{let p=null;try{p=localStorage.getItem('dl_pal')}catch(e){}return PAL[p]&&p!=='gamma'?p:'interstellar'})());
-const backupJSON=()=>JSON.stringify({app:'dayledger',v:2,saved:new Date().toISOString(),entries,phone,cats});
+const backupJSON=()=>JSON.stringify({app:'dayledger',v:2,saved:new Date().toISOString(),entries,phone,cats,...(typeof timetableExport==='function'?{timetable:timetableExport()}:{})});
 const backupName=()=>`dayledger_backup_${key(new Date())}.json`;
 const shareable=data=>{try{const f=new File([data],backupName(),{type:'application/json'});return navigator.canShare&&navigator.canShare({files:[f]})?f:null}catch(e){return null}};
 let canShareB=null;const shareOk=()=>canShareB??(canShareB=!!shareable('{}'));
@@ -177,7 +180,8 @@ document.addEventListener('change',async ev=>{
     (Array.isArray(j.cats)?j.cats:[]).forEach(x=>{if(!x||typeof x.n!=='string')return;const n=cleanName(x.n);if(!n||cats.some(c=>c.n.toLowerCase()===n.toLowerCase()))return;const o={n};if(typeof x.c==='string'&&/^#[0-9a-f]{6}$/i.test(x.c))o.c=x.c;else if(!PAL.beta[n])o.c='#8E8E93';cats.splice(cats.findIndex(c=>c.n==='Other'),0,o)});
     saveCats();rebuildCats();
     const have=new Set(entries.map(e=>e.id));   /* also blocks repeats inside one file */let n=0;
-    j.entries.forEach(e=>{if(e&&typeof e.id==='string'&&/^[\w-]{1,64}$/.test(e.id)&&!have.has(e.id)&&Number.isFinite(e.s)&&Number.isFinite(e.e)&&e.s>=0&&e.e<=1440&&e.e>e.s&&/^\d{4}-\d\d-\d\d$/.test(e.d)){entries.push({id:e.id,d:e.d,s:e.s,e:e.e,c:CN.find(x=>x.toLowerCase()===cleanName(e.c).toLowerCase())||'Other',n:String(e.n||'').slice(0,120)});have.add(e.id);n++}});
+    j.entries.forEach(e=>{if(e&&typeof e.id==='string'&&/^[\w-]{1,64}$/.test(e.id)&&!have.has(e.id)&&Number.isFinite(e.s)&&Number.isFinite(e.e)&&e.s>=0&&e.e<=1440&&e.e>e.s&&/^\d{4}-\d\d-\d\d$/.test(e.d)){entries.push({id:e.id,d:e.d,s:e.s,e:e.e,c:CN.find(x=>x.toLowerCase()===cleanName(e.c).toLowerCase())||'Other',n:String(e.n||'').slice(0,120),...(typeof e.tt==='string'&&/^[\w-]{1,64}$/.test(e.tt)?{tt:e.tt}:{})});have.add(e.id);n++}});
+    if(j.timetable&&typeof mergeTimetableBackup==='function')mergeTimetableBackup(j.timetable);
     if(j.phone&&typeof j.phone==='object')Object.keys(j.phone).forEach(k=>{const p=j.phone[k];if(!/^\d{4}-\d\d-\d\d$/.test(k)||phone[k]||!p||typeof p!=='object')return;phone[k]={t:Math.max(0,Math.round(+p.t)||0),apps:(Array.isArray(p.apps)?p.apps:[]).filter(a=>a&&typeof a.n==='string'&&+a.m>0).map(a=>({n:a.n.slice(0,40),m:Math.round(+a.m),s:!!a.s}))}});
     persist();render();if($('bmsg'))$('bmsg').textContent='Restored '+n+(n===1?' new entry.':' new entries.');
   }catch(err){if($('bmsg'))$('bmsg').textContent='That file isn’t a Daydial backup.'}
@@ -214,7 +218,7 @@ let tx=0,ty=0,tt=0,tok=false;
 document.addEventListener('touchstart',e=>{const p=e.touches[0];tx=p.clientX;ty=p.clientY;tt=Date.now();tok=e.touches.length===1&&!e.target.closest('.tbl,.esw,.ewk,input,.sheet,.scrim,.fsov,.wheel,.clk,.dial circle')&&tx>24&&tx<innerWidth-24},{passive:true});
 document.addEventListener('touchend',e=>{
   if(!tok)return;tok=false;const p=e.changedTouches[0],dx=p.clientX-tx,dy=p.clientY-ty;
-  if(drawing&&drawing.on||performance.now()-swiped<300||['vd','tp','cds','cs','es','st','fso','ewel'].some(id=>$(id)))return;
+  if(drawing&&drawing.on||performance.now()-swiped<300||['vd','tp','cds','cs','es','st','fso','ewel','rcsh','ttsh'].some(id=>$(id)))return;
   if(Date.now()-tt>700||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6)return;
   const V=['day','week','month'],i=V.indexOf(view)+(dx<0?1:-1);if(i<0||i>2)return;
   view=V[i];editId=null;msg='';render();try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}
@@ -223,15 +227,16 @@ document.addEventListener('touchend',e=>{
 let seenDay=key(new Date());
 document.addEventListener('visibilitychange',()=>{
   const now=key(new Date());if(document.hidden)return;
-  const busy=['vd','tp','cds','cs','es','st','fso'].some(id=>$(id));
+  const busy=['vd','tp','cds','cs','es','st','fso','rcsh','ttsh'].some(id=>$(id));
   if(now===seenDay){if(!busy&&view==='day'&&key(cur)===now&&!drawing&&!sw)render();return}   /* bring the Now marker up to date */
   if($('es'))return;   /* don't move an open entry to another day */
   if(key(cur)===seenDay&&!editId){cur=pk(now);msg=''}
+  if(typeof applyTimetable==='function')applyTimetable();
   seenDay=now;render();
 });
 /* ---------- overlays: Android Back and Escape close the top one ---------- */
 function closeTop(){
-  if($('vd'))closeVoice();else if($('tp'))cancelTime();else if($('cds'))closeCat();else if($('cs')){closeCats();render()}else if($('es'))closeSheet();else if($('st'))closeSettings();else if($('fso'))closeFs();
+  if($('vd'))closeVoice();else if($('tp'))cancelTime();else if($('rcsh'))closeRecapSheet();else if($('ttsh'))closeTimetable();else if($('cds'))closeCat();else if($('cs')){closeCats();render()}else if($('es'))closeSheet();else if($('st'))closeSettings();else if($('fso'))closeFs();
 }
 let pushed=false,skipPop=0,stack=[];
 /* keep keyboard and screen reader focus inside the top panel, then give it back */
@@ -251,7 +256,7 @@ addEventListener('keydown',e=>{
   if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}
 },true);
 function syncFocus(){
-  const open=[...document.body.children].filter(x=>['es','st','cs','cds','fso','tp','vd'].includes(x.id)),top=open[open.length-1];
+  const open=[...document.body.children].filter(x=>['es','st','cs','cds','fso','tp','vd','rcsh','ttsh'].includes(x.id)),top=open[open.length-1];
   modalTop=top||null;
   /* hide the background from assistive tech without restyling the whole page */
   [...document.body.children].forEach(x=>{if(x.tagName==='SCRIPT'||x.id==='toast')return;const bg=!!top&&x!==top;
@@ -269,7 +274,7 @@ function syncFocus(){
 }
 const syncBack=()=>{
   syncFocus();
-  const open=['vd','tp','cds','cs','es','st','fso'].some(id=>$(id));
+  const open=['vd','tp','cds','cs','es','st','fso','rcsh','ttsh'].some(id=>$(id));
   document.documentElement.classList.toggle('locked',open);
   if(open&&!pushed){pushed=true;history.pushState({overlay:1},'')}
   else if(!open&&pushed){pushed=false;skipPop++;history.back();closedAt=performance.now()}
@@ -285,8 +290,8 @@ addEventListener('popstate',()=>{
 });
 /* another tab or window saved: reload so this one can't overwrite it */
 addEventListener('storage',e=>{
-  if(storageFail||(e.key&&!['daytracker','daytracker_phone','dl_cats'].includes(e.key)))return;
-  cats=[];loadCats();rebuildCats();entries=[];phone={};loadStored();loadSyncState();snapSync();
+  if(storageFail||(e.key&&!['daytracker','daytracker_phone','dl_cats','dl_tt'].includes(e.key)))return;
+  cats=[];loadCats();rebuildCats();entries=[];phone={};loadStored();if(typeof loadTimetable==='function')loadTimetable();loadSyncState();snapSync();
   if(editId&&!entries.some(x=>x.id===editId))editId=null;
   render();if($('cs'))renderSheet();
 });
