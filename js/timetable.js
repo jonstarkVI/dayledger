@@ -617,7 +617,7 @@ function mountTtFill(b,k){
   const html=ttFillHTML(k),tg=b.querySelector('#tg');if(!html||!tg)return;
   tg.insertAdjacentHTML('beforebegin',html);
   const el=b.querySelector('.tt-fill'),c=getComputedStyle(tg),h=b.querySelector('.ahd h2'),tl=tg.querySelector('.tl');
-  for(const p of ['background','border','border-radius','box-shadow'])el.style.setProperty(p,c.getPropertyValue(p),'important');
+  if(document.documentElement.dataset.pal!=='pop')for(const p of ['background','border','border-radius','box-shadow'])el.style.setProperty(p,c.getPropertyValue(p),'important');
   if(h)el.style.setProperty('--tt-fill-ink',getComputedStyle(h).color);
   if(tl)el.style.setProperty('--tt-fill-mut',getComputedStyle(tl).color);
 }

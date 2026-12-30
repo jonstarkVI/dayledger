@@ -11,6 +11,7 @@ function gamWeek(k){
 }
 /* 24-hour dial: midnight at the top, one full turn is one day */
 function gamDial(k,list){
+  if(document.documentElement.dataset.pal==='pop'&&typeof popDial==='function')return popDial(k,list);
   const td=key(new Date()),isT=k===td,past=isT?nowMin():(k<td?1440:0);
   const arc=(cls,s,len,extra)=>`<circle class="${cls}" r="50" cx="60" cy="60" pathLength="1440" transform="rotate(-90 60 60)" stroke-dasharray="${len} ${1440-len}" stroke-dashoffset="${-s}" ${extra||''}/>`;
   let h='<circle class="dtrk" r="50" cx="60" cy="60"/>',end=0;

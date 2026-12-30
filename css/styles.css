@@ -209,9 +209,9 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.04em;line-height:1.05}
 @supports (width:1dvh){.fsov.rot{width:100dvh;height:100dvw;transform:translateX(100dvw) rotate(90deg)}}
 
 /* ---- Beta theme: colours only (same sizes and layout as every other theme) ---- */
-:root[data-pal="beta"]{--page:#09090B;--bg:#0B0C0E;--card:#111214;--solid:#111214;--gl:#111214;--inset:#111214;--field:#0B0C0E;--thumb:rgba(255,255,255,.09);--ln:rgba(255,255,255,.09);--line:rgba(255,255,255,.09);--ink:#F4F4F5;--mut:#8D8F96;--acc:#4C8DFF;--onacc:#fff;--pmin:20;--prng:32;color-scheme:dark}
-:root[data-pal="beta"] body{background:radial-gradient(900px 420px at 50% -140px,rgba(120,150,255,.11),transparent 70%),#09090B;background-attachment:fixed}
-:root[data-pal="beta"] .btn.pri{background:linear-gradient(180deg,#6BA3FF 0%,#3D7BF7 100%);border-color:transparent}
+:root:is([data-pal="beta"],[data-pal="pop"]){--page:#09090B;--bg:#0B0C0E;--card:#111214;--solid:#111214;--gl:#111214;--inset:#111214;--field:#0B0C0E;--thumb:rgba(255,255,255,.09);--ln:rgba(255,255,255,.09);--line:rgba(255,255,255,.09);--ink:#F4F4F5;--mut:#8D8F96;--acc:#4C8DFF;--onacc:#fff;--pmin:20;--prng:32;color-scheme:dark}
+:root:is([data-pal="beta"],[data-pal="pop"]) body{background:radial-gradient(900px 420px at 50% -140px,rgba(120,150,255,.11),transparent 70%),#09090B;background-attachment:fixed}
+:root:is([data-pal="beta"],[data-pal="pop"]) .btn.pri{background:linear-gradient(180deg,#6BA3FF 0%,#3D7BF7 100%);border-color:transparent}
 
 /* ---- Shared by every theme ---- */
 .qchip{padding:9px 16px;border-radius:999px;border:1.5px solid var(--ln);background:var(--field);color:var(--ink);font:600 13px var(--font);cursor:pointer;touch-action:manipulation;transition:transform .1s}
@@ -224,7 +224,7 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.04em;line-height:1.05}
 
 /* Quick lengths (10 min, 15 min …) are a Beta-only extra */
 .qlen{display:none}
-:root[data-pal="beta"] .qlen{display:block;margin:-4px 0 14px}
+:root:is([data-pal="beta"],[data-pal="pop"]) .qlen{display:block;margin:-4px 0 14px}
 
 /* Start / End / Duration group with expanding wheels */
 .tgrp{background:var(--field);border:1px solid var(--ln);border-radius:18px;overflow:hidden;margin:4px 0 14px}
@@ -496,7 +496,7 @@ button:focus:not(:focus-visible),.clk-dial:focus{outline:none}
 /* contrast: at least 4.5:1 */
 
 
-:root[data-pal="beta"] .btn.pri{background:#1567E0;border-color:#1567E0}
+:root:is([data-pal="beta"],[data-pal="pop"]) .btn.pri{background:#1567E0;border-color:#1567E0}
 
 .srow.dng{color:#ff453a}
 #sync{cursor:pointer}

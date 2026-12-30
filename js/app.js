@@ -71,7 +71,7 @@ document.addEventListener('click',ev=>{
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('today').onclick=()=>{cur=new Date();cur.setHours(12,0,0,0);editId=null;msg='';render()};
 let tmode=(()=>{let v=null;try{v=localStorage.getItem('dl_tmode')}catch(e){}return/^(clock|wheel)$/.test(v)?v:'wheel'})(),xscope='day';
-const THEMES=[['aurora','Aurora','linear-gradient(135deg,#3B1E8A,#4FF0B4)'],['beta','Beta','#000'],['interstellar','Interstellar','radial-gradient(circle at 30% 30%,#C9D8FF,#6E8CFF 50%,#04061A)']];
+const THEMES=[['pop','Pop','#F6F0E3'],['aurora','Aurora','linear-gradient(135deg,#3B1E8A,#4FF0B4)'],['beta','Beta','#000'],['interstellar','Interstellar','radial-gradient(circle at 30% 30%,#C9D8FF,#6E8CFF 50%,#04061A)']];
 const ICO={dl:'<svg class="svi" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>',ul:'<svg class="svi" viewBox="0 0 24 24"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 19h14"/></svg>'};
 function scopeLabel(sc){
   const ks=days(sc),a=pk(ks[0]),b=pk(ks[ks.length-1]);
@@ -85,6 +85,7 @@ function openSettings(){
   document.body.appendChild(d);renderSettings();
   setTimeout(()=>{if($('st'))acctPreload()},350);   /* after the sheet has slid in */
   setTimeout(()=>{if($('st'))warmInterstellar()},400);   /* decode Interstellar's pictures before a theme tap */
+  setTimeout(()=>{if($('st'))warmPop()},300);   /* decode Pop's embedded fonts before a theme tap, so switching to Pop never flashes fallback type */
 }
 function closeSettings(){const d=$('st');if(d)d.remove()}
 const SI={dl:'<svg class="svi" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>',ul:'<svg class="svi" viewBox="0 0 24 24"><path d="M12 16V5m0 0L8 9m4-4l4 4M5 19h14"/></svg>',
@@ -101,7 +102,7 @@ const SI={dl:'<svg class="svi" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 
  gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
  cloud:'<svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.5 1.5A3.8 3.8 0 0 1 17.5 18z"/></svg>'};
 /* mini preview of each theme: [page background, title bar, dial segments..., tab bar, active tab]. Unknown themes fall back to their swatch colour. */
-const THEME_LOOK={aurora:['#0B1033','#E8ECFF',['#4FF0B4','#8B7CFF','#FF7AB6','#3A3470'],'rgba(255,255,255,.12)','#4FF0B4'],beta:['#09090B','#FFFFFF',['#FFFFFF','#A1A1AA','#52525B','#27272A'],'#1C1C1F','#FFFFFF'],gamma:['#101312','#F2F5F0',['#C8F560','#7FD1B9','#F2B36B','#2A312E'],'#1B201E','#C8F560'],interstellar:['#050506','#F4F1EB',['#F0A64B','#FFD9A0','#8FA6BC','#1A1A1E'],'rgba(255,255,255,.10)','#F0A64B']};
+const THEME_LOOK={aurora:['#0B1033','#E8ECFF',['#4FF0B4','#8B7CFF','#FF7AB6','#3A3470'],'rgba(255,255,255,.12)','#4FF0B4'],beta:['#09090B','#FFFFFF',['#FFFFFF','#A1A1AA','#52525B','#27272A'],'#1C1C1F','#FFFFFF'],gamma:['#101312','#F2F5F0',['#C8F560','#7FD1B9','#F2B36B','#2A312E'],'#1B201E','#C8F560'],interstellar:['#050506','#F4F1EB',['#F0A64B','#FFD9A0','#8FA6BC','#1A1A1E'],'rgba(255,255,255,.10)','#F0A64B'],pop:['#F6F0E3','#19182C',['#3039D6','#DDF66A','#FF8052','#B9A8F6'],'#FFFCF4','#3039D6']};
 function themeCard(x){
   const on=x[0]===curPal,L=THEME_LOOK[x[0]];
   const pv=L?`<i class="tpv" style="background:${L[0]}"><span class="bar"><b style="background:${L[1]}"></b><em style="background:${L[4]}"></em></span><span class="dial" style="background:conic-gradient(${L[2][0]} 0 35%,${L[2][1]} 35% 62%,${L[2][2]} 62% 80%,${L[2][3]} 80%)"><u style="background:${L[0]}"></u></span><span class="tabs" style="background:${L[3]}"><u style="background:${L[4]}"></u><u></u><u></u></span></i>`
@@ -118,7 +119,7 @@ function renderSettings(){
   const xb=(k,ico,cls,t)=>`<button type="button" class="srow xb" data-x="${k}"><span class="xi ${cls}">${ico}</span><span>${t}</span><small class="xdl">${SI.dl}CSV</small></button>`;
   sb.innerHTML=`<div class="grab"></div><div class="shd sthd"><span class="stgi">${SI.gear}</span><span class="stt"><b>Settings</b><small>Appearance, time entry and your data</small></span><button type="button" class="link sx" data-sx="close" aria-label="Close">×</button></div>
   ${sgh(SI.palette,'Theme',curName)}
-  <div class="themes" style="--n:${Math.min(THEMES.length,3)}">${THEMES.map(themeCard).join('')}</div>
+  <div class="themes" style="--n:${Math.min(THEMES.length,4)}">${THEMES.map(themeCard).join('')}</div>
   ${sgh(SI.clock,'Time entry')}
   <div class="grp modes">${mode('clock','Clock','Round clock face','<span class="clk"></span>')}${mode('wheel','Wheel','Scroll wheels','<span class="whl"><span><i>08</i><b>09</b><i>10</i></span><span><i>29</i><b>30</b><i>31</i></span></span>')}</div>
   <div class="shint">${hints[tmode]}</div>
@@ -136,12 +137,12 @@ function renderSettings(){
 }
 function setPal(p){
   const wasInter=curPal==='interstellar';
-  curPal=PAL[p]&&p!=='gamma'?p:'interstellar';   /* Gamma is retired: it lands on Interstellar */
+  curPal=(PAL[p]&&p!=='gamma')||p==='pop'?p:'interstellar';   /* Gamma is retired: it lands on Interstellar */
   if($('es'))closeSheet();
   const root=document.documentElement,live=!!$('app').children.length;
   if(live)root.classList.add('nosw');
   root.dataset.pal=curPal;
-  const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content={gamma:'#101312',aurora:'#0B1033',beta:'#09090B',interstellar:'#020308'}[curPal];
+  const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content={gamma:'#101312',aurora:'#0B1033',beta:'#09090B',interstellar:'#020308',pop:'#F6F0E3'}[curPal];
   try{localStorage.setItem('dl_pal',curPal)}catch(e){}
   rebuildCats();
   const sb=$('stb');
@@ -161,7 +162,7 @@ function setPal(p){
    Falls back to the plain instant swap without the View Transitions API or with reduced motion; startup stays instant. */
 let palVT=null;
 function switchPal(p){
-  const next=PAL[p]&&p!=='gamma'?p:'interstellar';
+  const next=(PAL[p]&&p!=='gamma')||p==='pop'?p:'interstellar';
   const live=!!$('app').children.length;
   if(!live||next===curPal||typeof document.startViewTransition!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches)return setPal(p);
   if(palVT)palVT.skipTransition();
@@ -171,7 +172,7 @@ function switchPal(p){
   palVT=vt;
   vt.finished.catch(()=>{}).then(()=>{if(palVT===vt){palVT=null;root.classList.remove('thx')}});
 }
-loadCats();setPal((()=>{let p=null;try{p=localStorage.getItem('dl_pal')}catch(e){}return PAL[p]&&p!=='gamma'?p:'interstellar'})());
+loadCats();setPal((()=>{let p=null;try{p=localStorage.getItem('dl_pal')}catch(e){}return (PAL[p]&&p!=='gamma')||p==='pop'?p:'interstellar'})());
 const backupJSON=()=>JSON.stringify({app:'dayledger',v:2,saved:new Date().toISOString(),entries,phone,cats,...(typeof timetableExport==='function'?{timetable:timetableExport()}:{})});
 const backupName=()=>`dayledger_backup_${key(new Date())}.json`;
 const shareable=data=>{try{const f=new File([data],backupName(),{type:'application/json'});return navigator.canShare&&navigator.canShare({files:[f]})?f:null}catch(e){return null}};
@@ -315,7 +316,12 @@ init();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 /* Interstellar's star field, film motifs and black-hole pictures are only loaded the first time the theme is shown.
    Decoding them while Settings is open makes the first switch into Interstellar start sooner. Skipped when Interstellar is already on. */
-let interWarm=false;
+var popWarm=false;
+function warmPop(){
+  if(popWarm||!document.fonts)return;popWarm=true;
+  ['800 20px "Guide Grotesk"','500 14px "Guide Sans"','700 14px "Guide Sans"','italic 20px "Guide Serif"','500 12px "Guide Mono"','400 23px "Guide Black"'].forEach(f=>{try{document.fonts.load(f,'Daydial 16h logged 0123')}catch(e){}});
+}
+var interWarm=false;
 function warmInterstellar(){
   if(interWarm||curPal==='interstellar')return;interWarm=true;
   const urls=new Set(['img/sky-motifs.png','img/gargantua-back.png','img/gargantua-front.png']);

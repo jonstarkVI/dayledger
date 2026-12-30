@@ -368,13 +368,13 @@ body[data-sky=night]{--sky:rgba(95,105,255,.38)}body[data-sky=dawn]{--sky:rgba(2
 /* ---- shared layout, per-theme surfaces (Gamma layout for every theme) ---- */
 :root[data-pal]{--row:#252C29;--cell:#262D2A;--cellfoot:#2F3733;--dialtrk:#1B201E;--tabbg:rgba(16,19,18,.85);--tabdot:#59635D;--fab1:#E2FF9B;--fab2:#B4E63F;--fabglow:rgba(200,245,96,.32)}
 :root[data-pal="aurora"]{--card:#1B2150;--solid:#1B2150;--inset:#1B2150;--row:#232A60;--cell:#262D66;--cellfoot:#2F3775;--dialtrk:#1B2150;--tabbg:rgba(11,16,51,.85);--tabdot:#6C74A8;--fab1:#8CFFD2;--fab2:#34D69C;--fabglow:rgba(79,240,180,.32)}
-:root[data-pal="beta"]{--row:#1A1B1F;--cell:#1C1D21;--cellfoot:#26272C;--dialtrk:#1A1B1F;--tabbg:rgba(9,9,11,.85);--tabdot:#55575E;--fab1:#7FB2FF;--fab2:#3D7BF7;--fabglow:rgba(76,141,255,.32)}
+:root:is([data-pal="beta"],[data-pal="pop"]){--row:#1A1B1F;--cell:#1C1D21;--cellfoot:#26272C;--dialtrk:#1A1B1F;--tabbg:rgba(9,9,11,.85);--tabdot:#55575E;--fab1:#7FB2FF;--fab2:#3D7BF7;--fabglow:rgba(76,141,255,.32)}
 
 /* ---- final quality pass ---- */
 /* Beta: header icons get the same visible fill and edge as Gamma and Aurora */
-:root[data-pal="beta"] #cloud,:root[data-pal="beta"] .top .gear{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
+:root:is([data-pal="beta"],[data-pal="pop"]) #cloud,:root:is([data-pal="beta"],[data-pal="pop"]) .top .gear{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
 /* Beta: duration quick-picks are hidden, as in the Gamma layout */
-:root[data-pal="beta"] .qlen{display:none}
+:root:is([data-pal="beta"],[data-pal="pop"]) .qlen{display:none}
 /* Aurora: "+N more" sits straight on the page gradient, which turns mint lower down; give it a dark pill */
 :root[data-pal="aurora"] #app .edonut .emore{width:max-content;justify-self:center;margin:6px auto 0;padding:6px 16px;border-radius:999px;background:rgba(11,16,51,.78);color:#EEFCFF}
 /* Aurora: a deliberate dark face inside the dial so the centre and hour labels stay readable */
@@ -540,7 +540,7 @@ body[data-sky=night]{--sky:rgba(95,105,255,.38)}body[data-sky=dawn]{--sky:rgba(2
 :root[data-pal] #stb .c-teal{background:rgba(127,209,185,.16);color:#7FD1B9}
 :root[data-pal] #stb .c-amber{background:rgba(242,179,107,.16);color:#F2B36B}
 :root[data-pal] #stb .c-blue{background:rgba(125,170,255,.16);color:#8DB4FF}
-:root[data-pal="beta"] #stb .c-teal{color:#5EEAD4;background:rgba(94,234,212,.14)}
+:root:is([data-pal="beta"],[data-pal="pop"]) #stb .c-teal{color:#5EEAD4;background:rgba(94,234,212,.14)}
 /* time entry */
 :root[data-pal] #stb .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}
 :root[data-pal] #stb .tmode{border:1.5px solid transparent;border-radius:16px;background:var(--ssoft);padding:12px 10px 11px;text-align:center;color:var(--ink);font-family:var(--font);cursor:pointer}
@@ -1278,7 +1278,7 @@ body:has(#cs) #es{visibility:hidden}
 #csb .nxb{position:relative;padding-bottom:16px;gap:8px}
 :root[data-pal="aurora"] #csb .nxbt{background:color-mix(in srgb,var(--cc) 24%,#141a45)}
 :root[data-pal="aurora"] #csb .nxknob{border-color:#EEFCFF}
-:root[data-pal="beta"] #csb .nxbt{border-radius:var(--r,18px)}
+:root:is([data-pal="beta"],[data-pal="pop"]) #csb .nxbt{border-radius:var(--r,18px)}
 
 @media (prefers-reduced-motion:reduce){#csb .cnew,#csb .nxb,#csb .icell.pop,#csb .slot.pop,#csb #nccell.pop{animation:none}}
 #csb .nxmode button:focus-visible,#csb .nxgo:focus-visible,#csb .nxx:focus-visible{outline:2px solid var(--acc);outline-offset:2px}

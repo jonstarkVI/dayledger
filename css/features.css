@@ -13,14 +13,14 @@
 .rc-strip,.tt-strip{display:flex;align-items:center;gap:10px;padding:8px 6px 8px 14px;margin:0 0 10px;border-radius:16px;border:1px solid var(--ln);background:var(--card);color:var(--ink)}
 :root[data-pal="interstellar"] .rc-strip,
 :root[data-pal="interstellar"] .tt-strip{background:linear-gradient(180deg,rgba(24,22,28,.94),rgba(13,13,17,.96));box-shadow:inset 0 1px 0 rgba(255,235,210,.05)}
-:root[data-pal]:where([data-pal="beta"],[data-pal="aurora"]) .tt-strip{background:var(--k-surface,var(--card));border-color:var(--k-line2,var(--ln));border-radius:var(--k-card,14px);box-shadow:none}
+:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .tt-strip{background:var(--k-surface,var(--card));border-color:var(--k-line2,var(--ln));border-radius:var(--k-card,14px);box-shadow:none}
 .rc-st,.tt-st{flex:1;min-width:0}
 .rc-st b,.tt-st b{display:block;font-size:13.5px;font-weight:700;line-height:1.3}
 .rc-st small,.tt-st small{display:block;font-size:12px;font-weight:500;color:var(--mut);margin-top:2px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rc-sgo,.tt-sgo{display:inline-flex;align-items:center;justify-content:center;min-height:34px;height:34px;padding:0 13px;flex:none;line-height:1;font-weight:700}
 :root[data-pal="interstellar"] .rc-sgo,
 :root[data-pal="interstellar"] .tt-sgo{background:var(--acc);color:var(--onacc);border-color:transparent;box-shadow:none}
-:root[data-pal]:where([data-pal="beta"],[data-pal="aurora"]) .tt-sgo{background:var(--acc);color:var(--onacc);border-color:transparent;border-radius:var(--k-ctl,10px)}
+:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .tt-sgo{background:var(--acc);color:var(--onacc);border-color:transparent;border-radius:var(--k-ctl,10px)}
 .rc-sx,.tt-sx{display:grid;place-items:center;border:0;background:none;color:var(--mut);width:32px;height:36px;padding:0;flex:none;cursor:pointer;margin-left:-4px}
 .rc-sx svg,.tt-sx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 
@@ -29,9 +29,9 @@
 #rcsh .grab,#ttsh .grab{margin:0 auto 8px}
 .rc-hd,.tt-hd{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding-right:48px;margin:0 0 10px}
 .rc-hd h2,.tt-hd h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.03em}
-:root[data-pal]:where([data-pal="beta"],[data-pal="aurora"]) .tt-hd h2{font-size:20px;font-weight:700;letter-spacing:-.02em}
+:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .tt-hd h2{font-size:20px;font-weight:700;letter-spacing:-.02em}
 #rcsh .rc-close,#ttsh .tt-close{position:absolute;top:12px;right:12px;width:44px;height:44px;min-height:44px;min-width:44px;padding:0;margin:0;border:0;background:none;color:var(--mut);font-size:24px;font-weight:700;line-height:1;display:grid;place-items:center;text-decoration:none}
-:root[data-pal]:where([data-pal="beta"],[data-pal="aurora"]) #ttsh .tt-close{top:16px;right:8px;width:40px;height:40px;min-height:40px;min-width:40px;font-weight:400}
+:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #ttsh .tt-close{top:16px;right:8px;width:40px;height:40px;min-height:40px;min-width:40px;font-weight:400}
 
 /* Recap share sheet (#rcsh — Interstellar only) */
 .rc-prevwrap{display:flex;justify-content:center;padding:2px 0}
@@ -49,7 +49,7 @@
 
 /* Timetable editor (#ttsh — all themes) */
 #ttsh .tt-voice{display:flex;width:100%;align-items:center;gap:11px;padding:8px 12px 8px 8px;margin:0 0 8px;border:1px solid color-mix(in srgb,var(--acc) 38%,var(--ln));border-radius:16px;background:color-mix(in srgb,var(--acc) 9%,transparent);color:var(--ink);font-family:var(--font);text-align:left;cursor:pointer}
-:root[data-pal]:where([data-pal="beta"],[data-pal="aurora"]) #ttsh .tt-voice{border-radius:var(--k-card,14px);border-color:var(--k-line2,var(--ln));background:var(--k-surface,var(--card))}
+:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #ttsh .tt-voice{border-radius:var(--k-card,14px);border-color:var(--k-line2,var(--ln));background:var(--k-surface,var(--card))}
 #ttsh .tt-voice.listening{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,transparent)}
 #ttsh .tt-voice .mic{display:grid;place-items:center;width:38px;height:38px;min-width:38px;padding:0;flex:none;border-radius:50%;background:var(--acc);color:var(--onacc);box-shadow:none}
 :root[data-pal="interstellar"] #ttsh .tt-voice .mic{background:linear-gradient(135deg,#FFD79A,#E8893A);color:#1A0F04;box-shadow:0 3px 12px rgba(240,150,70,.25)}
@@ -65,14 +65,14 @@
 .tt-days button{border:1px solid transparent;background:none;border-radius:12px;padding:6px 0 5px;color:var(--mut);font:600 12px var(--font);line-height:1.25;text-align:center;cursor:pointer}
 .tt-days button b{display:block;font-size:13px;font-weight:700;margin-top:1px}
 .tt-days button.on{background:var(--acc);color:var(--onacc)}
-:root[data-pal]:where([data-pal="beta"],[data-pal="aurora"]) .tt-days button{border-radius:var(--k-ctl,10px)}
+:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .tt-days button{border-radius:var(--k-ctl,10px)}
 
 .tt-dayhd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 6px}
 .tt-dayhd>span{font-size:13px;font-weight:700;color:var(--ink)}
 .tt-copybtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:30px;height:30px;padding:0 10px;border-radius:9px;font-size:12px;font-weight:600;line-height:1;color:var(--acc)}
 
 .tt-copypanel{border:1px solid var(--ln);border-radius:14px;padding:10px;margin:0 0 10px;background:var(--card)}
-:root[data-pal]:where([data-pal="beta"],[data-pal="aurora"]) .tt-copypanel{background:var(--k-surface,var(--card));border-color:var(--k-line2,var(--ln));border-radius:var(--k-card,12px)}
+:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .tt-copypanel{background:var(--k-surface,var(--card));border-color:var(--k-line2,var(--ln));border-radius:var(--k-card,12px)}
 .tt-copyhd{font-size:12.5px;font-weight:600;color:var(--mut);margin-bottom:8px}
 .tt-copyact{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
 
@@ -89,7 +89,7 @@
 .tt-qcancel{min-height:28px;min-width:0;padding:0 4px;font-size:12.5px}
 
 .tt-qa{border:1px solid var(--ln);border-radius:16px;padding:10px}
-:root[data-pal]:where([data-pal="beta"],[data-pal="aurora"]) .tt-qa{border-color:var(--k-line2,var(--ln));border-radius:var(--k-card,14px);background:var(--k-surface,transparent)}
+:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .tt-qa{border-color:var(--k-line2,var(--ln));border-radius:var(--k-card,14px);background:var(--k-surface,transparent)}
 .tt-dl{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .tt-dl button{display:flex;align-items:center;justify-content:center;border:1px solid var(--ln);background:none;border-radius:10px;min-height:34px;padding:0;color:var(--ink);font:600 12.5px var(--font);cursor:pointer}
 .tt-dl button.on{border-color:var(--acc);color:var(--acc);background:var(--tint);box-shadow:inset 0 0 0 .5px var(--acc)}
@@ -108,7 +108,7 @@
 
 /* "Repeat every week" toggle inside Entry editor (#esb) */
 #esb .tt-rep{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 14px;padding:11px 12px;border:1px solid var(--ln);border-radius:14px;background:color-mix(in srgb,var(--ink) 4%,transparent);color:var(--ink);font-family:var(--font);text-align:left;cursor:pointer}
-:root[data-pal]:where([data-pal="beta"],[data-pal="aurora"]) #esb .tt-rep{background:var(--k-surface,transparent);border-color:var(--k-line2,var(--ln));border-radius:var(--k-ctl,10px)}
+:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .tt-rep{background:var(--k-surface,transparent);border-color:var(--k-line2,var(--ln));border-radius:var(--k-ctl,10px)}
 #esb .tt-rep b{font-size:14px;font-weight:600;display:block;line-height:1.3}
 #esb .tt-rep small{display:block;font-size:12px;color:var(--mut);margin-top:2px;line-height:1.3}
 .tt-sw{display:inline-block;width:42px;height:25px;border-radius:999px;border:1px solid var(--ln);position:relative;flex:none;background:transparent;box-sizing:border-box;transition:background-color .16s,border-color .16s}
@@ -129,7 +129,7 @@
 html:root #esb .tt-fillwrap{display:block;margin:0 0 8px;position:relative;min-width:0}
 html:root #esb button.tt-fill{--tt-fill-acc:#F3C18B;box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:7px;width:100%;min-height:52px;margin:0;padding:8px 12px;border:1px solid var(--ln);border-radius:18px;background:var(--field);color:var(--tt-fill-ink,var(--ink));font-family:var(--font);text-align:left;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 html:root[data-pal="aurora"] #esb button.tt-fill{--tt-fill-acc:#5CEBB8}
-html:root[data-pal="beta"] #esb button.tt-fill{--tt-fill-acc:#5B9DFF}
+html:root:is([data-pal="beta"],[data-pal="pop"]) #esb button.tt-fill{--tt-fill-acc:#5B9DFF}
 html:root #esb .tt-fill .tt-fill-head{display:flex;align-items:center;gap:8px;min-width:0}
 html:root #esb .tt-fill .tt-fill-text{display:block;flex:1;min-width:0}
 html:root #esb .tt-fill .tt-fill-title{display:block;font-size:14px;line-height:18px;font-weight:650;color:var(--tt-fill-ink,var(--ink));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
