@@ -363,4 +363,4 @@ html:root[data-pal]:where([data-pal="beta"],[data-pal="aurora"]) #cds .cd-day em
 html:root[data-pal]:where([data-pal="beta"],[data-pal="aurora"]) #app .card:not(.edonut) .donut .leg .lg[data-cat]:not([hidden]){border-bottom:0!important}
 html:root[data-pal]:where([data-pal="beta"],[data-pal="aurora"]) #app .card:not(.edonut) .donut .leg .lg[data-cat]:not([hidden])::before{content:"";position:absolute;left:0;right:-12px;bottom:0;height:1px;background:var(--k-line)}
 html:root[data-pal]:where([data-pal="beta"],[data-pal="aurora"]) #app .card:not(.edonut) .donut .leg{overflow:hidden}
-html:root[data-pal]:where([data-pal="beta"],[data-pal="aurora"]) #esb .card:has(#voice-status .vrow) #save{background:transparent!important;border-color:var(--k-line2)!important;color:var(--ink)!important}
+html:root[data-pal]:where([data-pal="beta"],[data-pal="aurora"]) #esb .card:has(#voice-status .vrow):not(.vedit) #save{background:transparent!important;border-color:var(--k-line2)!important;color:var(--ink)!important}
