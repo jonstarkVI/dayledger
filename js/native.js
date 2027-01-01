@@ -6,10 +6,9 @@ const REPO='https://github.com/jonstarkVI/dayledger/releases/download';
 Up.notifyAppReady();
 
 async function pullUsage(){
-  if(!(await Usage.hasAccess()).granted){
-    if(!document.getElementById('uask')){const b=document.createElement('button');b.id='uask';b.className='ubar';b.textContent='Allow usage access';b.onclick=()=>Usage.openSettings();document.body.append(b)}
-    return}
-  document.getElementById('uask')?.remove();
+  window.uAccess=(await Usage.hasAccess()).granted;
+  if($('st'))renderSettings();
+  if(!window.uAccess)return;
   const all=JSON.parse(localStorage.getItem('dl_sessions')||'{}');
   for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);const k=key(d);
     const {sessions}=await Usage.getSessions({date:k});

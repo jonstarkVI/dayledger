@@ -239,7 +239,7 @@ document.addEventListener('touchend',e=>{
   if(!tok)return;tok=false;const p=e.changedTouches[0],dx=p.clientX-tx,dy=p.clientY-ty;
   if(drawing&&drawing.on||performance.now()-swiped<300||['vd','tp','cds','cs','es','st','fso','ewel','rcsh','ttsh'].some(id=>$(id)))return;
   if(Date.now()-tt>700||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6)return;
-  const V=['day','week','month'],i=V.indexOf(view)+(dx<0?1:-1);if(i<0||i>2)return;
+  const V=[...$('tabs').querySelectorAll('button')].map(b=>b.dataset.v),i=V.indexOf(view)+(dx<0?1:-1);if(i<0||i>=V.length)return;
   view=V[i];editId=null;msg='';render();try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}
 },{passive:true});
 

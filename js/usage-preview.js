@@ -23,14 +23,17 @@ apply();
 function saveU(){try{localStorage.setItem('dl_usage',JSON.stringify(U))}catch(e){}apply();render();renderSettings()}
 const oFs=openFs;openFs=function(){oFs();if(U.on)tables($('fso'))};
 const oSet=renderSettings;renderSettings=function(){oSet();const at=$('stb')?.querySelector('.shint');if(!at)return;
- at.insertAdjacentHTML('afterend',`${sgh(SI.phone,'App usage',U.on?'On':'Off')}<div class="slist grp"><button type="button" class="srow" id="uon" role="switch" aria-checked="${U.on}"><span>Track app usage<small>${NATIVE?'Reads usage from this phone':'Sample data on the web'}</small></span><span class="usw${U.on?' on':''}"></span></button>${U.on?`<button type="button" class="srow" id="upk"><span>Apps &amp; categories<small>${[U.apps.join(', '),U.cats.join(', ')].join(' · ')}</small></span><span class="ch">${SI.chev}</span></button>`:''}</div>`);
+ at.insertAdjacentHTML('afterend',`${sgh(SI.phone,'App usage',U.on?'On':'Off')}<div class="slist grp"><button type="button" class="srow" id="uon" role="switch" aria-checked="${U.on}"><span>Track app usage<small>${NATIVE?'Reads usage from this phone':'Sample data on the web'}</small></span><span class="usw${U.on?' on':''}"></span></button>${U.on?`<button type="button" class="srow" id="upk"><span>Apps &amp; categories<small>${[U.apps.join(', '),U.cats.join(', ')].join(' · ')}</small></span><span class="ch">${SI.chev}</span></button>`:''}${NATIVE&&U.on?`<button type="button" class="srow" id="uacc"><span>Usage access<small>${window.uAccess?'Allowed on this phone':'Tap to allow in Android settings'}</small></span><span class="ch">${SI.chev}</span></button>`:''}</div>`);
+ if($('uacc'))$('uacc').onclick=()=>window.Capacitor.Plugins.Usage.openSettings();
  $('uon').onclick=()=>{U.on=!U.on;if(!U.on&&view==='mobile')view='day';saveU()};
- if($('upk'))$('upk').onclick=picker};
-function picker(){$('upick')?.remove();const d=document.createElement('div');d.id='upick';
- const chips=(k,list)=>`<div class="uchips">${list.map(n=>`<button type="button" data-k="${k}" data-n="${esc(n)}" class="${U[k].includes(n)?'on':''}" aria-pressed="${U[k].includes(n)}">${esc(n)}</button>`).join('')}</div>`;
- d.innerHTML=`<div><h3>Apps &amp; categories</h3><small>Distracting apps</small>${chips('apps',Object.keys(ICON))}<small>Categories where they count</small>${chips('cats',CN)}<button type="button" class="btn pri" data-done>Done</button></div>`;
- d.onclick=ev=>{const b=ev.target.closest('[data-k]');if(b){const a=U[b.dataset.k],i=a.indexOf(b.dataset.n);i<0?a.push(b.dataset.n):a.splice(i,1);saveU();picker()}else if(ev.target===d||ev.target.closest('[data-done]'))d.remove()};
- document.body.append(d)}
+ if($('upk'))$('upk').onclick=()=>picker()};
+function picker(top=0){$('upick')?.remove();
+ Object.values(JSON.parse(localStorage.getItem('dl_sessions')||'{}')).flat().forEach(x=>ICON[x[0]]||=['#8E8E93','<circle cx="12" cy="12" r="7"/>']);
+ const d=document.createElement('div');d.id='upick';
+ const rows=(k,list)=>`<div class="slist grp">${list.map(n=>`<button type="button" class="srow" data-k="${k}" data-n="${esc(n)}" aria-pressed="${U[k].includes(n)}"><span>${esc(n)}</span><span class="usw${U[k].includes(n)?' on':''}"></span></button>`).join('')}</div>`;
+ d.innerHTML=`<div class="scrim" data-done></div><div class="sheet cd-sheet" role="dialog" aria-modal="true" aria-label="Apps and categories"><div class="grab"></div><div class="cd-hero"><div class="cd-txt"><h3>Apps &amp; categories</h3><p>${U.apps.length} apps · ${U.cats.length} categories</p></div><button type="button" class="link sx" data-done aria-label="Close">×</button></div><div class="cd-sec">Distracting apps</div>${rows('apps',Object.keys(ICON))}<div class="cd-sec">Categories where they count</div>${rows('cats',CN)}</div>`;
+ d.onclick=ev=>{const b=ev.target.closest('[data-k]');if(b){const a=U[b.dataset.k],i=a.indexOf(b.dataset.n);i<0?a.push(b.dataset.n):a.splice(i,1);const y=d.querySelector('.sheet').scrollTop;saveU();picker(y)}else if(ev.target.closest('[data-done]'))d.remove()};
+ $('st').append(d);const sh=d.querySelector('.sheet');if(top){sh.style.animation='none';d.querySelector('.scrim').style.animation='none'}sh.scrollTop=top}
 const orig=render;
 render=function(){
  if(!U.on){orig();const t=$('tabs');t.querySelector('[data-v=mobile]')?.remove();t.style.removeProperty('grid-template-columns');t.classList.add('uoff');return}
@@ -48,7 +51,7 @@ render=function(){
   const svg=card.querySelector('svg.dial');svg.querySelectorAll('circle:not(.dtrk),line').forEach(e=>e.remove());
   u.forEach(([a,s,e])=>svg.insertAdjacentHTML('beforeend',`<circle class="dseg" r="50" cx="60" cy="60" pathLength="1440" transform="rotate(-90 60 60)" stroke-dasharray="${e-s} ${1440-e+s}" stroke-dashoffset="${-s}" style="stroke:${ICON[a][0]};pointer-events:none"/>`));
   card.querySelector('.ringc').innerHTML=`<b>${hm(tot)}</b><span>screen time</span>`;
-  const g=card.querySelector('.leg');g.className='ug3';g.innerHTML=L.map(x=>`<div class="c"><span><i style="background:${x.c}"></i>${x.n}</span><p><b>${hm(x.m)}</b><em>${Math.round(x.m/(tot||1)*100)}%</em></p></div>`).join('');
+  const g=card.querySelector('.leg')||card.appendChild(document.createElement('div'));g.className='ug3';g.innerHTML=L.map(x=>`<div class="c"><span><i style="background:${x.c}"></i>${x.n}</span><p><b>${hm(x.m)}</b><em>${Math.round(x.m/(tot||1)*100)}%</em></p></div>`).join('');
   app.replaceChildren(...[strip,card].filter(Boolean));
   g.querySelectorAll('.c').forEach((el,i)=>el.onclick=()=>{const x=L[i],S=u.filter(y=>y[0]===x.n),len=y=>y[2]-y[1],pct=Math.round(x.m/(tot||1)*100),C=2*Math.PI*22;
     const seg=(y,c)=>`<i class="${c}" style="left:${y[1]/14.4}%;width:${len(y)/14.4}%"></i>`;
