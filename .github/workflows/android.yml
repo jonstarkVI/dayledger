@@ -1,0 +1,51 @@
+name: Android
+on:
+  push:
+    branches: [android-app]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: android-release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Work out versions
+        id: v
+        run: |
+          echo "native=$(git log -1 --format=%ct -- android package-lock.json capacitor.config.json)" >> $GITHUB_OUTPUT
+          echo "web=$(git log -1 --format=%ct)" >> $GITHUB_OUTPUT
+      - run: npm run sync
+        env: { WEB_VERSION: "${{ steps.v.outputs.web }}" }
+      - name: Is a new APK needed?
+        id: need
+        run: |
+          gh release view apk-${{ steps.v.outputs.native }} >/dev/null 2>&1 && echo "apk=false" >> $GITHUB_OUTPUT || echo "apk=true" >> $GITHUB_OUTPUT
+      - uses: actions/setup-java@v4
+        if: steps.need.outputs.apk == 'true'
+        with: { distribution: temurin, java-version: 21 }
+      - name: Build and publish APK
+        if: steps.need.outputs.apk == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          VERSION_CODE: ${{ steps.v.outputs.native }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/key.jks"
+          cd android && chmod +x gradlew
+          KEYSTORE_FILE="$RUNNER_TEMP/key.jks" ./gradlew assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../daydial.apk
+          cd .. && gh release create apk-$VERSION_CODE daydial.apk --target $GITHUB_SHA --title "Daydial APK $VERSION_CODE" --notes "Install over the previous version."
+      - name: Publish web update
+        run: |
+          (cd www && zip -qr ../web.zip .)
+          echo "{\"web\":${{ steps.v.outputs.web }},\"native\":${{ steps.v.outputs.native }},\"checksum\":\"$(sha256sum web.zip | cut -d' ' -f1)\"}" > latest.json
+          gh release view ota >/dev/null 2>&1 || gh release create ota --title "Web updates" --notes "Used by the app. Do not delete." --latest=false
+          gh release upload ota web.zip latest.json --clobber

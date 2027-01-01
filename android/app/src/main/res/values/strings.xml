@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Daydial</string>
+    <string name="title_activity_main">Daydial</string>
+    <string name="package_name">io.github.jonstarkvi.daydial</string>
+    <string name="custom_url_scheme">io.github.jonstarkvi.daydial</string>
+</resources>

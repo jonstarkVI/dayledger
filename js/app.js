@@ -130,7 +130,7 @@ function renderSettings(){
   <div class="slist xgrid">${xb('entries',SI.list,'c-acc','Entries')}${xb('summary',SI.chart,'c-teal','Summary by category')}${xb('phone',SI.phone,'c-amber','Phone screen time')}</div></div>
   <div class="msg" id="xmsg"></div>
   ${sgh(SI.ul,'Backup &amp; restore')}
-  <div class="slist grp">${`<button type="button" class="srow" data-b="save"><span class="xi c-acc">${SI.dl}</span><span>Save backup<small>One file with all entries and categories</small></span><span class="ch">${SI.chev}</span></button>`}${shareOk()?`<button type="button" class="srow" data-b="share"><span class="xi c-teal">${SI.share}</span><span>Share backup<small>Send to Drive, email or another app</small></span><span class="ch">${SI.chev}</span></button>`:''}<button type="button" class="srow" data-b="load"><span class="xi c-blue">${SI.restore}</span><span>Restore from backup<small>Adds entries that aren’t on this phone yet</small></span><span class="ch">${SI.chev}</span></button></div>
+  <div class="slist grp">${`<button type="button" class="srow" data-b="save"><span class="xi c-acc">${SI.dl}</span><span>Save backup<small>One file with entries, categories and app usage settings</small></span><span class="ch">${SI.chev}</span></button>`}${shareOk()?`<button type="button" class="srow" data-b="share"><span class="xi c-teal">${SI.share}</span><span>Share backup<small>Send to Drive, email or another app</small></span><span class="ch">${SI.chev}</span></button>`:''}<button type="button" class="srow" data-b="load"><span class="xi c-blue">${SI.restore}</span><span>Restore from backup<small>Adds entries that aren’t on this phone yet</small></span><span class="ch">${SI.chev}</span></button></div>
   <input type="file" id="rf" accept=".json,application/json" hidden>
   <div class="msg sfoot" id="bmsg"><span class="xi">${SI.phone}</span><span>${meta.signed?'Your data is on this phone and syncs to your Google Drive. A backup file is an extra copy.':'Your data is stored only on this phone. Save a backup now and then (to Drive, or send it to yourself).'}</span></div>`;
   if(top)sb.scrollTop=top;
@@ -173,7 +173,7 @@ function switchPal(p){
   vt.finished.catch(()=>{}).then(()=>{if(palVT===vt){palVT=null;root.classList.remove('thx')}});
 }
 loadCats();setPal((()=>{let p=null;try{p=localStorage.getItem('dl_pal')}catch(e){}return (PAL[p]&&p!=='gamma')||p==='pop'?p:'interstellar'})());
-const backupJSON=()=>JSON.stringify({app:'dayledger',v:2,saved:new Date().toISOString(),entries,phone,cats,...(typeof timetableExport==='function'?{timetable:timetableExport()}:{})});
+const backupJSON=()=>JSON.stringify({app:'dayledger',v:2,saved:new Date().toISOString(),entries,phone,cats,usage:JSON.parse(localStorage.getItem('dl_usage')||'null'),...(typeof timetableExport==='function'?{timetable:timetableExport()}:{})});
 const backupName=()=>`dayledger_backup_${key(new Date())}.json`;
 const shareable=data=>{try{const f=new File([data],backupName(),{type:'application/json'});return navigator.canShare&&navigator.canShare({files:[f]})?f:null}catch(e){return null}};
 let canShareB=null;const shareOk=()=>canShareB??(canShareB=!!shareable('{}'));
@@ -201,6 +201,7 @@ document.addEventListener('change',async ev=>{
     j.entries.forEach(e=>{if(e&&typeof e.id==='string'&&/^[\w-]{1,64}$/.test(e.id)&&!have.has(e.id)&&Number.isFinite(e.s)&&Number.isFinite(e.e)&&e.s>=0&&e.e<=1440&&e.e>e.s&&/^\d{4}-\d\d-\d\d$/.test(e.d)){entries.push({id:e.id,d:e.d,s:e.s,e:e.e,c:CN.find(x=>x.toLowerCase()===cleanName(e.c).toLowerCase())||'Other',n:String(e.n||'').slice(0,120),...(typeof e.tt==='string'&&/^[\w-]{1,64}$/.test(e.tt)?{tt:e.tt}:{})});have.add(e.id);n++}});
     if(j.timetable&&typeof mergeTimetableBackup==='function')mergeTimetableBackup(j.timetable);
     if(j.phone&&typeof j.phone==='object')Object.keys(j.phone).forEach(k=>{const p=j.phone[k];if(!/^\d{4}-\d\d-\d\d$/.test(k)||phone[k]||!p||typeof p!=='object')return;phone[k]={t:Math.max(0,Math.round(+p.t)||0),apps:(Array.isArray(p.apps)?p.apps:[]).filter(a=>a&&typeof a.n==='string'&&+a.m>0).map(a=>({n:a.n.slice(0,40),m:Math.round(+a.m),s:!!a.s}))}});
+    if(j.usage&&Array.isArray(j.usage.apps)&&Array.isArray(j.usage.cats)){localStorage.setItem('dl_usage',JSON.stringify(j.usage));setTimeout(()=>location.reload(),1200)}
     persist();render();if($('bmsg'))$('bmsg').textContent='Restored '+n+(n===1?' new entry.':' new entries.');
   }catch(err){if($('bmsg'))$('bmsg').textContent='That file isn’t a Daydial backup.'}
 });
