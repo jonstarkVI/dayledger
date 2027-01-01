@@ -30,3 +30,5 @@ table .um-x{display:block!important}table .pill.uq{display:inline-flex!important
 .srow .usw{flex:0 0 44px!important;width:44px}
 
 #upick{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.6);display:flex;align-items:flex-end}#upick>div{width:100%;max-height:80%;overflow:auto;background:#17181b;color:#f4f4f5;border-radius:20px 20px 0 0;padding:18px 16px 28px}#upick small{display:block;margin:14px 0 8px;color:#9a9aa2}.uchips{display:flex;flex-wrap:wrap;gap:8px}.uchips button{border:1px solid #444;border-radius:18px;padding:8px 14px;background:none;color:inherit;font:inherit}.uchips .on{background:#FF453A;border-color:#FF453A;color:#fff}#upick .btn{width:100%;margin-top:18px}
+:root:root[data-pal="interstellar"] #app .card,:root:root[data-pal="interstellar"] .sheet{backdrop-filter:none}:root:root[data-pal="interstellar"] #efab{background:#F2A950;color:#14100a}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.2s!important}

@@ -48,13 +48,20 @@ render=function(){
   const app=$('app'),strip=app.querySelector('.ewk'),card=app.querySelector('.edonut'),u=data(key(cur)).sort((x,y)=>x[1]-y[1]);
   const L=Object.keys(ICON).map(n=>({n,c:ICON[n][0],m:sum(u.filter(x=>x[0]===n).map(x=>x[2]-x[1])),o:u.filter(x=>x[0]===n).length})).sort((a,b)=>b.m-a.m),tot=sum(L.map(x=>x.m));
   const hm=m=>(m>=60?Math.floor(m/60)+'<small class="u">h</small> ':'')+(m%60)+'<small class="u">m</small>';
-  card.querySelector('.dock')?.remove();
+  const dock=card.querySelector('.dock');
+  if(dock){const n=dock.cloneNode(true),bs=[...n.querySelectorAll('button')];
+   bs.forEach((old,i)=>{const x=L[i];if(!x){old.remove();return}const q=old.cloneNode(true);[...q.attributes].forEach(a=>{if(a.name.startsWith('data-'))q.removeAttribute(a.name)});q.removeAttribute('id');
+    const sv=q.querySelector('svg');if(sv){sv.setAttribute('viewBox','0 0 24 24');sv.innerHTML=ICON[x.n][1];sv.style.cssText=`fill:none;stroke:${x.c};stroke-width:2`}
+    const tx=[...q.querySelectorAll('*'),q].flatMap(e=>[...e.childNodes]).filter(c=>c.nodeType===3&&c.textContent.trim());if(tx.length)tx.at(-1).textContent=x.n;
+    q.setAttribute('aria-label',x.n);q.dataset.app=i;old.replaceWith(q)});
+   dock.replaceWith(n)}
   const svg=card.querySelector('svg.dial');svg.querySelectorAll('circle:not(.dtrk),line').forEach(e=>e.remove());
   u.forEach(([a,s,e])=>svg.insertAdjacentHTML('beforeend',`<circle class="dseg" r="50" cx="60" cy="60" pathLength="1440" transform="rotate(-90 60 60)" stroke-dasharray="${e-s} ${1440-e+s}" stroke-dashoffset="${-s}" style="stroke:${ICON[a][0]};pointer-events:none"/>`));
   card.querySelector('.ringc').innerHTML=`<b>${hm(tot)}</b><span>screen time</span>`;
-  const g=card.querySelector('.leg')||card.appendChild(document.createElement('div'));g.className='ug3';g.innerHTML=L.map(x=>`<div class="c"><span><i style="background:${x.c}"></i>${x.n}</span><p><b>${hm(x.m)}</b><em>${Math.round(x.m/(tot||1)*100)}%</em></p></div>`).join('');
+  const g=card.querySelector('.leg')||card.querySelector('.donut')?.appendChild(document.createElement('div'))||card.appendChild(document.createElement('div'));g.className='leg';
+  g.innerHTML=L.map(x=>`<div class="lg" data-cat="${x.n}" role="button" tabindex="0"><i style="background:${x.c}"></i><span class="ln">${x.n}</span><span class="lt">${hm(x.m)}</span><span class="lp">${Math.round(x.m/(tot||1)*100)}%</span></div>`).join('');
   app.replaceChildren(...[strip,card].filter(Boolean));
-  g.querySelectorAll('.c').forEach((el,i)=>el.onclick=()=>{const x=L[i],S=u.filter(y=>y[0]===x.n),len=y=>y[2]-y[1],pct=Math.round(x.m/(tot||1)*100),C=2*Math.PI*22;
+  card.querySelectorAll('.lg,[data-app]').forEach(el=>el.onclick=ev=>{ev.stopPropagation();const x=L[el.dataset.app??L.findIndex(y=>y.n===el.dataset.cat)],S=u.filter(y=>y[0]===x.n),len=y=>y[2]-y[1],pct=Math.round(x.m/(tot||1)*100),C=2*Math.PI*22;
     const seg=(y,c)=>`<i class="${c}" style="left:${y[1]/14.4}%;width:${len(y)/14.4}%"></i>`;
     const during=y=>{const e=entries.find(e=>e.d===key(cur)&&e.s<y[2]&&e.e>y[1]);return e?`<p class="cd-n"${APPS.includes(x.n)&&FOCUS.includes(e.c)?' style="color:#FF453A"':''}>During ${e.c}</p>`:''};
     const d=document.createElement('div');d.id='cds';

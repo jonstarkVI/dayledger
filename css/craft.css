@@ -1,6 +1,6 @@
 
 /* Daydial craft finish for the Beta and Aurora themes. Interstellar is untouched. */
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]){
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]){
   --k-surface:var(--solid);
   --k-raise:color-mix(in srgb,var(--ink) 5%,var(--solid));
   --k-line:color-mix(in srgb,var(--ink) 10%,transparent);
@@ -9,358 +9,358 @@ html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aur
   --k-pri:var(--acc);
   --k-sheet:20px; --k-card:16px; --k-tile:12px; --k-ctl:10px; --k-sm:6px;
 }
-html:root:is([data-pal="beta"],[data-pal="pop"]){--k-pri:#1567E0;--k-surface:#111214;--k-raise:#191A1E}
+html:root:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]){--k-pri:#1567E0;--k-surface:#111214;--k-raise:#191A1E}
 html:root[data-pal="aurora"]{--k-surface:#161C48;--k-raise:#1F2658;--k-line:rgba(220,235,255,.12);--k-line2:rgba(220,235,255,.2)}
 
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) body{font-feature-settings:"tnum" 0}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) :is(.tv,.lp,.cnt,.gday,.cd-d,.cd-txt p,.wi,#label,.fsbar b,.sgh-r,.stitle small,.vrow small,#tpd,.hdu,.hg){font-variant-numeric:tabular-nums}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) body{font-feature-settings:"tnum" 0}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) :is(.tv,.lp,.cnt,.gday,.cd-d,.cd-txt p,.wi,#label,.fsbar b,.sgh-r,.stitle small,.vrow small,#tpd,.hdu,.hg){font-variant-numeric:tabular-nums}
 
 /* header */
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .wrap{padding-left:16px;padding-right:16px;padding-top:12px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .top{gap:0;margin-bottom:8px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .top h1{font-size:20px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) :is(#cloud,.top .gear){width:40px;height:40px;background:none!important;border:0!important;box-shadow:none!important;border-radius:var(--k-ctl)!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .top .gear{color:var(--mut)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) :is(#cloud,.top .gear) svg{width:20px;height:20px;stroke-width:1.8}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .top .gear{margin-right:-8px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .wrap{padding-left:16px;padding-right:16px;padding-top:12px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .top{gap:0;margin-bottom:8px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .top h1{font-size:20px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) :is(#cloud,.top .gear){width:40px;height:40px;background:none!important;border:0!important;box-shadow:none!important;border-radius:var(--k-ctl)!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .top .gear{color:var(--mut)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) :is(#cloud,.top .gear) svg{width:20px;height:20px;stroke-width:1.8}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .top .gear{margin-right:-8px}
 html:root[data-pal="aurora"] .top .gear{color:#EEFCFF}
 
 /* date strip: same strip, aligned geometry */
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .ewk{margin-bottom:12px;border-radius:20px!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .ewk button{border-radius:15px!important;font-weight:500}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .ewk button b{font-size:16px;font-weight:600;margin-top:2px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .ewk .on{box-shadow:none!important;font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .ewk .on b{font-weight:700}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .ewk .fut{opacity:.45}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .ewk{margin-bottom:12px;border-radius:20px!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .ewk button{border-radius:15px!important;font-weight:500}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .ewk button b{font-size:16px;font-weight:600;margin-top:2px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .ewk .on{box-shadow:none!important;font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .ewk .on b{font-weight:700}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .ewk .fut{opacity:.45}
 
 /* week/month nav */
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .nav{margin-bottom:12px;gap:8px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .nav b{font-size:16px;font-weight:600;letter-spacing:-.01em}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) :is(#prev,#next){width:36px;height:36px;min-height:36px;font-size:20px;font-weight:500;color:var(--ink)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #today{min-height:36px;padding:0 12px;font-size:13px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .nav{margin-bottom:12px;gap:8px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .nav b{font-size:16px;font-weight:600;letter-spacing:-.01em}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) :is(#prev,#next){width:36px;height:36px;min-height:36px;font-size:20px;font-weight:500;color:var(--ink)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #today{min-height:36px;padding:0 12px;font-size:13px}
 
 /* cards */
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .card:not(.edonut){background:var(--k-surface)!important;border:0!important;box-shadow:inset 0 0 0 1px var(--k-line)!important;border-radius:var(--k-card)!important;padding:16px!important;margin-bottom:12px!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .card:not(.edonut){background:var(--k-surface)!important;border:0!important;box-shadow:inset 0 0 0 1px var(--k-line)!important;border-radius:var(--k-card)!important;padding:16px!important;margin-bottom:12px!important}
 
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .card h2,html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .chd h2{font-size:15px;font-weight:600;letter-spacing:-.01em;margin-bottom:12px!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .chd{margin-bottom:12px;align-items:center}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .chd h2{margin-bottom:0!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .cnt{font-size:12px;font-weight:500}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .card h2,html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .chd h2{font-size:15px;font-weight:600;letter-spacing:-.01em;margin-bottom:12px!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .chd{margin-bottom:12px;align-items:center}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .chd h2{margin-bottom:0!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .cnt{font-size:12px;font-weight:500}
 
 /* dial centre */
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .donut .ringc b{font-weight:700;letter-spacing:-.03em}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .donut .ringc b small.u{font-size:.75em;font-weight:600;opacity:.75;margin-left:0}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .donut .ringc span{font-weight:500}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .donut .ringc b{font-weight:700;letter-spacing:-.03em}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .donut .ringc b small.u{font-size:.75em;font-weight:600;opacity:.75;margin-left:0}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .donut .ringc span{font-weight:500}
 
 /* timer corners */
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #tbar.dock .tpick button{width:60px;height:52px;gap:4px;padding:0;border-radius:var(--k-tile)!important;background:var(--k-surface)!important;border:1px solid var(--k-line2)!important;box-shadow:none!important;color:var(--ink);font-weight:500;font-size:10px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #tbar.dock .tpick button span{overflow-wrap:normal!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #tbar.dock .tpick button.on{background:color-mix(in srgb,var(--cc) 24%,var(--k-surface))!important;border-color:var(--cc)!important;font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #tbar.dock .trun b{font-weight:600;font-size:13px;letter-spacing:0}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #tbar.dock .trun span{font-weight:700}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #tbar.dock .trun button{min-height:36px;padding:0 12px;border-radius:var(--k-ctl)!important;font-size:13px;font-weight:600;background:var(--k-raise);border:1px solid var(--k-line2);box-shadow:none}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #tbar.dock .trun :is([data-tstop],[data-topen]){background:var(--k-pri);border-color:var(--k-pri);color:var(--onacc)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #tbar.dock .trun [data-tdrop]{color:var(--ink);font-weight:500}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #tbar.dock .tpick button{width:60px;height:52px;gap:4px;padding:0;border-radius:var(--k-tile)!important;background:var(--k-surface)!important;border:1px solid var(--k-line2)!important;box-shadow:none!important;color:var(--ink);font-weight:500;font-size:10px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #tbar.dock .tpick button span{overflow-wrap:normal!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #tbar.dock .tpick button.on{background:color-mix(in srgb,var(--cc) 24%,var(--k-surface))!important;border-color:var(--cc)!important;font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #tbar.dock .trun b{font-weight:600;font-size:13px;letter-spacing:0}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #tbar.dock .trun span{font-weight:700}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #tbar.dock .trun button{min-height:36px;padding:0 12px;border-radius:var(--k-ctl)!important;font-size:13px;font-weight:600;background:var(--k-raise);border:1px solid var(--k-line2);box-shadow:none}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #tbar.dock .trun :is([data-tstop],[data-topen]){background:var(--k-pri);border-color:var(--k-pri);color:var(--onacc)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #tbar.dock .trun [data-tdrop]{color:var(--ink);font-weight:500}
 
 /* category legend: one aligned grid */
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .edonut{padding:0 0 4px;margin-bottom:12px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .donut .leg{position:relative;z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:0;row-gap:0;width:100%;box-sizing:border-box}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .edonut .leg{background:var(--k-surface);border-radius:var(--k-card);box-shadow:inset 0 0 0 1px var(--k-line);padding:4px 0 0;margin-top:4px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .card:not(.edonut) .donut .leg{background:var(--k-surface);border-top:1px solid var(--k-line);margin-top:4px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .donut .leg .lg[data-cat]:not([hidden]){display:grid!important;grid-template-columns:16px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:6px;row-gap:4px;align-items:center;min-height:56px;padding:8px 12px!important;margin:0;background:none!important;border:0!important;border-bottom:1px solid var(--k-line)!important;box-shadow:none!important;border-radius:0!important;letter-spacing:0;box-sizing:border-box}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .card:not(.edonut) .donut .leg .lg[data-cat]:not([hidden]){padding:8px 8px!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .donut .leg .lg[data-cat] i{grid-column:1;grid-row:1}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .donut .leg .lg[data-cat] .ln{grid-column:2/4;grid-row:1;text-align:left!important;font-size:12px;font-weight:500;color:var(--mut);line-height:16px;white-space:nowrap!important;text-overflow:ellipsis!important;display:block!important;overflow:hidden!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .donut .leg .lg[data-cat] .lt{grid-column:1/3;grid-row:2;justify-self:start;font-size:14px;font-weight:600;line-height:18px;color:var(--ink)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .donut .leg .lg[data-cat] .lp{grid-column:3;grid-row:2;align-self:center;font-size:11px;font-weight:500;color:var(--mut)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .donut .leg .lg .lt small.u{font-weight:500}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .donut .emore{grid-column:1/-1;min-height:36px!important;width:100%;margin:0!important;padding:0!important;background:none!important;border-radius:0!important;color:var(--acc)!important;font-size:13px;font-weight:600;text-align:center}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .card:not(.edonut) .donut .emore{margin-bottom:-8px!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .edonut{padding:0 0 4px;margin-bottom:12px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .donut .leg{position:relative;z-index:5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:0;row-gap:0;width:100%;box-sizing:border-box}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .edonut .leg{background:var(--k-surface);border-radius:var(--k-card);box-shadow:inset 0 0 0 1px var(--k-line);padding:4px 0 0;margin-top:4px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .card:not(.edonut) .donut .leg{background:var(--k-surface);border-top:1px solid var(--k-line);margin-top:4px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .donut .leg .lg[data-cat]:not([hidden]){display:grid!important;grid-template-columns:16px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:6px;row-gap:4px;align-items:center;min-height:56px;padding:8px 12px!important;margin:0;background:none!important;border:0!important;border-bottom:1px solid var(--k-line)!important;box-shadow:none!important;border-radius:0!important;letter-spacing:0;box-sizing:border-box}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .card:not(.edonut) .donut .leg .lg[data-cat]:not([hidden]){padding:8px 8px!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .donut .leg .lg[data-cat] i{grid-column:1;grid-row:1}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .donut .leg .lg[data-cat] .ln{grid-column:2/4;grid-row:1;text-align:left!important;font-size:12px;font-weight:500;color:var(--mut);line-height:16px;white-space:nowrap!important;text-overflow:ellipsis!important;display:block!important;overflow:hidden!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .donut .leg .lg[data-cat] .lt{grid-column:1/3;grid-row:2;justify-self:start;font-size:14px;font-weight:600;line-height:18px;color:var(--ink)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .donut .leg .lg[data-cat] .lp{grid-column:3;grid-row:2;align-self:center;font-size:11px;font-weight:500;color:var(--mut)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .donut .leg .lg .lt small.u{font-weight:500}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .donut .emore{grid-column:1/-1;min-height:36px!important;width:100%;margin:0!important;padding:0!important;background:none!important;border-radius:0!important;color:var(--acc)!important;font-size:13px;font-weight:600;text-align:center}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .card:not(.edonut) .donut .emore{margin-bottom:-8px!important}
 
 /* history timeline */
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .htl .htev .erow,html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .htl .hgap,html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .htl .hnow{grid-template-columns:40px 24px minmax(0,1fr) 32px;column-gap:8px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .htl .htev .erow{background:var(--k-surface);padding-bottom:6px;border-radius:0!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .htl .htt{padding-top:8px;font-weight:600;font-size:12px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .htl .htt small{font-weight:500}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .htl .hrail::before{width:1px;margin-left:-.5px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .htl .hnode{width:24px;height:24px;margin-top:8px;border-width:1.5px;background:var(--k-surface);box-shadow:0 0 0 3px var(--k-surface)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .htl .hblk{border-radius:var(--k-ctl);padding:6px 12px;background:color-mix(in srgb,var(--c) 10%,var(--k-surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 22%,transparent)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .htl .hblk::before{display:none}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .htl .hr1 b{font-size:14px;font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .htl .hdu{font-size:13px;font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .htl small.u{font-weight:500}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .htl .hmeta{margin-top:2px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .htl .hedit{width:32px;height:40px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .htl .hedit svg{width:16px;height:16px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .htl .hgap{height:22px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .htl .hg{font-weight:500;font-size:11.5px;padding:0}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .htl .hnow .nt,html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .htl .nl b{font-weight:600;font-size:11px;letter-spacing:0}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .htl .nl span{height:1px;background:color-mix(in srgb,var(--acc) 50%,transparent)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .htl .hnow .hrail i{width:8px;height:8px;box-shadow:none}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .htl .htev .erow,html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .htl .hgap,html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .htl .hnow{grid-template-columns:40px 24px minmax(0,1fr) 32px;column-gap:8px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .htl .htev .erow{background:var(--k-surface);padding-bottom:6px;border-radius:0!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .htl .htt{padding-top:8px;font-weight:600;font-size:12px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .htl .htt small{font-weight:500}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .htl .hrail::before{width:1px;margin-left:-.5px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .htl .hnode{width:24px;height:24px;margin-top:8px;border-width:1.5px;background:var(--k-surface);box-shadow:0 0 0 3px var(--k-surface)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .htl .hblk{border-radius:var(--k-ctl);padding:6px 12px;background:color-mix(in srgb,var(--c) 10%,var(--k-surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 22%,transparent)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .htl .hblk::before{display:none}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .htl .hr1 b{font-size:14px;font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .htl .hdu{font-size:13px;font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .htl small.u{font-weight:500}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .htl .hmeta{margin-top:2px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .htl .hedit{width:32px;height:40px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .htl .hedit svg{width:16px;height:16px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .htl .hgap{height:22px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .htl .hg{font-weight:500;font-size:11.5px;padding:0}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .htl .hnow .nt,html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .htl .nl b{font-weight:600;font-size:11px;letter-spacing:0}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .htl .nl span{height:1px;background:color-mix(in srgb,var(--acc) 50%,transparent)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .htl .hnow .hrail i{width:8px;height:8px;box-shadow:none}
 
 /* stats */
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin-bottom:16px;border-top:1px solid var(--k-line);border-bottom:1px solid var(--k-line)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .stats>div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:4px;background:none!important;box-shadow:none!important;border:0;border-radius:0!important;padding:12px 0!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .stats>div:nth-child(even):not(.wide){padding-left:16px!important;border-left:1px solid var(--k-line)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .stats>div:nth-child(n+3){border-top:1px solid var(--k-line)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .stats>div b{font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .stats>div:first-child b{font-weight:700}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .stats>div b small.u{font-size:.62em;font-weight:500;opacity:.65;margin-left:1px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .stats>div span{margin:0;font-size:12px;font-weight:500;letter-spacing:0;color:var(--mut)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .stats>div span::first-letter{text-transform:uppercase}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .stats>div.wide{flex-direction:row-reverse;justify-content:space-between;align-items:center;padding:10px 0!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .stats>div.wide b{font-size:15px;font-weight:600;color:#FF9A9A}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .stats>div.wide span{font-size:13px;color:var(--ink)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin-bottom:16px;border-top:1px solid var(--k-line);border-bottom:1px solid var(--k-line)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .stats>div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:4px;background:none!important;box-shadow:none!important;border:0;border-radius:0!important;padding:12px 0!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .stats>div:nth-child(even):not(.wide){padding-left:16px!important;border-left:1px solid var(--k-line)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .stats>div:nth-child(n+3){border-top:1px solid var(--k-line)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .stats>div b{font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .stats>div:first-child b{font-weight:700}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .stats>div b small.u{font-size:.62em;font-weight:500;opacity:.65;margin-left:1px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .stats>div span{margin:0;font-size:12px;font-weight:500;letter-spacing:0;color:var(--mut)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .stats>div span::first-letter{text-transform:uppercase}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .stats>div.wide{flex-direction:row-reverse;justify-content:space-between;align-items:center;padding:10px 0!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .stats>div.wide b{font-size:15px;font-weight:600;color:#FF9A9A}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .stats>div.wide span{font-size:13px;color:var(--ink)}
 
 /* month calendar */
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .gday{border-radius:var(--k-ctl)!important;font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .gday.tile{font-weight:700}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .gday:not(.tile){background:none!important;border-color:var(--k-line)!important;color:var(--mut)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .gday.now{outline:2px solid var(--acc);outline-offset:2px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .gday{border-radius:var(--k-ctl)!important;font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .gday.tile{font-weight:700}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .gday:not(.tile){background:none!important;border-color:var(--k-line)!important;color:var(--mut)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .gday.now{outline:2px solid var(--acc);outline-offset:2px}
 
 /* tables */
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .tbl{border-radius:0!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .tbl table{border-spacing:0}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .tbl :is(th,td){background:transparent;border-radius:0;border-bottom:1px solid var(--k-line);padding:6px 4px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .tbl th{font-size:12px;font-weight:500;color:var(--mut);padding-top:4px;padding-bottom:8px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .tbl .sticky{background:var(--k-surface);box-shadow:none;font-weight:500;padding-left:0;padding-right:12px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .tbl tr.today .sticky{font-weight:700}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .tbl tfoot td{background:transparent;border-top:1px solid var(--k-line2);border-bottom:0;padding-top:8px;padding-bottom:4px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .tbl tfoot td.sticky{background:var(--k-surface);font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .tbl td b{font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .tbl .pill,html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .tbl .pill::before{border-radius:var(--k-sm)!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .tbl .pill{display:block;width:100%;min-width:68px;box-sizing:border-box;padding:6px 8px;font-size:13px;font-weight:500;line-height:18px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .tbl td{padding-top:4px;padding-bottom:4px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .card .tbl+.msg{margin-top:12px;font-size:12px;line-height:1.45}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .fsov{background:var(--k-surface)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .fsbar{padding:16px 16px 12px;border-bottom:1px solid var(--k-line)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .fsbar b{font-weight:600;letter-spacing:-.02em}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .fsb .tbl :is(th,td){padding:4px 3px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .fsb .tbl thead th{background:var(--k-surface);padding-top:8px;padding-bottom:8px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .fsb .tbl :is(th,td).sticky{background:var(--k-surface);padding-left:16px!important;padding-right:8px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .fsb .tbl .pill{font-weight:500;width:auto}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .tbl{border-radius:0!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .tbl table{border-spacing:0}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .tbl :is(th,td){background:transparent;border-radius:0;border-bottom:1px solid var(--k-line);padding:6px 4px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .tbl th{font-size:12px;font-weight:500;color:var(--mut);padding-top:4px;padding-bottom:8px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .tbl .sticky{background:var(--k-surface);box-shadow:none;font-weight:500;padding-left:0;padding-right:12px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .tbl tr.today .sticky{font-weight:700}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .tbl tfoot td{background:transparent;border-top:1px solid var(--k-line2);border-bottom:0;padding-top:8px;padding-bottom:4px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .tbl tfoot td.sticky{background:var(--k-surface);font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .tbl td b{font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .tbl .pill,html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .tbl .pill::before{border-radius:var(--k-sm)!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .tbl .pill{display:block;width:100%;min-width:68px;box-sizing:border-box;padding:6px 8px;font-size:13px;font-weight:500;line-height:18px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .tbl td{padding-top:4px;padding-bottom:4px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .card .tbl+.msg{margin-top:12px;font-size:12px;line-height:1.45}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .fsov{background:var(--k-surface)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .fsbar{padding:16px 16px 12px;border-bottom:1px solid var(--k-line)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .fsbar b{font-weight:600;letter-spacing:-.02em}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .fsb .tbl :is(th,td){padding:4px 3px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .fsb .tbl thead th{background:var(--k-surface);padding-top:8px;padding-bottom:8px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .fsb .tbl :is(th,td).sticky{background:var(--k-surface);padding-left:16px!important;padding-right:8px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .fsb .tbl .pill{font-weight:500;width:auto}
 @media (orientation:portrait){
- html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .fsov:not(.rot) .fsb :is(th,td).sticky{box-shadow:none!important}
- html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .fsov:not(.rot) .fsb :is(th,td).sticky::after{display:none}
- html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .fsov:not(.rot) .fsb .tbl .pill{min-height:34px;margin:0;padding:4px 4px}
+ html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .fsov:not(.rot) .fsb :is(th,td).sticky{box-shadow:none!important}
+ html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .fsov:not(.rot) .fsb :is(th,td).sticky::after{display:none}
+ html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .fsov:not(.rot) .fsb .tbl .pill{min-height:34px;margin:0;padding:4px 4px}
 }
 
 /* buttons & inputs */
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .btn{border-radius:var(--k-ctl)!important;border:1px solid var(--k-line2);background:transparent;color:var(--ink);box-shadow:none;font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .btn.sm{min-height:32px;padding:0 12px;font-size:13px;font-weight:500}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .btn.pri{background:var(--k-pri)!important;border:1px solid var(--k-pri)!important;color:var(--onacc)!important;box-shadow:none!important;font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .link{font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) :is(.fin,.cnew input,.form input,.form select){border-radius:var(--k-ctl)!important;border:1px solid var(--k-line2);background:transparent;box-shadow:none;font-weight:400}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .fin::placeholder{color:var(--mut);opacity:.8}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .btn{border-radius:var(--k-ctl)!important;border:1px solid var(--k-line2);background:transparent;color:var(--ink);box-shadow:none;font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .btn.sm{min-height:32px;padding:0 12px;font-size:13px;font-weight:500}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .btn.pri{background:var(--k-pri)!important;border:1px solid var(--k-pri)!important;color:var(--onacc)!important;box-shadow:none!important;font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .link{font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) :is(.fin,.cnew input,.form input,.form select){border-radius:var(--k-ctl)!important;border:1px solid var(--k-line2);background:transparent;box-shadow:none;font-weight:400}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .fin::placeholder{color:var(--mut);opacity:.8}
 
 /* sheets */
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .sheet{background:var(--k-surface)!important;border:1px solid var(--k-line2)!important;border-bottom:0!important;box-shadow:0 -8px 32px rgba(0,0,0,.4)!important;border-radius:var(--k-sheet) var(--k-sheet) 0 0!important;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px))!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .sheet .grab{width:32px;height:4px;border-radius:2px;background:var(--k-line2);margin:0 auto 12px!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) :is(.shd b,#stb .stt b,#esb .ahd h2,#cds .cd-txt h3){font-size:20px!important;font-weight:600!important;letter-spacing:-.02em!important;line-height:28px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) :is(#stb,#csb) .shd .sx,html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb>.link{top:16px!important;right:8px!important;width:40px;height:40px;min-height:40px;min-width:40px;background:none!important;border:0!important;border-radius:var(--k-ctl)!important;font-size:24px;font-weight:400;color:var(--mut);display:grid;place-items:center}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .shd{min-height:40px;margin-bottom:12px;padding-right:48px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .sheet{background:var(--k-surface)!important;border:1px solid var(--k-line2)!important;border-bottom:0!important;box-shadow:0 -8px 32px rgba(0,0,0,.4)!important;border-radius:var(--k-sheet) var(--k-sheet) 0 0!important;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px))!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .sheet .grab{width:32px;height:4px;border-radius:2px;background:var(--k-line2);margin:0 auto 12px!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) :is(.shd b,#stb .stt b,#esb .ahd h2,#cds .cd-txt h3){font-size:20px!important;font-weight:600!important;letter-spacing:-.02em!important;line-height:28px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) :is(#stb,#csb) .shd .sx,html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb>.link{top:16px!important;right:8px!important;width:40px;height:40px;min-height:40px;min-width:40px;background:none!important;border:0!important;border-radius:var(--k-ctl)!important;font-size:24px;font-weight:400;color:var(--mut);display:grid;place-items:center}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .shd{min-height:40px;margin-bottom:12px;padding-right:48px}
 
 /* entry sheet */
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .ahd{min-height:40px;margin-bottom:12px!important;padding-right:40px;gap:4px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .mic{width:40px;height:40px;border-radius:var(--k-ctl)!important;background:transparent!important;border:1px solid var(--k-line2);color:var(--ink)!important;box-shadow:none!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .mic svg{width:20px;height:20px;stroke-width:1.8}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .mic.on{background:#E5484D!important;border-color:#E5484D;color:#fff!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .tgrp{background:transparent;border:1px solid var(--k-line2);border-radius:var(--k-tile)!important;margin:0 0 16px!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .trow:not(.static){padding:12px 16px;gap:4px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .trow+.trow{border-left:1px solid var(--k-line)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .trow .tl{font-size:12px;font-weight:500;letter-spacing:0;text-transform:none}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .trow:not(.static) .tv{font-size:22px;font-weight:600;letter-spacing:-.02em}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .trow.static{border-left:0;border-top:1px solid var(--k-line);padding:8px 16px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .trow.static .tv{font-size:14px;font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .fld{gap:8px;margin-bottom:16px!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .lbrow{justify-content:space-between;align-items:center;min-height:20px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .lbrow .lb,html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .fld>.lb{display:block;margin:0;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--mut)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .lbrow .link{min-height:20px;padding:0;font-size:13px;text-align:right}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .chips.cchips.cchips{gap:8px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .chips.cchips.cchips .chip[data-c]{min-height:40px;justify-content:flex-start;gap:8px;padding:4px 10px;border-radius:var(--k-ctl)!important;border:1px solid var(--k-line2);background:transparent;box-shadow:none;font-size:13px;font-weight:500;text-align:left}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .chips.cchips.cchips .chip[data-c].on{border-color:var(--cc);background:color-mix(in srgb,var(--cc) 18%,var(--k-surface));font-weight:600;box-shadow:inset 0 0 0 1px var(--cc)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .fin{height:44px;min-height:44px;padding:0 12px;font-size:15px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .frow .btn{min-height:44px;font-size:15px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .edel{margin-top:8px;min-height:40px;border-color:transparent;color:#FF8A80;font-weight:500;font-size:14px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .ahd{min-height:40px;margin-bottom:12px!important;padding-right:40px;gap:4px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .mic{width:40px;height:40px;border-radius:var(--k-ctl)!important;background:transparent!important;border:1px solid var(--k-line2);color:var(--ink)!important;box-shadow:none!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .mic svg{width:20px;height:20px;stroke-width:1.8}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .mic.on{background:#E5484D!important;border-color:#E5484D;color:#fff!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .tgrp{background:transparent;border:1px solid var(--k-line2);border-radius:var(--k-tile)!important;margin:0 0 16px!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .trow:not(.static){padding:12px 16px;gap:4px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .trow+.trow{border-left:1px solid var(--k-line)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .trow .tl{font-size:12px;font-weight:500;letter-spacing:0;text-transform:none}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .trow:not(.static) .tv{font-size:22px;font-weight:600;letter-spacing:-.02em}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .trow.static{border-left:0;border-top:1px solid var(--k-line);padding:8px 16px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .trow.static .tv{font-size:14px;font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .fld{gap:8px;margin-bottom:16px!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .lbrow{justify-content:space-between;align-items:center;min-height:20px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .lbrow .lb,html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .fld>.lb{display:block;margin:0;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--mut)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .lbrow .link{min-height:20px;padding:0;font-size:13px;text-align:right}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .chips.cchips.cchips{gap:8px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .chips.cchips.cchips .chip[data-c]{min-height:40px;justify-content:flex-start;gap:8px;padding:4px 10px;border-radius:var(--k-ctl)!important;border:1px solid var(--k-line2);background:transparent;box-shadow:none;font-size:13px;font-weight:500;text-align:left}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .chips.cchips.cchips .chip[data-c].on{border-color:var(--cc);background:color-mix(in srgb,var(--cc) 18%,var(--k-surface));font-weight:600;box-shadow:inset 0 0 0 1px var(--cc)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .fin{height:44px;min-height:44px;padding:0 12px;font-size:15px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .frow .btn{min-height:44px;font-size:15px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .edel{margin-top:8px;min-height:40px;border-color:transparent;color:#FF8A80;font-weight:500;font-size:14px}
 
 /* voice */
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #voice-status{margin:0 0 16px;font-size:13px;line-height:1.45;color:var(--ink);padding:12px;border-radius:var(--k-tile);border:1px solid var(--k-line2)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #voice-status:has(.vrow){padding:0 12px 12px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #voice-status .vrow{margin:0;padding:10px 0;background:none;border-radius:0!important;border-bottom:1px solid var(--k-line)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #voice-status .vrow b{font-size:14px;font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #voice-status .vrow small{font-size:12px;margin-top:2px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #voice-status .vrow button{font-weight:400}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #voice-status .btn.pri{width:100%;min-height:40px;margin-top:12px;font-size:14px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #voice-status{margin:0 0 16px;font-size:13px;line-height:1.45;color:var(--ink);padding:12px;border-radius:var(--k-tile);border:1px solid var(--k-line2)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #voice-status:has(.vrow){padding:0 12px 12px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #voice-status .vrow{margin:0;padding:10px 0;background:none;border-radius:0!important;border-bottom:1px solid var(--k-line)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #voice-status .vrow b{font-size:14px;font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #voice-status .vrow small{font-size:12px;margin-top:2px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #voice-status .vrow button{font-weight:400}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #voice-status .btn.pri{width:100%;min-height:40px;margin-top:12px;font-size:14px}
 
 /* time picker */
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .tpbox{background:var(--k-surface)!important;border:1px solid var(--k-line2)!important;border-radius:var(--k-sheet)!important;box-shadow:0 16px 48px rgba(0,0,0,.45)!important;padding:16px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .tptop b{font-size:16px;font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #tpd{font-weight:500;color:var(--mut)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .wsel{border-radius:var(--k-ctl)!important;background:color-mix(in srgb,var(--acc) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 35%,transparent)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .tpbtn{gap:8px;margin-top:12px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .tpbtn .btn{min-height:44px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) :is(.ckh,.ckm){border-radius:var(--k-tile)!important;font-weight:700}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .ap{border-radius:var(--k-ctl)!important;padding:2px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .ap button{border-radius:8px!important;font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .ap button.on{box-shadow:inset 0 0 0 1px var(--ckc,var(--acc))}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .tpbox{background:var(--k-surface)!important;border:1px solid var(--k-line2)!important;border-radius:var(--k-sheet)!important;box-shadow:0 16px 48px rgba(0,0,0,.45)!important;padding:16px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .tptop b{font-size:16px;font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #tpd{font-weight:500;color:var(--mut)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .wsel{border-radius:var(--k-ctl)!important;background:color-mix(in srgb,var(--acc) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 35%,transparent)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .tpbtn{gap:8px;margin-top:12px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .tpbtn .btn{min-height:44px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) :is(.ckh,.ckm){border-radius:var(--k-tile)!important;font-weight:700}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .ap{border-radius:var(--k-ctl)!important;padding:2px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .ap button{border-radius:8px!important;font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .ap button.on{box-shadow:inset 0 0 0 1px var(--ckc,var(--acc))}
 
 /* category detail */
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-hero{background:none;border:0;border-radius:0;padding:0;margin:0 0 16px;gap:12px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-badge{width:56px;height:56px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-badge b{font-size:13px;font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-k{font-size:12px;font-weight:500;letter-spacing:0;text-transform:none}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-txt h3{margin:0}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-txt p{font-size:13px;font-weight:500;color:var(--mut);opacity:1}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-hero .sx{top:-4px;right:-8px;width:40px;height:40px;min-width:40px;min-height:40px;font-weight:400}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-st{gap:0;border-top:1px solid var(--k-line);border-bottom:1px solid var(--k-line)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-st div{display:flex;flex-direction:column-reverse;gap:4px;padding:12px 0;background:none;border:0;border-radius:0!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-st div+div{padding-left:16px;border-left:1px solid var(--k-line)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-st b{font-size:18px;font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-st span{font-size:12px;font-weight:500}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-sec{margin:16px 0 8px!important;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-tk{height:20px;border:0;border-radius:var(--k-sm)!important;background:var(--k-soft)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-tk i{top:0;bottom:0;border-radius:2px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-tk i.m{box-shadow:none}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-ax{font-size:11px;font-weight:500;padding:0}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-list{gap:0!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-c{background:none;border:0;border-top:1px solid var(--k-line);border-radius:0;padding:12px 0}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-c:last-child{border-bottom:1px solid var(--k-line)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-c::before{display:none}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-tm small{font-size:11.5px;font-weight:500;letter-spacing:0;text-transform:none}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-tm b{font-size:15px;font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-ln{height:1px;background:var(--k-line2)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-ln::before{display:none}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-ln::after{border-color:var(--mut);width:6px;height:6px;border-width:1.5px 1.5px 0 0}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-d{min-width:0;margin-left:8px;padding:4px 8px;border:0;border-radius:var(--k-sm)!important;background:color-mix(in srgb,var(--cc) 20%,transparent);font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-n{margin:8px 0 0;padding:0;background:none;font-style:normal;font-size:13px;color:var(--mut);border-radius:0!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-n::before{display:none}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-bw i{background:var(--cc);border-radius:4px 4px 2px 2px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-day b{font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-hint{margin-top:12px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-hero{background:none;border:0;border-radius:0;padding:0;margin:0 0 16px;gap:12px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-badge{width:56px;height:56px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-badge b{font-size:13px;font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-k{font-size:12px;font-weight:500;letter-spacing:0;text-transform:none}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-txt h3{margin:0}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-txt p{font-size:13px;font-weight:500;color:var(--mut);opacity:1}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-hero .sx{top:-4px;right:-8px;width:40px;height:40px;min-width:40px;min-height:40px;font-weight:400}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-st{gap:0;border-top:1px solid var(--k-line);border-bottom:1px solid var(--k-line)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-st div{display:flex;flex-direction:column-reverse;gap:4px;padding:12px 0;background:none;border:0;border-radius:0!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-st div+div{padding-left:16px;border-left:1px solid var(--k-line)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-st b{font-size:18px;font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-st span{font-size:12px;font-weight:500}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-sec{margin:16px 0 8px!important;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-tk{height:20px;border:0;border-radius:var(--k-sm)!important;background:var(--k-soft)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-tk i{top:0;bottom:0;border-radius:2px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-tk i.m{box-shadow:none}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-ax{font-size:11px;font-weight:500;padding:0}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-list{gap:0!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-c{background:none;border:0;border-top:1px solid var(--k-line);border-radius:0;padding:12px 0}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-c:last-child{border-bottom:1px solid var(--k-line)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-c::before{display:none}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-tm small{font-size:11.5px;font-weight:500;letter-spacing:0;text-transform:none}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-tm b{font-size:15px;font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-ln{height:1px;background:var(--k-line2)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-ln::before{display:none}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-ln::after{border-color:var(--mut);width:6px;height:6px;border-width:1.5px 1.5px 0 0}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-d{min-width:0;margin-left:8px;padding:4px 8px;border:0;border-radius:var(--k-sm)!important;background:color-mix(in srgb,var(--cc) 20%,transparent);font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-n{margin:8px 0 0;padding:0;background:none;font-style:normal;font-size:13px;color:var(--mut);border-radius:0!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-n::before{display:none}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-bw i{background:var(--cc);border-radius:4px 4px 2px 2px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-day b{font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-hint{margin-top:12px}
 
 /* manage categories: approved design, shared finish */
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .pstrip{border-radius:var(--k-card);padding:4px 8px 8px;margin-bottom:8px;background:transparent;border-color:var(--k-line2)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .pstrip.act{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 5%,transparent)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .stitle b{font-weight:600;font-size:13px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .stitle small{font-weight:500}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .slots{gap:8px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .slot{border-radius:8px;font-weight:500;font-size:10.5px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .slot.pfull{border-color:color-mix(in srgb,var(--cc) 60%,transparent);background:color-mix(in srgb,var(--cc) 16%,var(--k-surface))}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .igrid{gap:8px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .icell{border-radius:var(--k-tile)!important;font-weight:500;font-size:11.5px;gap:4px;box-shadow:none!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .icell:not(.on):not(.new){background:transparent!important;border:1px solid var(--k-line2)!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .icell.on{background:color-mix(in srgb,var(--cc) 16%,var(--k-surface));border:1px solid var(--cc);font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .icell.new{border:1px dashed var(--k-line2)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .icell em{font-weight:700}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .srow2{margin:4px 0 8px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .mpmsg{padding:0}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .srow2 .link{padding-right:0}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .mmini{border-radius:var(--k-ctl);box-shadow:none}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .mhead .lb{font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .macts .btn{min-height:44px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .cdel{border-radius:var(--k-ctl);font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .nxmode{border-radius:var(--k-ctl);padding:2px;background:transparent;border-color:var(--k-line2)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .nxmode button{border-radius:8px;font-weight:500}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .nxmode button.on{background:color-mix(in srgb,var(--ink) 12%,var(--k-surface));box-shadow:none;font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .nxbt{border-radius:var(--k-card)!important;box-shadow:none!important;font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .nxbrow{border-radius:var(--k-tile);padding:4px;background:transparent;border-color:var(--k-line2)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .nx input#cn{font-weight:500}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .nxgo{border-radius:8px;box-shadow:none}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .pstrip{border-radius:var(--k-card);padding:4px 8px 8px;margin-bottom:8px;background:transparent;border-color:var(--k-line2)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .pstrip.act{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 5%,transparent)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .stitle b{font-weight:600;font-size:13px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .stitle small{font-weight:500}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .slots{gap:8px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .slot{border-radius:8px;font-weight:500;font-size:10.5px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .slot.pfull{border-color:color-mix(in srgb,var(--cc) 60%,transparent);background:color-mix(in srgb,var(--cc) 16%,var(--k-surface))}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .igrid{gap:8px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .icell{border-radius:var(--k-tile)!important;font-weight:500;font-size:11.5px;gap:4px;box-shadow:none!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .icell:not(.on):not(.new){background:transparent!important;border:1px solid var(--k-line2)!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .icell.on{background:color-mix(in srgb,var(--cc) 16%,var(--k-surface));border:1px solid var(--cc);font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .icell.new{border:1px dashed var(--k-line2)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .icell em{font-weight:700}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .srow2{margin:4px 0 8px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .mpmsg{padding:0}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .srow2 .link{padding-right:0}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .mmini{border-radius:var(--k-ctl);box-shadow:none}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .mhead .lb{font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .macts .btn{min-height:44px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .cdel{border-radius:var(--k-ctl);font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .nxmode{border-radius:var(--k-ctl);padding:2px;background:transparent;border-color:var(--k-line2)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .nxmode button{border-radius:8px;font-weight:500}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .nxmode button.on{background:color-mix(in srgb,var(--ink) 12%,var(--k-surface));box-shadow:none;font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .nxbt{border-radius:var(--k-card)!important;box-shadow:none!important;font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .nxbrow{border-radius:var(--k-tile);padding:4px;background:transparent;border-color:var(--k-line2)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .nx input#cn{font-weight:500}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .nxgo{border-radius:8px;box-shadow:none}
 
 /* settings */
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb{--sgrp:transparent;--sline:var(--k-line)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .sthd{padding:0 48px 0 0;margin-bottom:4px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .stgi{display:none}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .stt small{margin-top:2px;font-size:13px;font-weight:400}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .sgh{margin:20px 0 8px;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .sgh-i{display:none}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .sgh-r{color:var(--mut);font-weight:500}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .themes{gap:8px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .th{padding:4px 4px 8px;border:1px solid var(--k-line2);border-radius:var(--k-tile)!important;background:transparent}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .th.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:transparent}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .th i.tpv{border-radius:8px!important;height:80px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .tpv .dial{top:43px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .th .nm{margin-top:6px;font-weight:500}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .th.on .nm{font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .th .tick{top:8px;right:8px;width:18px;height:18px;box-shadow:none}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .grp,html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .slist{background:transparent;border:1px solid var(--k-line2);border-radius:var(--k-tile)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .grp.modes{padding:0;gap:8px;border:0;background:none;overflow:visible}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .tmode{border:1px solid var(--k-line2);border-radius:var(--k-tile);background:transparent;padding:12px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .tmode.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:transparent}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .tmode b{font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .tmode small{font-size:12px;margin-top:2px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .whl>span{border-radius:var(--k-sm)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .shint{margin:8px 0 0;font-size:12px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .srow{min-height:56px;padding:12px 16px;border-radius:0!important;gap:12px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .srow>span:not(.xi):not(.ch){font-weight:500;font-size:14px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .srow small{font-weight:400}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .xi{width:20px;height:20px;background:none!important;color:var(--mut)!important;border-radius:0}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .xi svg{width:20px;height:20px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .srow[data-acct="in"]::before{width:20px;height:20px;border-radius:50%;background-size:14px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .scope{margin:8px;padding:2px;gap:2px;border-radius:var(--k-ctl)!important;background:var(--k-soft)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .scope button{min-height:32px;border-radius:8px!important;font-weight:500}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .scope button.on{background:color-mix(in srgb,var(--acc) 18%,var(--k-surface))!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--acc);font-weight:600}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .segm+.slist.xgrid{display:flex;flex-direction:column;border:0;border-top:1px solid var(--k-line);border-radius:0}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .xgrid .srow.xb{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:12px 16px;min-height:48px;text-align:left}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .xgrid .xb+.xb{border-left:0;border-top:1px solid var(--k-line)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .xgrid .xb .xi{margin:0}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .xgrid .xb>span:not(.xi){flex:1;font-weight:500;font-size:14px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .xgrid .xdl{margin:0;font-size:12px;font-weight:600;gap:4px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .xgrid .xdl svg{width:14px;height:14px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .msg:empty{display:none}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .sfoot{margin-top:16px;padding:0;background:none;border-radius:0;gap:8px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .sfoot .xi{width:16px;height:16px;margin-top:1px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .sfoot .xi svg{width:16px;height:16px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb{--sgrp:transparent;--sline:var(--k-line)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .sthd{padding:0 48px 0 0;margin-bottom:4px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .stgi{display:none}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .stt small{margin-top:2px;font-size:13px;font-weight:400}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .sgh{margin:20px 0 8px;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .sgh-i{display:none}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .sgh-r{color:var(--mut);font-weight:500}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .themes{gap:8px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .th{padding:4px 4px 8px;border:1px solid var(--k-line2);border-radius:var(--k-tile)!important;background:transparent}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .th.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:transparent}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .th i.tpv{border-radius:8px!important;height:80px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .tpv .dial{top:43px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .th .nm{margin-top:6px;font-weight:500}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .th.on .nm{font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .th .tick{top:8px;right:8px;width:18px;height:18px;box-shadow:none}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .grp,html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .slist{background:transparent;border:1px solid var(--k-line2);border-radius:var(--k-tile)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .grp.modes{padding:0;gap:8px;border:0;background:none;overflow:visible}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .tmode{border:1px solid var(--k-line2);border-radius:var(--k-tile);background:transparent;padding:12px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .tmode.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:transparent}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .tmode b{font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .tmode small{font-size:12px;margin-top:2px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .whl>span{border-radius:var(--k-sm)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .shint{margin:8px 0 0;font-size:12px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .srow{min-height:56px;padding:12px 16px;border-radius:0!important;gap:12px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .srow>span:not(.xi):not(.ch){font-weight:500;font-size:14px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .srow small{font-weight:400}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .xi{width:20px;height:20px;background:none!important;color:var(--mut)!important;border-radius:0}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .xi svg{width:20px;height:20px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .srow[data-acct="in"]::before{width:20px;height:20px;border-radius:50%;background-size:14px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .scope{margin:8px;padding:2px;gap:2px;border-radius:var(--k-ctl)!important;background:var(--k-soft)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .scope button{min-height:32px;border-radius:8px!important;font-weight:500}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .scope button.on{background:color-mix(in srgb,var(--acc) 18%,var(--k-surface))!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--acc);font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .segm+.slist.xgrid{display:flex;flex-direction:column;border:0;border-top:1px solid var(--k-line);border-radius:0}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .xgrid .srow.xb{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:12px 16px;min-height:48px;text-align:left}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .xgrid .xb+.xb{border-left:0;border-top:1px solid var(--k-line)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .xgrid .xb .xi{margin:0}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .xgrid .xb>span:not(.xi){flex:1;font-weight:500;font-size:14px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .xgrid .xdl{margin:0;font-size:12px;font-weight:600;gap:4px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .xgrid .xdl svg{width:14px;height:14px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .msg:empty{display:none}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .sfoot{margin-top:16px;padding:0;background:none;border-radius:0;gap:8px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .sfoot .xi{width:16px;height:16px;margin-top:1px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .sfoot .xi svg{width:16px;height:16px}
 
 /* welcome, toast, scroll bar */
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #ewel{background:var(--k-surface);border:1px solid var(--k-line2);border-radius:var(--k-sheet)!important;padding:24px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #ewel h2{font-size:20px;font-weight:600;letter-spacing:-.02em;margin-bottom:16px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #ewel p{margin:16px 0 24px;line-height:1.5}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #ewel .btn{min-height:44px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #toast{border:1px solid var(--k-line2);border-radius:var(--k-tile)!important;background:var(--k-raise)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #ebar{background:var(--k-surface);border-radius:0 0 var(--k-card) var(--k-card)!important;box-shadow:0 1px 0 var(--k-line)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #etoday{border-radius:var(--k-ctl)!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #evname{border-radius:var(--k-ctl)!important;font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #ewel{background:var(--k-surface);border:1px solid var(--k-line2);border-radius:var(--k-sheet)!important;padding:24px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #ewel h2{font-size:20px;font-weight:600;letter-spacing:-.02em;margin-bottom:16px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #ewel p{margin:16px 0 24px;line-height:1.5}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #ewel .btn{min-height:44px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #toast{border:1px solid var(--k-line2);border-radius:var(--k-tile)!important;background:var(--k-raise)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #ebar{background:var(--k-surface);border-radius:0 0 var(--k-card) var(--k-card)!important;box-shadow:0 1px 0 var(--k-line)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #etoday{border-radius:var(--k-ctl)!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #evname{border-radius:var(--k-ctl)!important;font-weight:600}
 
 @media (min-width:700px){
- html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .wrap{max-width:640px;margin:0 auto}
- html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .donut .leg{grid-template-columns:repeat(3,minmax(0,1fr))}
- html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #efab{right:calc(50% - 320px + 16px)}
- html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #etoday:not([hidden]){right:calc(50% - 320px + 16px)}
- html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #ebar{max-width:640px;margin:0 auto;box-sizing:border-box}
+ html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .wrap{max-width:640px;margin:0 auto}
+ html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .donut .leg{grid-template-columns:repeat(3,minmax(0,1fr))}
+ html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #efab{right:calc(50% - 320px + 16px)}
+ html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #etoday:not([hidden]){right:calc(50% - 320px + 16px)}
+ html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #ebar{max-width:640px;margin:0 auto;box-sizing:border-box}
 }
 
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) .fsb .tbl tfoot td{padding-top:8px;padding-bottom:8px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #csb .shd .sx{top:24px!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .sthd .sx{top:-6px!important;right:-8px!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb>.link{top:24px!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-hero .sx{top:8px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .mic:not(.on){color:var(--acc)!important;border-color:color-mix(in srgb,var(--acc) 45%,transparent);background:color-mix(in srgb,var(--acc) 10%,transparent)!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .ahd{margin-bottom:8px!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .tgrp{margin-bottom:12px!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .trow:not(.static){padding:10px 16px;gap:2px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .trow.static{padding:6px 16px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .fld{gap:6px;margin-bottom:12px!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .fld>.lb{display:none}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .fin{height:40px;min-height:40px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #voice-status{margin-bottom:12px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #voice-status:not(:has(.vrow)){padding:8px 12px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .segm+.slist.xgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .xgrid .srow.xb{flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:12px 8px;text-align:center}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .xgrid .xb+.xb{border-top:0;border-left:1px solid var(--k-line)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .xgrid .xb>span:not(.xi){flex:1;font-size:12.5px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #stb .srow[data-acct="in"]::before{width:20px;height:20px;background-size:13px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) .fsb .tbl tfoot td{padding-top:8px;padding-bottom:8px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #csb .shd .sx{top:24px!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .sthd .sx{top:-6px!important;right:-8px!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb>.link{top:24px!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-hero .sx{top:8px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .mic:not(.on){color:var(--acc)!important;border-color:color-mix(in srgb,var(--acc) 45%,transparent);background:color-mix(in srgb,var(--acc) 10%,transparent)!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .ahd{margin-bottom:8px!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .tgrp{margin-bottom:12px!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .trow:not(.static){padding:10px 16px;gap:2px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .trow.static{padding:6px 16px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .fld{gap:6px;margin-bottom:12px!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .fld>.lb{display:none}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .fin{height:40px;min-height:40px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #voice-status{margin-bottom:12px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #voice-status:not(:has(.vrow)){padding:8px 12px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .segm+.slist.xgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .xgrid .srow.xb{flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:12px 8px;text-align:center}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .xgrid .xb+.xb{border-top:0;border-left:1px solid var(--k-line)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .xgrid .xb>span:not(.xi){flex:1;font-size:12.5px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #stb .srow[data-acct="in"]::before{width:20px;height:20px;background-size:13px}
 
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .edonut .leg{padding:4px 4px 0}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .card:not(.edonut) .donut .leg{column-gap:12px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .card:not(.edonut) .donut .leg .lg[data-cat]:not([hidden]){padding:8px 0!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .card:not(.edonut) .donut .leg .lg[data-cat] .lt{font-size:13.5px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-day{margin:12px 0 8px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-day:first-child{margin-top:0}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-c+.cd-day{border-top:1px solid var(--k-line);margin-top:0;padding-top:12px}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-day em{font-weight:600}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .edonut .leg{padding:4px 4px 0}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .card:not(.edonut) .donut .leg{column-gap:12px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .card:not(.edonut) .donut .leg .lg[data-cat]:not([hidden]){padding:8px 0!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .card:not(.edonut) .donut .leg .lg[data-cat] .lt{font-size:13.5px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-day{margin:12px 0 8px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-day:first-child{margin-top:0}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-c+.cd-day{border-top:1px solid var(--k-line);margin-top:0;padding-top:12px}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #cds .cd-day em{font-weight:600}
 
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .card:not(.edonut) .donut .leg .lg[data-cat]:not([hidden]){border-bottom:0!important}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .card:not(.edonut) .donut .leg .lg[data-cat]:not([hidden])::before{content:"";position:absolute;left:0;right:-12px;bottom:0;height:1px;background:var(--k-line)}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #app .card:not(.edonut) .donut .leg{overflow:hidden}
-html:root[data-pal]:where(:is([data-pal="beta"],[data-pal="pop"]),[data-pal="aurora"]) #esb .card:has(#voice-status .vrow):not(.vedit) #save{background:transparent!important;border-color:var(--k-line2)!important;color:var(--ink)!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .card:not(.edonut) .donut .leg .lg[data-cat]:not([hidden]){border-bottom:0!important}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .card:not(.edonut) .donut .leg .lg[data-cat]:not([hidden])::before{content:"";position:absolute;left:0;right:-12px;bottom:0;height:1px;background:var(--k-line)}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #app .card:not(.edonut) .donut .leg{overflow:hidden}
+html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]) #esb .card:has(#voice-status .vrow):not(.vedit) #save{background:transparent!important;border-color:var(--k-line2)!important;color:var(--ink)!important}

@@ -603,20 +603,9 @@ body[data-sky=night]{--sky:rgba(95,105,255,.38)}body[data-sky=dawn]{--sky:rgba(2
   --row:#151518;--cell:#17171B;--cellfoot:#202025;--dialtrk:#121215;--tabbg:rgba(8,8,10,.9);--tabdot:#4C5158;
   --fab1:#FFD79A;--fab2:#E8893A;--fabglow:rgba(240,150,70,.38);
 }
-/* deep black space, a sparse star field and a faint warm dust band */
-
-:root[data-pal="interstellar"] #app .card{
+/* deep black space{
   background:linear-gradient(180deg,rgba(20,20,24,.92),rgba(12,12,15,.94));
   box-shadow:inset 0 0 0 1px rgba(210,215,225,.08),inset 0 1px 0 rgba(255,235,210,.05),0 14px 36px rgba(0,0,0,.55);
-}
-:root[data-pal="interstellar"] #app .edonut{background:none;box-shadow:none}
-:root[data-pal="interstellar"] .top h1{color:#F4F1EB;letter-spacing:.01em}
-:root[data-pal="interstellar"] #cloud,:root[data-pal="interstellar"] .top .gear{background:rgba(22,22,26,.85);border:1px solid rgba(200,210,225,.14)}
-:root[data-pal="interstellar"] #cloud svg,:root[data-pal="interstellar"] .top .gear svg{stroke:#C9D3DE}
-:root[data-pal="interstellar"] .ewk .on{
-  background:linear-gradient(180deg,rgba(240,166,75,.26),rgba(232,137,58,.12));
-  border-color:rgba(245,180,100,.9);color:#FFF4E4;
-  box-shadow:0 0 20px rgba(240,150,70,.28),inset 0 1px 0 rgba(255,230,200,.2);
 }
 /* dial = black hole: event horizon in the centre, thin photon ring, lensed light arc over the top */
 :root[data-pal="interstellar"] body[data-sky]{--sky:rgba(0,0,0,0)}
@@ -646,25 +635,6 @@ body[data-sky=night]{--sky:rgba(95,105,255,.38)}body[data-sky=dawn]{--sky:rgba(2
   -webkit-mask:linear-gradient(180deg,#000 0 50%,rgba(0,0,0,.35) 62%,rgba(0,0,0,.55) 100%);
   mask:linear-gradient(180deg,#000 0 50%,rgba(0,0,0,.35) 62%,rgba(0,0,0,.55) 100%);
 }
-:root[data-pal="interstellar"] #tbar.dock .tpick button,:root[data-pal="interstellar"] .edonut .leg .lg[data-cat]{
-  background:linear-gradient(180deg,rgba(26,26,30,.94),rgba(14,14,17,.96));box-shadow:inset 0 0 0 1px rgba(210,215,225,.12),0 6px 16px rgba(0,0,0,.5);
-}
-:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .leg .lg[data-cat]{background:linear-gradient(160deg,#1A1A1E,#121215);box-shadow:inset 0 0 0 1px rgba(210,215,225,.06)}
-:root[data-pal="interstellar"] .stats>div{background:linear-gradient(180deg,#1A1A1E,#121215);box-shadow:inset 0 0 0 1px rgba(210,215,225,.07)}
-/* history timeline */
-:root[data-pal="interstellar"] .htl .htev .erow{background:transparent}
-:root[data-pal="interstellar"] .htl .hnode{background:#0E0E11;box-shadow:0 0 0 3px #0E0E11}
-:root[data-pal="interstellar"] .htl .hrail::before{background:rgba(210,215,225,.14)}
-/* sheets */
-:root[data-pal="interstellar"] .sheet{
-  background:radial-gradient(460px 180px at 50% 0,rgba(240,150,70,.10),transparent 70%),linear-gradient(180deg,#131316,#08080A);
-  border-color:rgba(210,215,225,.12);box-shadow:0 -20px 60px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,225,190,.10);
-}
-:root[data-pal="interstellar"] #esb .mic{background:linear-gradient(135deg,#FFD79A,#E8893A);color:#1A0F04;box-shadow:0 6px 18px rgba(240,150,70,.35)}
-:root[data-pal="interstellar"] .btn.pri{background:linear-gradient(180deg,#FFD08A,#F0A64B 55%,#E0863A)!important;border-color:transparent!important;color:#1A0F04!important;box-shadow:0 8px 22px rgba(240,150,70,.3)!important}
-:root[data-pal="interstellar"] #efab{background:radial-gradient(circle at 32% 26%,#FFE9C4,#FFC77A 40%,#EE9440 80%,#C96A22 100%);box-shadow:0 10px 28px rgba(240,140,60,.42),inset 0 1px 0 rgba(255,255,255,.6)}
-:root[data-pal="interstellar"] #tabs::before{box-shadow:inset 0 0 0 1px rgba(210,215,225,.10)}
-:root[data-pal="interstellar"] #tabs button.on::after{background:linear-gradient(90deg,#FFD08A,#E8893A);border-color:transparent;box-shadow:0 0 10px rgba(240,150,70,.5)}
 /* Interstellar: brighter lensed arc crowning the hole, and a thin bright photon ring */
 :root[data-pal="interstellar"] .edonut .ringw::after{
   background:
@@ -684,15 +654,12 @@ body[data-sky=night]{--sky:rgba(95,105,255,.38)}body[data-sky=dawn]{--sky:rgba(2
 }
 /* deep space: cool black void, faint blue nebula, warm glow from the hole, star field */
 
-/* cards: dark glass over space, thin cold edge with a warm top rim */
-:root[data-pal="interstellar"] #app .card{
+/* cards: dark glass over space{
   background:
     radial-gradient(120% 60% at 50% 0%,rgba(255,180,100,.06),transparent 60%),
     linear-gradient(180deg,rgba(16,20,32,.78),rgba(8,10,18,.84));
   box-shadow:inset 0 0 0 1px rgba(170,195,230,.10),inset 0 1px 0 rgba(255,220,180,.12),0 18px 40px rgba(0,0,0,.55);
 }
-:root[data-pal="interstellar"] #app .edonut{background:none;box-shadow:none}
-:root[data-pal="interstellar"] #cloud,:root[data-pal="interstellar"] .top .gear{background:rgba(12,16,28,.7);border:1px solid rgba(180,200,230,.18)}
 
 /* ---- the dial as Gargantua ---- */
 /* event horizon: pure black core, thin white-hot photon ring just inside the category ring */
@@ -743,17 +710,6 @@ body[data-sky=night]{--sky:rgba(95,105,255,.38)}body[data-sky=dawn]{--sky:rgba(2
 :root[data-pal="interstellar"] .edonut .ringc b,:root[data-pal="interstellar"] .edonut .ringc span{position:relative;z-index:2}
 :root[data-pal="interstellar"] .edonut .ringc b{color:#FFF8EE;text-shadow:0 0 14px rgba(0,0,0,.9),0 0 4px #000}
 :root[data-pal="interstellar"] .edonut .ringc span{color:#D8CFC2;text-shadow:0 0 8px #000,0 0 3px #000}
-
-/* sheets: same deep space */
-:root[data-pal="interstellar"] .sheet{
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3CradialGradient id='g0'%3E%3Cstop offset='.5' stop-color='%23dce6ff'/%3E%3Cstop offset='1' stop-color='%23dce6ff' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g1'%3E%3Cstop offset='.5' stop-color='%23ffe6c8'/%3E%3Cstop offset='1' stop-color='%23ffe6c8' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='74%25' cy='70%25' r='1' fill='url%28%23g0%29' opacity='.5'/%3E%3Ccircle cx='48%25' cy='80%25' r='1' fill='url%28%23g0%29' opacity='.45'/%3E%3Ccircle cx='6%25' cy='62%25' r='1' fill='url%28%23g1%29' opacity='.5'/%3E%3Ccircle cx='92%25' cy='40%25' r='1.4' fill='url%28%23g0%29' opacity='.6'/%3E%3Ccircle cx='30%25' cy='6%25' r='1' fill='url%28%23g0%29' opacity='.6'/%3E%3Ccircle cx='64%25' cy='30%25' r='1' fill='url%28%23g0%29' opacity='.5'/%3E%3Ccircle cx='82%25' cy='9%25' r='1' fill='url%28%23g1%29' opacity='.7'/%3E%3Ccircle cx='12%25' cy='18%25' r='1' fill='url%28%23g0%29' opacity='.7'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat,
-    radial-gradient(520px 200px at 50% -20px,rgba(255,160,80,.22),rgba(255,130,60,.06) 60%,transparent 80%),
-    radial-gradient(500px 300px at 100% 0,rgba(70,100,170,.20),transparent 70%),
-    linear-gradient(180deg,#0A0E1A 0%,#05070E 60%,#030409 100%);
-  border-color:rgba(180,200,230,.14);box-shadow:0 -20px 60px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,220,180,.18);
-}
-:root[data-pal="interstellar"] #tabs{background:rgba(6,8,14,.86)}
 /* v2 fixes */
 :root[data-pal="interstellar"] .dial text{fill:#E6DCCB;stroke:#000;stroke-width:2.2px;paint-order:stroke fill;stroke-linejoin:round}
 :root[data-pal="interstellar"] .edonut .ringc b{text-shadow:0 0 3px #000,0 0 8px #000,0 0 16px rgba(0,0,0,.95),0 1px 2px #000}
@@ -800,18 +756,6 @@ body[data-sky=night]{--sky:rgba(95,105,255,.38)}body[data-sky=dawn]{--sky:rgba(2
 }
 :root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringc b,
 :root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringc span{position:relative;z-index:2;text-shadow:0 0 3px #000,0 0 8px #000,0 0 14px #000}
-/* v2c: carry the sky into cards */
-:root[data-pal="interstellar"] #app .card{
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3CradialGradient id='g0'%3E%3Cstop offset='.5' stop-color='%23dce6ff'/%3E%3Cstop offset='1' stop-color='%23dce6ff' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='g1'%3E%3Cstop offset='.5' stop-color='%23ffe6c8'/%3E%3Cstop offset='1' stop-color='%23ffe6c8' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='38%25' cy='4%25' r='1' fill='url%28%23g0%29' opacity='.5'/%3E%3Ccircle cx='70%25' cy='94%25' r='1' fill='url%28%23g1%29' opacity='.4'/%3E%3Ccircle cx='6%25' cy='78%25' r='1' fill='url%28%23g0%29' opacity='.4'/%3E%3Ccircle cx='92%25' cy='62%25' r='1.3' fill='url%28%23g0%29' opacity='.45'/%3E%3Ccircle cx='86%25' cy='8%25' r='1' fill='url%28%23g1%29' opacity='.55'/%3E%3Ccircle cx='14%25' cy='12%25' r='1' fill='url%28%23g0%29' opacity='.55'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat,
-    radial-gradient(90% 38% at 50% -6%,rgba(255,170,90,.13),transparent 70%),
-    radial-gradient(70% 50% at 100% 0%,rgba(80,110,180,.14),transparent 70%),
-    linear-gradient(180deg,rgba(15,19,32,.80),rgba(7,9,17,.86));
-}
-:root[data-pal="interstellar"] #app .edonut{background:none;box-shadow:none}
-:root[data-pal="interstellar"] .stats>div{background:linear-gradient(180deg,rgba(26,31,46,.72),rgba(14,17,27,.72));box-shadow:inset 0 0 0 1px rgba(180,200,230,.09),inset 0 1px 0 rgba(255,225,190,.06)}
-:root[data-pal="interstellar"] #app .card:not(.edonut) .donut .leg .lg[data-cat],
-:root[data-pal="interstellar"] .edonut .leg .lg[data-cat]{background:linear-gradient(180deg,rgba(24,29,44,.78),rgba(12,15,24,.82));box-shadow:inset 0 0 0 1px rgba(180,200,230,.11)}
 /* settings: Interstellar theme preview shows the black hole */
 :root[data-pal] #stb .th[data-th="interstellar"] i.tpv{
   background:
@@ -1047,8 +991,6 @@ body[data-sky=night]{--sky:rgba(95,105,255,.38)}body[data-sky=dawn]{--sky:rgba(2
 :root[data-pal="interstellar"] .edonut .dial .dseg:active{stroke-width:12}
 :root[data-pal="interstellar"] .edonut .dial [role=button]:focus-visible{stroke-width:12.5}
 :root[data-pal="interstellar"] .edonut .dial .dlive,:root[data-pal="interstellar"] .edonut .dial .ddraw{stroke-width:10}
-/* Week / Month rings: same slimmer band */
-:root[data-pal="interstellar"] #app .card:not(.edonut) .donut svg circle{stroke-width:10;stroke-linecap:butt;shape-rendering:geometricPrecision}
 
 /* segments lit like matter around the hole: bright rim toward the shadow, falling off outward, soft glow in their own colour */
 :root[data-pal="interstellar"] .edonut .ringc::after{
@@ -1097,20 +1039,15 @@ body[data-sky=night]{--sky:rgba(95,105,255,.38)}body[data-sky=dawn]{--sky:rgba(2
   background-attachment:fixed;
 }
 
-/* v5: film-title typography: wide, quiet, tracked capitals for the small labels */
-:root[data-pal="interstellar"] .top h1{letter-spacing:.16em;font-weight:600;text-transform:uppercase;font-size:22px}
+/* v5: film-title typography: wide, quiet{letter-spacing:.16em;font-weight:600;text-transform:uppercase;font-size:22px}
 :root[data-pal="interstellar"] .edonut .ringc span,
 :root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringc span{letter-spacing:.22em;text-transform:uppercase;font-size:10px}
-:root[data-pal="interstellar"] .edonut .leg .lg,
-:root[data-pal="interstellar"] .stats>div span{letter-spacing:.06em}
 
 /* ===== v6: restore the original pie-chart ring (stroke 13 on Day, 14 on Week/Month) and flat segment style ===== */
 /* pressed/focus states keep the dial selection fix: no thickening on press, focus ring stays 16 */
 :root[data-pal="interstellar"] .edonut .dial circle{stroke-width:13}
 :root[data-pal="interstellar"] .edonut .dial .dlive{stroke-width:13}
 :root[data-pal="interstellar"] .edonut .dial .ddraw{stroke-width:16}
-:root[data-pal="interstellar"] #app .card:not(.edonut) .donut svg circle.seg,
-:root[data-pal="interstellar"] #app .card:not(.edonut) .donut svg circle.trk{stroke-width:14}
 :root[data-pal="interstellar"] .edonut .ringc::after,
 :root[data-pal="interstellar"] #app .card:not(.edonut) .donut .ringc::after{content:none}
 :root[data-pal="interstellar"] .edonut .dial .dseg{filter:none}
