@@ -30,10 +30,11 @@ const oSet=renderSettings;renderSettings=function(){oSet();const at=$('stb')?.qu
 function picker(top=0){$('upick')?.remove();
  Object.values(JSON.parse(localStorage.getItem('dl_sessions')||'{}')).flat().forEach(x=>ICON[x[0]]||=['#8E8E93','<circle cx="12" cy="12" r="7"/>']);
  const d=document.createElement('div');d.id='upick';
- const rows=(k,list)=>`<div class="slist grp">${list.map(n=>`<button type="button" class="srow" data-k="${k}" data-n="${esc(n)}" aria-pressed="${U[k].includes(n)}"><span>${esc(n)}</span><span class="usw${U[k].includes(n)?' on':''}"></span></button>`).join('')}</div>`;
- d.innerHTML=`<div class="scrim" data-done></div><div class="sheet cd-sheet" role="dialog" aria-modal="true" aria-label="Apps and categories"><div class="grab"></div><div class="cd-hero"><div class="cd-txt"><h3>Apps &amp; categories</h3><p>${U.apps.length} apps · ${U.cats.length} categories</p></div><button type="button" class="link sx" data-done aria-label="Close">×</button></div><div class="cd-sec">Distracting apps</div>${rows('apps',Object.keys(ICON))}<div class="cd-sec">Categories where they count</div>${rows('cats',CN)}</div>`;
- d.onclick=ev=>{const b=ev.target.closest('[data-k]');if(b){const a=U[b.dataset.k],i=a.indexOf(b.dataset.n);i<0?a.push(b.dataset.n):a.splice(i,1);const y=d.querySelector('.sheet').scrollTop;saveU();picker(y)}else if(ev.target.closest('[data-done]'))d.remove()};
- $('st').append(d);const sh=d.querySelector('.sheet');if(top){sh.style.animation='none';d.querySelector('.scrim').style.animation='none'}sh.scrollTop=top}
+ const chips=(k,list)=>`<div class="uchips">${list.map(n=>`<button type="button" data-k="${k}" data-n="${esc(n)}" class="${U[k].includes(n)?'on':''}" aria-pressed="${U[k].includes(n)}">${esc(n)}</button>`).join('')}</div>`;
+ d.innerHTML=`<div><h3>Apps &amp; categories</h3><small>Distracting apps</small>${chips('apps',Object.keys(ICON))}<small>Categories where they count</small>${chips('cats',CN)}<button type="button" class="btn pri" data-done>Done</button></div>`;
+ d.onclick=ev=>{const b=ev.target.closest('[data-k]');if(b){const a=U[b.dataset.k],i=a.indexOf(b.dataset.n);i<0?a.push(b.dataset.n):a.splice(i,1);const y=d.firstElementChild.scrollTop;saveU();picker(y)}else if(ev.target===d||ev.target.closest('[data-done]'))d.remove()};
+ $('st').append(d);d.firstElementChild.scrollTop=top}
+
 const orig=render;
 render=function(){
  if(!U.on){orig();const t=$('tabs');t.querySelector('[data-v=mobile]')?.remove();t.style.removeProperty('grid-template-columns');t.classList.add('uoff');return}
