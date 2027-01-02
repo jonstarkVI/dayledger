@@ -32,6 +32,27 @@ async function checkUpdate(){
       await Up.next({id:bundle.id})}
   }catch(e){console.log('update check failed',e)}
 }
-pullUsage();checkUpdate();
+/* Google sign-in: the web pop-up is blocked in a WebView, so ask Android for the token. */
+const {GoogleAuth}=C.Plugins;
+window.loadGsi=()=>Promise.resolve();
+window.requestToken=async()=>{
+  try{const {token}=await GoogleAuth.getToken();gTok=token;tokExp=Date.now()+3500000;storeTok();return token}
+  catch(e){throw new SyncErr('auth',e.message==='cancelled'?'Sign-in was cancelled.':e.message)}};
+
+/* App usage to Drive: one file per phone, only when switched on. */
+window.syncUsage=async()=>{
+  if(localStorage.getItem('dl_usync')!=='1'||!tokValid())return;
+  try{
+    let id=localStorage.getItem('dl_device');if(!id){id=crypto.randomUUID();localStorage.setItem('dl_device',id)}
+    const name='usage-'+id+'.json',base='https://www.googleapis.com/';
+    const found=await (await gfetch(base+'drive/v3/files?spaces=appDataFolder&q='+encodeURIComponent("name='"+name+"'"))).json();
+    let file=found.files[0]?.id;
+    if(!file)file=(await (await gfetch(base+'drive/v3/files',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,parents:['appDataFolder']})})).json()).id;
+    await gfetch(base+'upload/drive/v3/files/'+file+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({settings:JSON.parse(localStorage.getItem('dl_usage')||'null'),sessions:JSON.parse(localStorage.getItem('dl_sessions')||'{}')})});
+  }catch(e){console.log('usage sync failed',e)}};
+
+pullUsage().then(syncUsage);checkUpdate();
+App.addListener('pause',()=>syncUsage());
 App.addListener('resume',()=>{pullUsage();checkUpdate()});
 })();

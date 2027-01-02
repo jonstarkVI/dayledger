@@ -26,6 +26,8 @@ function saveU(){try{localStorage.setItem('dl_usage',JSON.stringify(U))}catch(e)
 const oFs=openFs;openFs=function(){oFs();if(U.on)tables($('fso'))};
 const oSet=renderSettings;renderSettings=function(){oSet();const at=$('stb')?.querySelector('.shint');if(!at)return;
  at.insertAdjacentHTML('afterend',`${sgh(SI.phone,'App usage',U.on?'On':'Off')}<div class="slist grp"><button type="button" class="srow" id="uon" role="switch" aria-checked="${U.on}"><span>Track app usage<small>${NATIVE?'Reads usage from this phone':'Sample data on the web'}</small></span><span class="usw${U.on?' on':''}"></span></button>${U.on?`<button type="button" class="srow" id="upk"><span>Apps &amp; categories<small>${[U.apps.join(', '),U.cats.join(', ')].join(' · ')}</small></span><span class="ch">${SI.chev}</span></button>`:''}${NATIVE&&U.on?`<button type="button" class="srow" id="uacc"><span>Usage access<small>${window.uAccess?'Allowed on this phone':'Tap to allow in Android settings'}</small></span><span class="ch">${SI.chev}</span></button>`:''}</div>`);
+ if(NATIVE&&U.on){$('uon').parentNode.insertAdjacentHTML('beforeend',`<button type="button" class="srow" id="usy" role="switch" aria-checked="${localStorage.getItem('dl_usync')==='1'}"><span>Sync app usage<small>Back up to your Google Drive when signed in</small></span><span class="usw${localStorage.getItem('dl_usync')==='1'?' on':''}"></span></button>`);
+  $('usy').onclick=()=>{localStorage.setItem('dl_usync',localStorage.getItem('dl_usync')==='1'?'0':'1');window.syncUsage?.();renderSettings()}}
  if($('uacc'))$('uacc').onclick=()=>window.Capacitor.Plugins.Usage.openSettings();
  $('uon').onclick=()=>{U.on=!U.on;if(!U.on&&view==='mobile')view='day';saveU()};
  if($('upk'))$('upk').onclick=()=>picker()};
