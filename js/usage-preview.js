@@ -47,6 +47,11 @@ render=function(){
  tabs.style.setProperty('--i',['day','week','month','mobile'].indexOf(view));
  const h=hits(key(cur));
  if(mob){
+  const PAL=['#FF453A','#30D158','#0A84FF','#FF9F0A','#BF5AF2','#FFD60A','#64D2FF','#FF6FB5','#A4C639','#B08968','#5E5CE6','#00C7BE','#FF7F50','#9E9E9E','#C2185B','#7CB342','#8D6BFF','#E6B800','#2E86AB','#D1495B'];
+  let hue={};try{hue=JSON.parse(localStorage.getItem('dl_colors')||'{}')}catch(e){}
+  data(key(cur)).forEach(x=>addApp(x[0]));
+  Object.keys(ICON).forEach(n=>{if(!hue[n]){const used=new Set(Object.values(hue)),i=Object.keys(hue).length;hue[n]=PAL.find(c=>!used.has(c))||`hsl(${(i*137.5)%360} 70% 58%)`}ICON[n][0]=hue[n]});
+  try{localStorage.setItem('dl_colors',JSON.stringify(hue))}catch(e){}
   document.body.classList.add('eday');
   const app=$('app'),strip=app.querySelector('.ewk'),card=app.querySelector('.edonut'),u=data(key(cur)).sort((x,y)=>x[1]-y[1]);
   const L=Object.keys(ICON).map(n=>({n,c:ICON[n][0],m:sum(u.filter(x=>x[0]===n).map(x=>x[2]-x[1])),o:u.filter(x=>x[0]===n).length})).sort((a,b)=>b.m-a.m),tot=sum(L.map(x=>x.m));
@@ -59,7 +64,7 @@ render=function(){
   card.querySelector('.leg')?.remove();
   const icons=NATIVE?JSON.parse(localStorage.getItem('dl_icons')||'{}'):{};
   const list=document.createElement('div');list.className='card uapps';
-  list.innerHTML=L.filter(x=>x.m).map(x=>`<button type="button" class="uapp" data-app="${L.indexOf(x)}">${icons[x.n]?`<img src="${icons[x.n]}" alt="">`:`<em style="--c:${x.c}"><svg viewBox="0 0 24 24">${ICON[x.n][1]}</svg></em>`}<span>${esc(x.n)}</span><b>${dur(x.m)}</b><small>${Math.round(x.m/(tot||1)*100)}%</small><i>›</i></button>`).join('')||'<p>No app usage on this day.</p>';
+  list.innerHTML=L.filter(x=>x.m).map(x=>`<button type="button" class="uapp" style="--c:${x.c}" data-app="${L.indexOf(x)}">${icons[x.n]?`<img src="${icons[x.n]}" alt="">`:`<em style="--c:${x.c}"><svg viewBox="0 0 24 24">${ICON[x.n][1]}</svg></em>`}<span>${esc(x.n)}</span><b>${dur(x.m)}</b><small>${Math.round(x.m/(tot||1)*100)}%</small><i>›</i></button>`).join('')||'<p>No app usage on this day.</p>';
 if(strip)strip._src='';card._src='';list._src='';
   app.replaceChildren(...[strip,card,list].filter(Boolean));
   list.querySelectorAll('[data-app]').forEach(el=>el.onclick=ev=>{ev.stopPropagation();const x=L[el.dataset.app],S=u.filter(y=>y[0]===x.n),len=y=>y[2]-y[1],pct=Math.round(x.m/(tot||1)*100),C=2*Math.PI*22;

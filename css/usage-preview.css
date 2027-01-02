@@ -41,3 +41,4 @@ table .um-x{display:block!important}table .pill.uq{display:inline-flex!important
 #app .uapps{padding:2px 14px;margin-bottom:96px}.uapp{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;border:0;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent);background:none;color:var(--ink);font:inherit;text-align:left}.uapp:last-child{border:0}
 .uapp em{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--c)}.uapp em svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round}.uapp span{flex:1;font-weight:600}.uapp b{white-space:nowrap}.uapp small{width:36px;text-align:right;opacity:.65}.uapp i{font-style:normal;font-size:22px;opacity:.5}
 .uapp img{width:34px;height:34px;flex:none}
+.uapp::before{content:"";width:5px;height:34px;flex:none;border-radius:3px;background:var(--c)}.uapp{gap:10px}.uapp span{min-width:0}
