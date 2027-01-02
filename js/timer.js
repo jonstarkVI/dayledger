@@ -39,7 +39,7 @@ function drawDock(t){
 }
 /* the running timer grows on the ring, from its start time to now */
 function liveArc(){
-  const svg=document.querySelector('#app .edonut .dial');if(!svg)return;
+  const svg=document.querySelector('#app .edonut .dial');if(!svg||view==='mobile')return;
   const t=running(),now=new Date();let a=svg.querySelector('.dlive');
   if(!t||t.end||key(cur)!==key(now)){if(a)a.remove();return}
   const st=new Date(t.t),s=key(st)===key(now)?st.getHours()*60+st.getMinutes():0,len=Math.max(6,nowMin()-s);

@@ -309,7 +309,7 @@ function dialPos(svg,e){
 const drawLive=d=>{const span=Math.min(1435,Math.abs(d.sum)),s=((d.sum<0?d.start+d.sum:d.start)%1440+1440)%1440;return{s,e:s+span,span}};
 const drawRange=d=>{const span=Math.round(Math.abs(d.sum)/5)*5,s=(Math.round((d.sum<0?d.start+d.sum:d.start)/5)*5+1440)%1440;return{s,e:s+span,span}};
 document.addEventListener('pointerdown',e=>{
-  const svg=gam()&&e.isPrimary&&e.button<=0&&e.target.closest&&e.target.closest('#app .dial');if(!svg)return;
+  const svg=gam()&&view!=='mobile'&&e.isPrimary&&e.button<=0&&e.target.closest&&e.target.closest('#app .dial');if(!svg)return;
   const p=dialPos(svg,e);if(p.rad<41||p.rad>60)return;
   drawing={svg,id:e.pointerId,start:p.min,last:p.min,sum:0,on:false,arc:null,x:e.clientX,y:e.clientY,touch:e.pointerType!=='mouse'};
 });

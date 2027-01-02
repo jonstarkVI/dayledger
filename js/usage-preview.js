@@ -37,11 +37,12 @@ function picker(top=0){$('upick')?.remove();
  d.onclick=ev=>{const b=ev.target.closest('[data-k]');if(b){const a=U[b.dataset.k],i=a.indexOf(b.dataset.n);i<0?a.push(b.dataset.n):a.splice(i,1);const y=d.lastElementChild.scrollTop;saveU();picker(y)}else if(ev.target===d||ev.target.closest('[data-done]'))d.remove()};
  $('st').append(d);if(top){d.firstElementChild.style.animation=d.lastElementChild.style.animation='none'}d.lastElementChild.scrollTop=top}
 
+let wasMob=false;
 const orig=render;
 render=function(){
  if(!U.on){orig();const t=$('tabs');t.querySelector('[data-v=mobile]')?.remove();t.style.removeProperty('grid-template-columns');t.classList.add('uoff');return}
  $('tabs').classList.remove('uoff');if(!$('tabs').querySelector('[data-v=mobile]'))$('tabs').insertAdjacentHTML('beforeend','<button data-v="mobile">Mobile</button>');
- const mob=view==='mobile';if(mob)view='day';orig();if(mob)view='mobile';
+ const mob=view==='mobile';if(mob!==wasMob){wasMob=mob;scrollTo(0,0)}if(mob)view='day';orig();if(mob)view='mobile';
  const tabs=$('tabs');tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
  tabs.style.setProperty('--i',['day','week','month','mobile'].indexOf(view));
  const h=hits(key(cur));
@@ -59,7 +60,8 @@ render=function(){
   const icons=NATIVE?JSON.parse(localStorage.getItem('dl_icons')||'{}'):{};
   const list=document.createElement('div');list.className='card uapps';
   list.innerHTML=L.filter(x=>x.m).map(x=>`<button type="button" class="uapp" data-app="${L.indexOf(x)}">${icons[x.n]?`<img src="${icons[x.n]}" alt="">`:`<em style="--c:${x.c}"><svg viewBox="0 0 24 24">${ICON[x.n][1]}</svg></em>`}<span>${esc(x.n)}</span><b>${dur(x.m)}</b><small>${Math.round(x.m/(tot||1)*100)}%</small><i>›</i></button>`).join('')||'<p>No app usage on this day.</p>';
-app.replaceChildren(...[strip,card,list].filter(Boolean));
+if(strip)strip._src='';card._src='';list._src='';
+  app.replaceChildren(...[strip,card,list].filter(Boolean));
   list.querySelectorAll('[data-app]').forEach(el=>el.onclick=ev=>{ev.stopPropagation();const x=L[el.dataset.app],S=u.filter(y=>y[0]===x.n),len=y=>y[2]-y[1],pct=Math.round(x.m/(tot||1)*100),C=2*Math.PI*22;
     const seg=(y,c)=>`<i class="${c}" style="left:${y[1]/14.4}%;width:${len(y)/14.4}%"></i>`;
     const during=y=>{const e=entries.find(e=>e.d===key(cur)&&e.s<y[2]&&e.e>y[1]);return e?`<p class="cd-n"${APPS.includes(x.n)&&FOCUS.includes(e.c)?' style="color:#FF453A"':''}>During ${e.c}</p>`:''};
