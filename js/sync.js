@@ -141,7 +141,7 @@ function mergeData(r){
 }
 
 /* ---------- Google auth (Identity Services, token model) ---------- */
-const gsiReady=()=>!!(window.google&&google.accounts&&google.accounts.oauth2);
+const gsiReady=()=>!!(window.Capacitor?.isNativePlatform?.()||(window.google&&google.accounts&&google.accounts.oauth2));   /* the app signs in through Android */
 const tokValid=()=>!!gTok&&Date.now()<tokExp-60000;
 function loadGsi(){
   if(gsiReady())return Promise.resolve();
