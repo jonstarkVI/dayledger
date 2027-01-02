@@ -9,12 +9,19 @@ async function pullUsage(){
   window.uAccess=(await Usage.hasAccess()).granted;
   if($('st'))renderSettings();
   if(!window.uAccess)return;
-  const all=JSON.parse(localStorage.getItem('dl_sessions')||'{}');
+  // Today first, so the screen updates at once; older days only if not saved yet.
   for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);const k=key(d);
+    const all=JSON.parse(localStorage.getItem('dl_sessions')||'{}');
+    if(i>1&&all[k]&&localStorage.getItem('dl_reader')==='2')continue;
     const {sessions,icons}=await Usage.getSessions({date:k});
     try{localStorage.setItem('dl_icons',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('dl_icons')||'{}'),icons)))}catch(e){}
-    if(sessions.length)all[k]=sessions.map(x=>[x.a,x.s,x.e])}
-  localStorage.setItem('dl_sessions',JSON.stringify(all));render()}
+    if(sessions.length){all[k]=sessions.map(x=>[x.a,x.s,x.e]);localStorage.setItem('dl_sessions',JSON.stringify(all))}
+    if(i===0)render()}
+  localStorage.setItem('dl_reader','2');render()}
+let busy=false;
+async function refresh(){if(busy)return;busy=true;try{await pullUsage()}finally{busy=false}}
+setInterval(()=>{if(!document.hidden&&view==='mobile'&&!document.getElementById('cds'))refresh()},60000);
+document.getElementById('tabs').addEventListener('click',e=>{if(e.target.closest('[data-v=mobile]'))refresh()});
 
 async function checkUpdate(){
   try{
@@ -52,7 +59,7 @@ window.syncUsage=async()=>{
       body:JSON.stringify({settings:JSON.parse(localStorage.getItem('dl_usage')||'null'),sessions:JSON.parse(localStorage.getItem('dl_sessions')||'{}')})});
   }catch(e){console.log('usage sync failed',e)}};
 
-setTimeout(()=>{pullUsage().then(syncUsage);checkUpdate()},1200); // let the first screen draw before reading usage
+setTimeout(()=>{refresh().then(syncUsage);checkUpdate()},200);
 App.addListener('pause',()=>syncUsage());
-App.addListener('resume',()=>{pullUsage();checkUpdate()});
+App.addListener('resume',()=>{refresh();checkUpdate()});
 })();

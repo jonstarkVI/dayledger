@@ -17,7 +17,9 @@ import com.getcapacitor.*;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 
 @CapacitorPlugin(name = "Usage")
 public class UsagePlugin extends Plugin {
@@ -40,30 +42,55 @@ public class UsagePlugin extends Plugin {
     long from = day.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli();
     long to = Math.min(day.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli(), System.currentTimeMillis());
     UsageStatsManager usm = (UsageStatsManager) getContext().getSystemService(Context.USAGE_STATS_SERVICE);
-    UsageEvents events = usm.queryEvents(from, to);
+    // Start a little before midnight so an app already open then is not lost.
+    UsageEvents events = usm.queryEvents(from - 3 * 3600000L, to);
     UsageEvents.Event e = new UsageEvents.Event();
     HashMap<String, Long> open = new HashMap<>();
-    JSArray out = new JSArray();
-    JSObject icons = new JSObject();
+    HashMap<String, HashSet<String>> screens = new HashMap<>();
+    HashMap<String, ArrayList<long[]>> used = new HashMap<>();
     while (events.hasNextEvent()) {
       events.getNextEvent(e);
       String pkg = e.getPackageName();
-      // 1 = moved to foreground, 2 = moved to background
-      if (e.getEventType() == 1) open.putIfAbsent(pkg, e.getTimeStamp());
-      else if (e.getEventType() == 2 && open.containsKey(pkg)) add(out, icons, pkg, open.remove(pkg), e.getTimeStamp(), from);
+      int type = e.getEventType();
+      if (type == 1) { // a screen of the app came to the front
+        screens.computeIfAbsent(pkg, k -> new HashSet<>()).add(String.valueOf(e.getClassName()));
+        open.putIfAbsent(pkg, e.getTimeStamp());
+      } else if ((type == 2 || type == 23) && open.containsKey(pkg)) { // paused or stopped
+        HashSet<String> set = screens.get(pkg);
+        set.remove(String.valueOf(e.getClassName()));
+        if (set.isEmpty()) close(used, pkg, open.remove(pkg), e.getTimeStamp(), from);
+      } else if (type == 16 || type == 26) { // screen off or shutdown ends everything
+        for (String p : open.keySet()) close(used, p, open.get(p), e.getTimeStamp(), from);
+        open.clear();
+        screens.clear();
+      }
     }
-    for (String pkg : open.keySet()) add(out, icons, pkg, open.get(pkg), to, from);
+    for (String pkg : open.keySet()) close(used, pkg, open.get(pkg), to, from);
+    for (String pkg : used.keySet()) {
+      ArrayList<long[]> list = used.get(pkg);
+      long[] cur = list.get(0);
+      for (int i = 1; i < list.size(); i++) {
+        long[] next = list.get(i);
+        if (next[0] - cur[1] < 60000) cur[1] = next[1]; // join quick switches
+        else { add(out, icons, pkg, cur[0], cur[1], from); cur = next; }
+      }
+      add(out, icons, pkg, cur[0], cur[1], from);
+    }
     call.resolve(new JSObject().put("sessions", out).put("icons", icons));
   }
 
-  // Keeps launchable apps only and skips glances under one minute.
+  private void close(HashMap<String, ArrayList<long[]>> used, String pkg, long start, long end, long dayStart) {
+    if (end > dayStart) used.computeIfAbsent(pkg, k -> new ArrayList<>()).add(new long[] { Math.max(start, dayStart), end });
+  }
+
+  // Keeps launchable apps only and skips flashes under five seconds.
   private void add(JSArray out, JSObject icons, String pkg, long start, long end, long dayStart) {
     PackageManager pm = getContext().getPackageManager();
-    if (end - start < 60000 || pkg.equals(getContext().getPackageName()) || pm.getLaunchIntentForPackage(pkg) == null) return;
+    if (end - start < 5000 || pkg.equals(getContext().getPackageName()) || pm.getLaunchIntentForPackage(pkg) == null) return;
     try {
       String label = pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString();
       if (!icons.has(label)) icons.put(label, icon(pm.getApplicationIcon(pkg)));
-      out.put(new JSObject().put("a", label).put("s", (start - dayStart) / 60000).put("e", (end - dayStart) / 60000));
+      out.put(new JSObject().put("a", label).put("s", (start - dayStart) / 60000.0).put("e", (end - dayStart) / 60000.0));
     } catch (PackageManager.NameNotFoundException ignored) { }
   }
 

@@ -6,7 +6,7 @@ function addApp(n){if(ICON[n])return;const i=Object.keys(ICON).length-6;ICON[n]=
 const NATIVE=!!window.Capacitor?.isNativePlatform?.();
 const data=k=>{if(NATIVE){const v=JSON.parse(localStorage.getItem('dl_sessions')||'{}')[k]||[];v.forEach(x=>addApp(x[0]));return v}
  const f=[1,.7,.85,.9,.8,.5,.75][new Date(k+'T00:00').getDay()];return SAMPLE.map(([a,s,e])=>[a,s,s+Math.round((e-s)*f)])};
-const sum=a=>a.reduce((t,x)=>t+x,0),dur=m=>m>=60?Math.floor(m/60)+'h '+m%60+'m':m+'m';
+const sum=a=>a.reduce((t,x)=>t+x,0),dur=v=>{const m=Math.round(v);return m>=60?Math.floor(m/60)+'h '+m%60+'m':m||!v?m+'m':'<1m'};
 const hits=(k,u=data(k))=>entries.filter(e=>e.d===k&&FOCUS.includes(e.c)).flatMap(e=>u.filter(x=>APPS.includes(x[0])).map(([a,s,f])=>({a,s:Math.max(s,e.s),e:Math.min(f,e.e),id:e.id,r:fmtR(e.s,e.e)})).filter(x=>x.e>x.s));
 const ICON={YouTube:['#FF453A','<path d="M8 5l11 7-11 7z"/>'],WhatsApp:['#30D158','<path d="M4 5h16v11H10l-5 4v-4H4z"/>'],Instagram:['#E1509A','<path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.5"/>'],X:['#8E8E93','<path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"/>'],Chrome:['#0A84FF','<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c-5 5-5 11 0 16M12 4c5 5 5 11 0 16"/>'],Maps:['#FF9F0A','<path d="M12 21s-6-6-6-11a6 6 0 0112 0c0 5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>']};
 const lostOn=(k,c)=>sum(hits(k).filter(x=>entries.find(e=>e.id===x.id).c===c).map(x=>x.e-x.s));
@@ -57,7 +57,7 @@ render=function(){
   document.body.classList.add('eday');
   const app=$('app'),strip=app.querySelector('.ewk'),card=app.querySelector('.edonut'),u=data(key(cur)).sort((x,y)=>x[1]-y[1]);
   const L=Object.keys(ICON).map(n=>({n,c:ICON[n][0],m:sum(u.filter(x=>x[0]===n).map(x=>x[2]-x[1])),o:u.filter(x=>x[0]===n).length})).sort((a,b)=>b.m-a.m),tot=sum(L.map(x=>x.m));
-  const hm=m=>(m>=60?Math.floor(m/60)+'<small class="u">h</small> ':'')+(m%60)+'<small class="u">m</small>';
+  const hm=v=>{const m=Math.round(v);return (m>=60?Math.floor(m/60)+'<small class="u">h</small> ':'')+(m%60)+'<small class="u">m</small>'};
   card.querySelector('.dock')?.remove();
   const svg=card.querySelector('svg.dial')||card.querySelector('svg');svg.querySelectorAll('circle:not(.dtrk):not(.trk),line').forEach(e=>e.remove());
   u.forEach(([a,from,to])=>svg.insertAdjacentHTML('beforeend',`<circle class="dseg" r="50" cx="60" cy="60" fill="none" pathLength="1440" transform="rotate(-90 60 60)" stroke-dasharray="${to-from} ${1440-to+from}" stroke-dashoffset="${-from}" style="fill:none;stroke:${ICON[a][0]};stroke-width:13;pointer-events:none"/>`));
@@ -77,7 +77,7 @@ if(strip)strip._src='';card._src='';list._src='';
     <div class="cd-hero"><div class="cd-badge"><svg viewBox="0 0 56 56" aria-hidden="true"><circle class="cd-track" r="22" cx="28" cy="28"/><circle class="cd-prog" r="22" cx="28" cy="28" transform="rotate(-90 28 28)" style="--C:${C};stroke-dasharray:${C*pct/100} ${C}"/></svg><b>${pct}%</b></div><div class="cd-txt"><span class="cd-k">${fmt(cur,{weekday:'short',day:'numeric',month:'short'})}</span><h3>${x.n}</h3><p>${dur(x.m)} · ${S.length} ${S.length===1?'session':'sessions'}</p></div><button type="button" class="link sx" data-ux aria-label="Close">×</button></div>
     <div class="cd-st"><div><b>${S.length}</b><span>${S.length===1?'Session':'Sessions'}</span></div><div><b>${dur(Math.max(...S.map(len)))}</b><span>Longest</span></div><div><b>${dur(Math.round(x.m/S.length))}</b><span>Average</span></div></div>
     <div class="cd-sec">Where it fell in the day</div><div class="cd-tk">${u.filter(y=>y[0]!==x.n).map(y=>seg(y,'o')).join('')}${S.map(y=>seg(y,'m')).join('')}</div><div class="cd-ax"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span><span>12 am</span></div>
-    <div class="cd-sec">Sessions</div><div class="cd-list">${S.map((y,i)=>`<div class="cd-c" style="--i:${i}"><div class="cd-tm"><div><small>From</small><b>${fmtT(y[1])}</b></div><span class="cd-ln"></span><div><small>To</small><b>${fmtT(y[2])}</b></div><span class="cd-d">${dur(len(y))}</span></div>${during(y)}</div>`).join('')}</div></div>`;
+    <div class="cd-sec">Sessions</div><div class="cd-list">${S.map((y,i)=>`<div class="cd-c" style="--i:${i}"><div class="cd-tm"><div><small>From</small><b>${fmtT(Math.round(y[1]))}</b></div><span class="cd-ln"></span><div><small>To</small><b>${fmtT(Math.round(y[2]))}</b></div><span class="cd-d">${dur(len(y))}</span></div>${during(y)}</div>`).join('')}</div></div>`;
     d.querySelectorAll('[data-ux]').forEach(q=>q.onclick=()=>d.remove());document.body.append(d)});
   strip?.querySelectorAll('[data-go]').forEach(x=>x.onclick=ev=>{ev.stopPropagation();if(x.classList.contains('fut'))return;cur=new Date(x.dataset.go+'T00:00');render()});
   return}
