@@ -11,7 +11,8 @@ async function pullUsage(){
   if(!window.uAccess)return;
   const all=JSON.parse(localStorage.getItem('dl_sessions')||'{}');
   for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);const k=key(d);
-    const {sessions}=await Usage.getSessions({date:k});
+    const {sessions,icons}=await Usage.getSessions({date:k});
+    try{localStorage.setItem('dl_icons',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('dl_icons')||'{}'),icons)))}catch(e){}
     if(sessions.length)all[k]=sessions.map(x=>[x.a,x.s,x.e])}
   localStorage.setItem('dl_sessions',JSON.stringify(all));render()}
 

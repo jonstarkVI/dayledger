@@ -1,8 +1,10 @@
 (()=>{
 const APPS=['X','YouTube','Instagram'],FOCUS=['Classes','Work','Study'],COL=['#8E8E93','#FF453A','#E1509A'];
 const SAMPLE=[['X',635,666],['YouTube',685,706],['Instagram',945,968],['YouTube',1230,1270],['WhatsApp',425,449],['WhatsApp',1100,1124],['Chrome',760,797],['Maps',905,919]];
+const MORE=['#BF5AF2','#FFD60A','#64D2FF','#AC8E68','#5E5CE6','#66D4CF','#FF6482','#A4C639'];
+function addApp(n){if(ICON[n])return;const i=Object.keys(ICON).length-6;ICON[n]=[MORE[i]||`hsl(${(i*137)%360} 70% 55%)`,'<rect x="5" y="5" width="14" height="14" rx="4"/>']}
 const NATIVE=!!window.Capacitor?.isNativePlatform?.();
-const data=k=>{if(NATIVE){const v=JSON.parse(localStorage.getItem('dl_sessions')||'{}')[k]||[];v.forEach(x=>ICON[x[0]]||=['#8E8E93','<circle cx="12" cy="12" r="7"/>']);return v}
+const data=k=>{if(NATIVE){const v=JSON.parse(localStorage.getItem('dl_sessions')||'{}')[k]||[];v.forEach(x=>addApp(x[0]));return v}
  const f=[1,.7,.85,.9,.8,.5,.75][new Date(k+'T00:00').getDay()];return SAMPLE.map(([a,s,e])=>[a,s,s+Math.round((e-s)*f)])};
 const sum=a=>a.reduce((t,x)=>t+x,0),dur=m=>m>=60?Math.floor(m/60)+'h '+m%60+'m':m+'m';
 const hits=(k,u=data(k))=>entries.filter(e=>e.d===k&&FOCUS.includes(e.c)).flatMap(e=>u.filter(x=>APPS.includes(x[0])).map(([a,s,f])=>({a,s:Math.max(s,e.s),e:Math.min(f,e.e),id:e.id,r:fmtR(e.s,e.e)})).filter(x=>x.e>x.s));
@@ -28,12 +30,12 @@ const oSet=renderSettings;renderSettings=function(){oSet();const at=$('stb')?.qu
  $('uon').onclick=()=>{U.on=!U.on;if(!U.on&&view==='mobile')view='day';saveU()};
  if($('upk'))$('upk').onclick=()=>picker()};
 function picker(top=0){$('upick')?.remove();
- Object.values(JSON.parse(localStorage.getItem('dl_sessions')||'{}')).flat().forEach(x=>ICON[x[0]]||=['#8E8E93','<circle cx="12" cy="12" r="7"/>']);
+ Object.values(JSON.parse(localStorage.getItem('dl_sessions')||'{}')).flat().forEach(x=>addApp(x[0]));
  const d=document.createElement('div');d.id='upick';
  const chips=(k,list)=>`<div class="uchips">${list.map(n=>`<button type="button" data-k="${k}" data-n="${esc(n)}" class="${U[k].includes(n)?'on':''}" aria-pressed="${U[k].includes(n)}">${esc(n)}</button>`).join('')}</div>`;
- d.innerHTML=`<div><h3>Apps &amp; categories</h3><small>Distracting apps</small>${chips('apps',Object.keys(ICON))}<small>Categories where they count</small>${chips('cats',CN)}<button type="button" class="btn pri" data-done>Done</button></div>`;
- d.onclick=ev=>{const b=ev.target.closest('[data-k]');if(b){const a=U[b.dataset.k],i=a.indexOf(b.dataset.n);i<0?a.push(b.dataset.n):a.splice(i,1);const y=d.firstElementChild.scrollTop;saveU();picker(y)}else if(ev.target===d||ev.target.closest('[data-done]'))d.remove()};
- $('st').append(d);d.firstElementChild.scrollTop=top}
+ d.innerHTML=`<div class="scrim" data-done></div><div class="sheet cd-sheet"><div class="grab"></div><h3>Apps &amp; categories</h3><small>Distracting apps</small>${chips('apps',Object.keys(ICON))}<small>Categories where they count</small>${chips('cats',CN)}<button type="button" class="btn pri" data-done>Done</button></div>`;
+ d.onclick=ev=>{const b=ev.target.closest('[data-k]');if(b){const a=U[b.dataset.k],i=a.indexOf(b.dataset.n);i<0?a.push(b.dataset.n):a.splice(i,1);const y=d.lastElementChild.scrollTop;saveU();picker(y)}else if(ev.target===d||ev.target.closest('[data-done]'))d.remove()};
+ $('st').append(d);if(top){d.firstElementChild.style.animation=d.lastElementChild.style.animation='none'}d.lastElementChild.scrollTop=top}
 
 const orig=render;
 render=function(){
@@ -48,20 +50,17 @@ render=function(){
   const app=$('app'),strip=app.querySelector('.ewk'),card=app.querySelector('.edonut'),u=data(key(cur)).sort((x,y)=>x[1]-y[1]);
   const L=Object.keys(ICON).map(n=>({n,c:ICON[n][0],m:sum(u.filter(x=>x[0]===n).map(x=>x[2]-x[1])),o:u.filter(x=>x[0]===n).length})).sort((a,b)=>b.m-a.m),tot=sum(L.map(x=>x.m));
   const hm=m=>(m>=60?Math.floor(m/60)+'<small class="u">h</small> ':'')+(m%60)+'<small class="u">m</small>';
-  const dock=card.querySelector('.dock');
-  if(dock){const n=dock.cloneNode(true),bs=[...n.querySelectorAll('button')];
-   bs.forEach((old,i)=>{const x=L[i];if(!x){old.remove();return}const q=old.cloneNode(true);[...q.attributes].forEach(a=>{if(a.name.startsWith('data-'))q.removeAttribute(a.name)});q.removeAttribute('id');
-    const sv=q.querySelector('svg');if(sv){sv.setAttribute('viewBox','0 0 24 24');sv.innerHTML=ICON[x.n][1];sv.style.cssText=`fill:none;stroke:${x.c};stroke-width:2`}
-    const tx=[...q.querySelectorAll('*'),q].flatMap(e=>[...e.childNodes]).filter(c=>c.nodeType===3&&c.textContent.trim());if(tx.length)tx.at(-1).textContent=x.n;
-    q.setAttribute('aria-label',x.n);q.dataset.app=i;old.replaceWith(q)});
-   dock.replaceWith(n)}
-  const svg=card.querySelector('svg.dial');svg.querySelectorAll('circle:not(.dtrk),line').forEach(e=>e.remove());
-  u.forEach(([a,s,e])=>svg.insertAdjacentHTML('beforeend',`<circle class="dseg" r="50" cx="60" cy="60" pathLength="1440" transform="rotate(-90 60 60)" stroke-dasharray="${e-s} ${1440-e+s}" stroke-dashoffset="${-s}" style="stroke:${ICON[a][0]};pointer-events:none"/>`));
+  card.querySelector('.dock')?.remove();
+  const svg=card.querySelector('svg.dial')||card.querySelector('svg');svg.querySelectorAll('circle:not(.dtrk):not(.trk),line').forEach(e=>e.remove());
+  u.forEach(([a,from,to])=>svg.insertAdjacentHTML('beforeend',`<circle class="dseg" r="50" cx="60" cy="60" fill="none" pathLength="1440" transform="rotate(-90 60 60)" stroke-dasharray="${to-from} ${1440-to+from}" stroke-dashoffset="${-from}" style="fill:none;stroke:${ICON[a][0]};stroke-width:13;pointer-events:none"/>`));
   card.querySelector('.ringc').innerHTML=`<b>${hm(tot)}</b><span>screen time</span>`;
-  const g=card.querySelector('.leg')||card.querySelector('.donut')?.appendChild(document.createElement('div'))||card.appendChild(document.createElement('div'));g.className='leg';
-  g.innerHTML=L.map(x=>`<div class="lg" data-cat="${x.n}" role="button" tabindex="0"><i style="background:${x.c}"></i><span class="ln">${x.n}</span><span class="lt">${hm(x.m)}</span><span class="lp">${Math.round(x.m/(tot||1)*100)}%</span></div>`).join('');
-  app.replaceChildren(...[strip,card].filter(Boolean));
-  card.querySelectorAll('.lg,[data-app]').forEach(el=>el.onclick=ev=>{ev.stopPropagation();const x=L[el.dataset.app??L.findIndex(y=>y.n===el.dataset.cat)],S=u.filter(y=>y[0]===x.n),len=y=>y[2]-y[1],pct=Math.round(x.m/(tot||1)*100),C=2*Math.PI*22;
+
+  card.querySelector('.leg')?.remove();
+  const icons=NATIVE?JSON.parse(localStorage.getItem('dl_icons')||'{}'):{};
+  const list=document.createElement('div');list.className='card uapps';
+  list.innerHTML=L.filter(x=>x.m).map(x=>`<button type="button" class="uapp" data-app="${L.indexOf(x)}">${icons[x.n]?`<img src="${icons[x.n]}" alt="">`:`<em style="--c:${x.c}"><svg viewBox="0 0 24 24">${ICON[x.n][1]}</svg></em>`}<span>${esc(x.n)}</span><b>${dur(x.m)}</b><small>${Math.round(x.m/(tot||1)*100)}%</small><i>›</i></button>`).join('')||'<p>No app usage on this day.</p>';
+app.replaceChildren(...[strip,card,list].filter(Boolean));
+  list.querySelectorAll('[data-app]').forEach(el=>el.onclick=ev=>{ev.stopPropagation();const x=L[el.dataset.app],S=u.filter(y=>y[0]===x.n),len=y=>y[2]-y[1],pct=Math.round(x.m/(tot||1)*100),C=2*Math.PI*22;
     const seg=(y,c)=>`<i class="${c}" style="left:${y[1]/14.4}%;width:${len(y)/14.4}%"></i>`;
     const during=y=>{const e=entries.find(e=>e.d===key(cur)&&e.s<y[2]&&e.e>y[1]);return e?`<p class="cd-n"${APPS.includes(x.n)&&FOCUS.includes(e.c)?' style="color:#FF453A"':''}>During ${e.c}</p>`:''};
     const d=document.createElement('div');d.id='cds';

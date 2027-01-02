@@ -1,4 +1,3 @@
-
 /* Daydial craft finish for the Beta and Aurora themes. Interstellar is untouched. */
 html:root[data-pal]:where(:is(:is([data-pal="beta"],[data-pal="interstellar"]),[data-pal="pop"]),[data-pal="aurora"]){
   --k-surface:var(--solid);
