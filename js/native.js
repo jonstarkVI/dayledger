@@ -52,7 +52,7 @@ window.syncUsage=async()=>{
       body:JSON.stringify({settings:JSON.parse(localStorage.getItem('dl_usage')||'null'),sessions:JSON.parse(localStorage.getItem('dl_sessions')||'{}')})});
   }catch(e){console.log('usage sync failed',e)}};
 
-pullUsage().then(syncUsage);checkUpdate();
+setTimeout(()=>{pullUsage().then(syncUsage);checkUpdate()},1200); // let the first screen draw before reading usage
 App.addListener('pause',()=>syncUsage());
 App.addListener('resume',()=>{pullUsage();checkUpdate()});
 })();

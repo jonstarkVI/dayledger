@@ -1,1 +1,1 @@
-{"appId":"io.github.jonstarkvi.daydial","appName":"Daydial","webDir":"www","plugins":{"CapacitorUpdater":{"autoUpdate":false}}}
+{"appId":"io.github.jonstarkvi.daydial","appName":"Daydial","webDir":"www","backgroundColor":"#101312","plugins":{"CapacitorUpdater":{"autoUpdate":false}}}
